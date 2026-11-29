@@ -1,0 +1,390 @@
+{
+  "tuned_on": "2022/23 full season, predicted walk-forward with 2021/22 as history",
+  "stage_a": {
+    "metric": "1X2 log loss + O/U 2.5 log loss (base model)",
+    "tried": 72,
+    "best": {
+      "fit": {
+        "xi": 0.003,
+        "goalsWeight": 0.5,
+        "priorMatches": 2,
+        "xgProxy": "shots"
+      },
+      "ll1x2": 0.9908,
+      "llOu": 0.6821,
+      "score": 1.6729
+    },
+    "top": [
+      {
+        "fit": {
+          "xi": 0.003,
+          "goalsWeight": 0.5,
+          "priorMatches": 2,
+          "xgProxy": "shots"
+        },
+        "ll1x2": 0.9908,
+        "llOu": 0.6821,
+        "score": 1.6729
+      },
+      {
+        "fit": {
+          "xi": 0.003,
+          "goalsWeight": 0.5,
+          "priorMatches": 3,
+          "xgProxy": "shots"
+        },
+        "ll1x2": 0.9912,
+        "llOu": 0.6817,
+        "score": 1.6729
+      },
+      {
+        "fit": {
+          "xi": 0.005,
+          "goalsWeight": 0.5,
+          "priorMatches": 2,
+          "xgProxy": "shots"
+        },
+        "ll1x2": 0.99,
+        "llOu": 0.683,
+        "score": 1.673
+      },
+      {
+        "fit": {
+          "xi": 0.005,
+          "goalsWeight": 0.3,
+          "priorMatches": 1,
+          "xgProxy": "shots"
+        },
+        "ll1x2": 0.9903,
+        "llOu": 0.6828,
+        "score": 1.6731
+      },
+      {
+        "fit": {
+          "xi": 0.005,
+          "goalsWeight": 0.3,
+          "priorMatches": 2,
+          "xgProxy": "shots"
+        },
+        "ll1x2": 0.991,
+        "llOu": 0.6821,
+        "score": 1.6732
+      },
+      {
+        "fit": {
+          "xi": 0.005,
+          "goalsWeight": 0.5,
+          "priorMatches": 3,
+          "xgProxy": "shots"
+        },
+        "ll1x2": 0.9908,
+        "llOu": 0.6824,
+        "score": 1.6732
+      },
+      {
+        "fit": {
+          "xi": 0.003,
+          "goalsWeight": 0.5,
+          "priorMatches": 3,
+          "xgProxy": "sot"
+        },
+        "ll1x2": 0.9908,
+        "llOu": 0.6825,
+        "score": 1.6733
+      },
+      {
+        "fit": {
+          "xi": 0.003,
+          "goalsWeight": 0.3,
+          "priorMatches": 2,
+          "xgProxy": "shots"
+        },
+        "ll1x2": 0.9917,
+        "llOu": 0.6816,
+        "score": 1.6734
+      },
+      {
+        "fit": {
+          "xi": 0.003,
+          "goalsWeight": 0.3,
+          "priorMatches": 3,
+          "xgProxy": "sot"
+        },
+        "ll1x2": 0.9913,
+        "llOu": 0.6823,
+        "score": 1.6736
+      },
+      {
+        "fit": {
+          "xi": 0.0019,
+          "goalsWeight": 0.5,
+          "priorMatches": 3,
+          "xgProxy": "shots"
+        },
+        "ll1x2": 0.9921,
+        "llOu": 0.6815,
+        "score": 1.6736
+      }
+    ]
+  },
+  "stage_b": {
+    "metric": "average CLV vs Pinnacle close, at least 40 bets",
+    "1X2": {
+      "best": {
+        "marketWeight": 0.75,
+        "filters": {
+          "maxOdds": {
+            "1X2": 4
+          }
+        },
+        "bets": 64,
+        "roi_flat": 0.2067,
+        "avg_clv": -0.0114
+      },
+      "top": [
+        {
+          "marketWeight": 0.75,
+          "filters": {
+            "maxOdds": {
+              "1X2": 4
+            }
+          },
+          "bets": 64,
+          "roi_flat": 0.2067,
+          "avg_clv": -0.0114
+        },
+        {
+          "marketWeight": 0.75,
+          "filters": {
+            "maxOdds": {
+              "1X2": 4
+            },
+            "requireFairEdge": {
+              "1X2": true
+            }
+          },
+          "bets": 64,
+          "roi_flat": 0.2067,
+          "avg_clv": -0.0114
+        },
+        {
+          "marketWeight": 0.75,
+          "filters": {
+            "maxOdds": {
+              "1X2": 4
+            },
+            "minModelProb": {
+              "1X2": 0.25
+            }
+          },
+          "bets": 64,
+          "roi_flat": 0.2067,
+          "avg_clv": -0.0114
+        },
+        {
+          "marketWeight": 0.75,
+          "filters": {
+            "maxOdds": {
+              "1X2": 4
+            },
+            "minModelProb": {
+              "1X2": 0.25
+            },
+            "requireFairEdge": {
+              "1X2": true
+            }
+          },
+          "bets": 64,
+          "roi_flat": 0.2067,
+          "avg_clv": -0.0114
+        },
+        {
+          "marketWeight": 0.75,
+          "filters": {
+            "minModelProb": {
+              "1X2": 0.25
+            }
+          },
+          "bets": 72,
+          "roi_flat": 0.131,
+          "avg_clv": -0.0121
+        },
+        {
+          "marketWeight": 0.75,
+          "filters": {
+            "minModelProb": {
+              "1X2": 0.25
+            },
+            "requireFairEdge": {
+              "1X2": true
+            }
+          },
+          "bets": 72,
+          "roi_flat": 0.131,
+          "avg_clv": -0.0121
+        },
+        {
+          "marketWeight": 0.75,
+          "filters": {
+            "maxOdds": {
+              "1X2": 5
+            },
+            "minModelProb": {
+              "1X2": 0.25
+            }
+          },
+          "bets": 72,
+          "roi_flat": 0.131,
+          "avg_clv": -0.0121
+        },
+        {
+          "marketWeight": 0.75,
+          "filters": {
+            "maxOdds": {
+              "1X2": 5
+            },
+            "minModelProb": {
+              "1X2": 0.25
+            },
+            "requireFairEdge": {
+              "1X2": true
+            }
+          },
+          "bets": 72,
+          "roi_flat": 0.131,
+          "avg_clv": -0.0121
+        }
+      ],
+      "tried": 144
+    },
+    "OU25": {
+      "best": {
+        "marketWeight": 0.75,
+        "filters": {},
+        "bets": 44,
+        "roi_flat": 0.0739,
+        "avg_clv": 0.0255
+      },
+      "top": [
+        {
+          "marketWeight": 0.75,
+          "filters": {},
+          "bets": 44,
+          "roi_flat": 0.0739,
+          "avg_clv": 0.0255
+        },
+        {
+          "marketWeight": 0.5,
+          "filters": {},
+          "bets": 294,
+          "roi_flat": -0.0561,
+          "avg_clv": -0.0249
+        },
+        {
+          "marketWeight": 0.5,
+          "filters": {
+            "maxOdds": {
+              "OU": 2.5
+            }
+          },
+          "bets": 207,
+          "roi_flat": -0.0481,
+          "avg_clv": -0.0256
+        },
+        {
+          "marketWeight": 0.5,
+          "filters": {
+            "maxOdds": {
+              "OU": 2.5
+            },
+            "minModelProb": {
+              "OU": 0.4
+            }
+          },
+          "bets": 207,
+          "roi_flat": -0.0481,
+          "avg_clv": -0.0256
+        },
+        {
+          "marketWeight": 0.5,
+          "filters": {
+            "maxOdds": {
+              "OU": 2.5
+            },
+            "requireFairEdge": {
+              "OU": true
+            }
+          },
+          "bets": 206,
+          "roi_flat": -0.0532,
+          "avg_clv": -0.0256
+        },
+        {
+          "marketWeight": 0.5,
+          "filters": {
+            "maxOdds": {
+              "OU": 2.5
+            },
+            "minModelProb": {
+              "OU": 0.4
+            },
+            "requireFairEdge": {
+              "OU": true
+            }
+          },
+          "bets": 206,
+          "roi_flat": -0.0532,
+          "avg_clv": -0.0256
+        },
+        {
+          "marketWeight": 0.5,
+          "filters": {
+            "minModelProb": {
+              "OU": 0.4
+            }
+          },
+          "bets": 242,
+          "roi_flat": -0.0105,
+          "avg_clv": -0.0261
+        },
+        {
+          "marketWeight": 0.5,
+          "filters": {
+            "minModelProb": {
+              "OU": 0.4
+            },
+            "requireFairEdge": {
+              "OU": true
+            }
+          },
+          "bets": 241,
+          "roi_flat": -0.0147,
+          "avg_clv": -0.0261
+        }
+      ],
+      "tried": 48
+    }
+  },
+  "suggested": {
+    "fit": {
+      "xi": 0.003,
+      "goalsWeight": 0.5,
+      "priorMatches": 2,
+      "xgProxy": "shots"
+    },
+    "value": {
+      "marketWeight": {
+        "1X2": 0.75,
+        "OU": 0.75
+      },
+      "filters": {
+        "maxOdds": {
+          "1X2": 4
+        }
+      }
+    },
+    "markets_enabled": [
+      "OU"
+    ]
+  }
+}

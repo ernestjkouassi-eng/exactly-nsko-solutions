@@ -1,0 +1,15 @@
+{
+  "name": "gnbets-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GN BETS prediction engine (Dixon-Coles + factors + value) and backtest. No runtime dependencies.",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "tune": "node --experimental-strip-types src/backtest.ts --tune",
+    "backtest": "node --experimental-strip-types src/backtest.ts",
+    "test": "node --experimental-strip-types --test test/sanity.test.ts"
+  }
+}

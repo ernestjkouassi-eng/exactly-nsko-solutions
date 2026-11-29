@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>GN BETS Go-Live Checklist</title>
+<style>
+@font-face{font-family:Inter;src:url(/home/user/nsko-solutions/public/fonts/Inter.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:DDIN;src:url(/home/user/nsko-solutions/public/fonts/D-DIN-Bold.woff2) format('woff2');font-weight:700}
+@page{size:A4;margin:18mm 16mm 18mm 16mm}
+*{box-sizing:border-box}
+body{font-family:Inter,sans-serif;color:#0B0B0D;background:#fff;font-size:10.5pt;line-height:1.45;margin:0}
+header{display:flex;align-items:center;gap:12px;border-bottom:1.5px solid #0B0B0D;padding-bottom:10px;margin-bottom:18px}
+header svg{width:34px;height:34px}
+.brand{font-family:DDIN,sans-serif;letter-spacing:.14em;font-size:11pt;text-transform:uppercase}
+.brand small{display:block;font-family:Inter;letter-spacing:0;text-transform:none;font-size:8.5pt;color:#555}
+h1{font-family:DDIN,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:24pt;margin:0 0 4px}
+.sub{color:#444;margin:0 0 18px}
+h2{font-family:DDIN,sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:12.5pt;margin:22px 0 8px;padding-top:6px;border-top:1px solid #ccc;break-after:avoid}
+h2 .n{display:inline-block;width:24px}
+ul.ck{list-style:none;padding:0;margin:0}
+ul.ck li{display:grid;grid-template-columns:16px 1fr;gap:8px;margin:5px 0;break-inside:avoid}
+ul.ck li::before{content:"";width:11px;height:11px;border:1.3px solid #0B0B0D;border-radius:2px;margin-top:3px}
+ul.ck li.done::before{background:#0B0B0D;box-shadow:inset 0 0 0 2px #fff}
+.who{font-size:8.5pt;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#555}
+table{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:9.5pt;break-inside:avoid}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #ddd;vertical-align:top}
+th{font-weight:600;border-bottom:1.3px solid #0B0B0D}
+td.r,th.r{text-align:right;white-space:nowrap}
+.note{border-left:3px solid #0B0B0D;padding:6px 10px;background:#f4f4f2;margin:8px 0;break-inside:avoid}
+.key{font-size:9pt;color:#444;margin-bottom:6px}
+code{font-family:monospace;font-size:9pt;background:#f1f1f1;padding:0 3px}
+footer{margin-top:26px;border-top:1px solid #ccc;padding-top:8px;font-size:8.5pt;color:#555}
+</style></head><body>
+<header>
+<svg viewBox="0 0 100 100"><rect x="0" y="0" width="22" height="100" fill="#0A0A0B"/><polygon points="26,0 56,0 58.88,16 28.88,16" fill="#E8541A"/><polygon points="29.96,22 59.96,22 74,100 44,100" fill="#0A0A0B"/><rect x="78" y="0" width="22" height="100" fill="#0A0A0B"/></svg>
+<div class="brand">NSKO Solutions<small>KMG Global Ltd</small></div>
+</header>
+<h1>GN BETS: go-live checklist</h1>
+<p class="sub">Live address: <b>nskosolutions.co.uk/gnbets</b> · Version 1.0 · 29 November 2026<br>
+A box filled in black means it is already done. <span class="who">Ernest</span> means it needs you; <span class="who">NSKO dev</span> means we do it.</p>
+
+<h2><span class="n">1</span>API accounts and keys</h2>
+<ul class="ck">
+<li><div><b>API-Football</b> (fixtures, results, line-ups, injuries, suspensions, match stats). Sign up at dashboard.api-football.com. <span class="who">Ernest</span><br>
+Free plan: 100 requests a day and no current-season data. <b>Pro plan needed for go-live</b> (about $19 a month, 7,500 requests a day).</div></li>
+<li><div><b>The Odds API</b> (UK bookmaker odds for value comparison). Sign up at the-odds-api.com. <span class="who">Ernest</span><br>
+Free plan: 500 credits a month, enough for about one refresh a day. <b>20K plan for go-live</b> (about $30 a month), enough for hourly and 10-minute match-day refresh.</div></li>
+<li><div>Add both keys in Supabase, project <b>nsko-solutions-admin</b>, under Edge Functions → Secrets, named <code>APIFOOTBALL_KEY</code> and <code>ODDS_API_KEY</code>. Never paste them in chat or email. <span class="who">Ernest</span></div></li>
+<li><div>After upgrading both plans, add the secret <code>GN_API_TIER</code> with the value <code>paid</code>. This switches refresh to hourly, and every 10 minutes on match days. <span class="who">Ernest</span></div></li>
+<li class="done"><div>Match history with xG, shots and corners from football-data.co.uk (free): 6,316 matches loaded and refreshed daily. <span class="who">NSKO dev</span></div></li>
+<li class="done"><div>Team names matched across all three sources: 54 of 54 tested names match. <span class="who">NSKO dev</span></div></li>
+</ul>
+
+<h2><span class="n">2</span>Hosting</h2>
+<ul class="ck">
+<li class="done"><div>The website is served by the existing NSKO Solutions Cloudflare Worker. The app lives in <code>public/gnbets/</code> and deploys automatically when code is pushed. <span class="who">NSKO dev</span></div></li>
+<li class="done"><div>The data and model run in the Supabase Edge Function <code>gn-ingest</code>, on a timer every 10 minutes. Each run decides what is due. <span class="who">NSKO dev</span></div></li>
+<li><div>Uptime monitor: create a free UptimeRobot or Better Stack check on <code>https://nskosolutions.co.uk/gnbets/</code> that alerts your phone or email. <span class="who">Ernest</span></div></li>
+<li><div>Error logging: decide whether to add Sentry (free tier). Until then, errors show in the Admin → Data health page and in the Supabase logs. <span class="who">Ernest + NSKO dev</span></div></li>
+</ul>
+
+<h2><span class="n">3</span>Database (PostgreSQL)</h2>
+<ul class="ck">
+<li class="done"><div>Tables created with row-level security on every table. Users can only ever see their own bets and bankroll. <span class="who">NSKO dev</span></div></li>
+<li class="done"><div>Admin role: view users, enable or disable accounts, see backtest results and data health. <span class="who">NSKO dev</span></div></li>
+<li><div>Make your own account an admin. Sign up at /gnbets, then tell us and we switch the role. <span class="who">Ernest</span></div></li>
+<li><div>Backups: the Supabase free plan has no downloadable daily backups. Before paying customers, upgrade the project to <b>Supabase Pro</b> ($25 a month), which gives daily backups for 7 days. <span class="who">Ernest</span></div></li>
+<li class="done"><div>Housekeeping: logs older than 30 days are cleared automatically. <span class="who">NSKO dev</span></div></li>
+</ul>
+
+<h2><span class="n">4</span>Cloudflare and the /gnbets address</h2>
+<ul class="ck">
+<li class="done"><div>No DNS change is needed. /gnbets is a folder on the existing nskosolutions.co.uk site, which is already on Cloudflare with HTTPS. <span class="who">NSKO dev</span></div></li>
+<li class="done"><div>Security headers (content security policy, HSTS, no-sniff) cover /gnbets. <span class="who">NSKO dev</span></div></li>
+<li><div>Optional later: its own domain (for example gnbets.co.uk) pointing at the same app. <span class="who">Ernest</span></div></li>
+</ul>
+
+<h2><span class="n">5</span>Email (password resets and sign-up confirmation)</h2>
+<ul class="ck">
+<li class="done"><div>Using Supabase's built-in email for now. It only sends a few emails an hour, so it's fine for one user. <span class="who">NSKO dev</span></div></li>
+<li><div>In Supabase, go to Authentication → URL Configuration and add <code>https://nskosolutions.co.uk/gnbets/**</code> to the Redirect URLs. Without it, reset links won't open the app. <span class="who">Ernest</span></div></li>
+<li><div>Before public launch, move to a real email service: Resend, free for 3,000 emails a month, sending from no-reply@nskosolutions.co.uk. You add the Resend SMTP details in Supabase → Authentication → SMTP. <span class="who">Ernest + NSKO dev</span></div></li>
+</ul>
+
+<h2><span class="n">6</span>Legal</h2>
+<div class="note">GN BETS gives analysis only. It never takes bets, holds money or links to bookmaker accounts. A tipping or analysis service like this normally does not need a UK Gambling Commission licence, but <b>please get a solicitor to confirm this</b> before charging customers.</div>
+<ul class="ck">
+<li class="done"><div>Draft Terms, Privacy, Cookies and Responsible Gambling pages are in the app, marked "Draft, pending legal review". <span class="who">NSKO dev</span></div></li>
+<li><div>Solicitor review of those four pages and the "analysis only, not advice" wording. <span class="who">Ernest</span></div></li>
+<li><div>GDPR: check that KMG Global Ltd is registered with the ICO (data protection fee, from £52 a year), and name a contact for data requests. <span class="who">Ernest</span></div></li>
+<li class="done"><div>Age gate: 18+ confirmation is required at sign-up and stored on the account. Footer: 18+, BeGambleAware.org, "analysis only, not financial advice". <span class="who">NSKO dev</span></div></li>
+<li class="done"><div>Safer gambling tools: daily and weekly loss limits, and self-exclusion (24h, 7d, 30d, 6 months) that cannot be shortened. <span class="who">NSKO dev</span></div></li>
+<li class="done"><div>Cookies: only essential sign-in storage, so no consent banner is needed. A notice explains this. <span class="who">NSKO dev</span></div></li>
+<li><div>Advertising: any gambling-related ad must follow the UK CAP/BCAP code. That means 18+, no appeal to under-25s, no suggestion of guaranteed wins or solving money worries, and BeGambleAware shown. Our ad video follows this. <span class="who">Ernest</span></div></li>
+</ul>
+
+<h2><span class="n">7</span>Stripe (phase 2: subscriptions)</h2>
+<ul class="ck">
+<li class="done"><div>The structure is ready: plan and subscription fields on each account, a hidden Plans page (Founder, Pro, Elite), and a billing switch currently set to off. <span class="who">NSKO dev</span></div></li>
+<li><div>Create the products and monthly prices in Stripe, and decide the prices. <span class="who">Ernest</span></div></li>
+<li><div>Check that Stripe accepts betting-tips or analysis businesses on your account. Stripe lists gambling as restricted, so ask their support first. <span class="who">Ernest</span></div></li>
+<li><div>We then add a checkout function and a Stripe webhook that switch a user's plan automatically, and turn the billing switch on. <span class="who">NSKO dev</span></div></li>
+</ul>
+
+<h2><span class="n">8</span>Testing steps</h2>
+<ul class="ck">
+<li><div>Create an account on a phone, confirm the email, log out, log in with "Remember me" off and check the session ends when the browser closes. <span class="who">Ernest</span></div></li>
+<li><div>Use "Forgot password", get the email, set a new password and log in. <span class="who">Ernest</span></div></li>
+<li><div>After the API keys are in: fixtures appear on the dashboard within an hour, and a match page shows probabilities, team news and odds. <span class="who">Ernest</span></div></li>
+<li><div>Log a test bet, settle it, and check that ROI and the bankroll update. Set a daily loss limit and check it blocks new bets once reached. <span class="who">Ernest</span></div></li>
+<li><div>Admin: disable a test account and check it can no longer see picks. Re-enable it. <span class="who">Ernest</span></div></li>
+<li class="done"><div>Backtest of the last two seasons (2023/24 and 2024/25) run before go-live. Results are in Admin → Backtest. <span class="who">NSKO dev</span></div></li>
+</ul>
+
+<h2><span class="n">9</span>Launch steps</h2>
+<ul class="ck">
+<li><div>Upgrade API-Football and The Odds API, then set <code>GN_API_TIER = paid</code>. <span class="who">Ernest</span></div></li>
+<li><div>Watch Admin → Data health for 48 hours: every job should show green with no unmatched teams. <span class="who">Ernest + NSKO dev</span></div></li>
+<li><div>Invite your friend. Phase 1 is private use for one user. <span class="who">Ernest</span></div></li>
+<li><div>Phase 2: legal sign-off, Resend email, Supabase Pro, Stripe, then switch billing on. <span class="who">Ernest + NSKO dev</span></div></li>
+</ul>
+
+<h2><span class="n">10</span>Monthly running costs</h2>
+<table>
+<tr><th>Item</th><th class="r">Phase 1 (private)</th><th class="r">Phase 2 (selling)</th></tr>
+<tr><td>API-Football Pro</td><td class="r">about £15</td><td class="r">about £15 (more if many leagues)</td></tr>
+<tr><td>The Odds API 20K</td><td class="r">about £24</td><td class="r">about £24 to £48</td></tr>
+<tr><td>Supabase</td><td class="r">£0 (shared project)</td><td class="r">about £20 (Pro, with backups)</td></tr>
+<tr><td>Cloudflare (website)</td><td class="r">£0</td><td class="r">£0 to £4</td></tr>
+<tr><td>Email (Resend)</td><td class="r">£0</td><td class="r">£0 up to 3,000 emails</td></tr>
+<tr><td>Uptime monitor / error logging</td><td class="r">£0</td><td class="r">£0</td></tr>
+<tr><td>Stripe</td><td class="r">none</td><td class="r">1.5% + 20p per UK card payment</td></tr>
+<tr><th>Total</th><th class="r">about £39 a month</th><th class="r">about £60 to £90 a month</th></tr>
+</table>
+<p class="key">Prices are estimates from each provider's public pricing in November 2026, converted from US dollars. Check them before paying.</p>
+
+<h2><span class="n">11</span>What the backtest says (read before launch)</h2>
+<div class="note">The model was tested on 2023/24 and 2024/25 without seeing those seasons. The 1X2 (match result) picks <b>lost money</b>, so 1X2 is shown as analysis only and gives no picks. Only Over/Under 2.5 picks are published, and their result is within the range of luck: the model did not beat the closing odds. Treat GN BETS as a disciplined analysis tool, not a profit promise. The full numbers are in Admin → Backtest.</div>
+
+<footer>NSKO Solutions · KMG Global Ltd · nskosolutions.co.uk · This checklist is guidance, not legal or financial advice.</footer>
+</body></html>

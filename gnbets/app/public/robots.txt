@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /gnbets/$
+Disallow: /gnbets/app
+Disallow: /gnbets/admin
