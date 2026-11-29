@@ -1,0 +1,852 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>GN BETS promo</title>
+<script src="timeline.js"></script>
+<style>
+@font-face { font-family: 'Bricolage'; src: url('assets/fonts/bricolage-grotesque-latin-700-normal.woff2') format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Geist'; src: url('assets/fonts/geist-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'GeistMono'; src: url('assets/fonts/geist-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+:root {
+  --bg0:#07080A; --bg2:#111317; --red:#FF2E3E; --red-deep:#C5121F; --glow:rgba(255,46,62,.45);
+  --green:#2BD47D; --muted:#8A9099; --text2:#C9CED6; --amber:#FFB547; --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  --disp:'Bricolage', sans-serif; --txt:'Geist', sans-serif; --mono:'GeistMono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: var(--W); height: var(--H); overflow: hidden; background: var(--bg0); }
+body { font-family: var(--txt); color: #fff; -webkit-font-smoothing: antialiased; }
+.v { --W:1080px; --H:1920px; }
+.h { --W:1920px; --H:1080px; }
+#root { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, #0B0C10, var(--bg0) 45%, #0D0F13); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.pos { color: var(--green); } .neg { color: var(--red); } .muted { color: var(--muted); }
+
+/* background fx */
+#glowA, #glowB { position: absolute; border-radius: 50%; filter: blur(110px); }
+#glowA { width: 1100px; height: 1100px; background: var(--red-deep); opacity: .26; }
+#glowB { width: 900px; height: 900px; background: #3a0a10; opacity: .5; }
+#grid { position: absolute; left: -30%; right: -30%; top: 40%; height: 120%;
+  background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 72px 72px; transform-origin: 50% 0; transform: perspective(900px) rotateX(62deg);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 25%, #000 50%, transparent 95%); }
+#fx { position: absolute; inset: 0; }
+#vign { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 55%, rgba(0,0,0,.65)); pointer-events: none; }
+#sweep { position: absolute; inset: -20%; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.07) 48%, rgba(255,80,90,.10) 50%, rgba(255,255,255,.05) 52%, transparent 60%); pointer-events: none; }
+
+/* chrome */
+#top { position: absolute; display: flex; align-items: center; justify-content: space-between; z-index: 20; }
+.v #top { left: 60px; right: 60px; top: 70px; }
+.h #top { left: 80px; right: 80px; top: 48px; }
+.logo { display: inline-flex; align-items: center; gap: 14px; }
+.logo .wm { display: grid; line-height: 1; white-space: nowrap; }
+.logo .gn { font-family: var(--disp); font-weight: 700; letter-spacing: -0.02em; color: #fff; }
+.logo .gn b { color: var(--red); text-shadow: 0 0 18px rgba(255,46,62,.6); font-weight: 700; }
+.logo .by { font-weight: 600; letter-spacing: .22em; color: var(--muted); margin-top: 6px; }
+#top .gn { font-size: 40px; } #top .by { font-size: 14px; }
+.h #top .gn { font-size: 34px; } .h #top .by { font-size: 12px; }
+#exlabel { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.pill-ex { font-weight: 700; letter-spacing: .14em; color: var(--amber); border: 2px solid rgba(255,181,71,.55); background: rgba(255,181,71,.10); border-radius: 999px; padding: 8px 18px; font-size: 22px; }
+.ex-sub { color: var(--muted); font-size: 18px; }
+.h .pill-ex { font-size: 18px; padding: 7px 16px; } .h .ex-sub { font-size: 15px; }
+
+#bottom { position: absolute; z-index: 20; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 18px; color: var(--text2); }
+.v #bottom { bottom: 58px; font-size: 26px; }
+.h #bottom { bottom: 34px; font-size: 21px; }
+.badge18 { display: inline-grid; place-items: center; border: 3px solid var(--red); border-radius: 50%; font-weight: 800; color: #fff; box-shadow: 0 0 14px rgba(255,46,62,.35); }
+.v #bottom .badge18 { width: 58px; height: 58px; font-size: 21px; }
+.h #bottom .badge18 { width: 48px; height: 48px; font-size: 17px; }
+#bottom .bga { font-weight: 700; color: #fff; }
+#bottom .sep { color: var(--muted); }
+
+/* scenes */
+.scene { position: absolute; inset: 0; visibility: hidden; }
+.copy { position: absolute; z-index: 5; }
+.v .copy { left: 80px; right: 80px; top: 210px; }
+.h .copy { left: 110px; width: 640px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.kicker { color: var(--red); font-weight: 700; letter-spacing: .2em; text-shadow: 0 0 18px rgba(255,46,62,.45); }
+.v .kicker { font-size: 28px; margin-bottom: 20px; } .h .kicker { font-size: 22px; margin-bottom: 18px; }
+h2 { font-family: var(--disp); font-weight: 700; letter-spacing: -0.03em; line-height: 1.02; }
+.v h2 { font-size: 88px; } .h h2 { font-size: 76px; }
+.sub { color: var(--text2); line-height: 1.3; }
+.v .sub { font-size: 34px; margin-top: 22px; } .h .sub { font-size: 30px; margin-top: 24px; }
+.w { display: inline-block; will-change: transform; }
+h2 .r { color: var(--red); text-shadow: 0 0 30px rgba(255,46,62,.55); }
+
+.stage { position: absolute; perspective: 1800px; display: flex; align-items: center; justify-content: center; }
+.v .stage { left: 60px; right: 60px; top: 600px; bottom: 190px; }
+.h .stage { left: 800px; right: 70px; top: 130px; bottom: 110px; }
+.rig { transform-style: preserve-3d; position: relative; }
+
+.glass { position: relative; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02) 40%, rgba(255,255,255,.012)); background-color: rgba(17,19,23,.9);
+  border: 1.5px solid var(--line2); border-radius: 26px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 40px 90px -30px rgba(0,0,0,.95), 0 12px 30px -14px rgba(0,0,0,.8); }
+.glass.value { border-color: rgba(255,46,62,.7); box-shadow: 0 0 0 1px rgba(255,46,62,.25), 0 0 70px -6px var(--glow), 0 40px 90px -30px rgba(0,0,0,.95); }
+.glass .shine { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.glass .shine::after { content: ''; position: absolute; top: -50%; bottom: -50%; width: 40%; left: var(--sx, -60%); background: linear-gradient(100deg, transparent, rgba(255,255,255,.10), transparent); transform: skewX(-18deg); }
+.panel { padding: 34px 36px; }
+.ptitle { font-family: var(--disp); font-weight: 700; font-size: 36px; letter-spacing: -0.02em; }
+.lab { color: var(--muted); font-weight: 600; letter-spacing: .14em; font-size: 19px; text-transform: uppercase; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; border: 1.5px solid var(--line2); padding: 5px 14px; font-weight: 700; font-size: 18px; letter-spacing: .08em; color: var(--text2); white-space: nowrap; }
+.chip.red { color: var(--red); border-color: rgba(255,46,62,.55); background: rgba(255,46,62,.08); }
+.chip.amber { color: var(--amber); border-color: rgba(255,181,71,.5); background: rgba(255,181,71,.08); }
+.chip.green { color: var(--green); border-color: rgba(43,212,125,.5); background: rgba(43,212,125,.08); }
+.live { color: #fff; background: var(--red); border-color: var(--red); box-shadow: 0 0 24px var(--glow); }
+.live .dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+.track { position: relative; height: 16px; border-radius: 99px; background: rgba(255,255,255,.06); overflow: visible; }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; }
+.fill.red { background: linear-gradient(90deg, var(--red-deep), var(--red)); box-shadow: 0 0 16px rgba(255,46,62,.55); }
+.fill.grey { background: linear-gradient(90deg, #5b6068, #9aa0a8); }
+.fill.green { background: linear-gradient(90deg, #1e9a5b, var(--green)); box-shadow: 0 0 14px rgba(43,212,125,.5); }
+.crest { display: inline-grid; place-items: center; width: 54px; height: 54px; border-radius: 14px; font-weight: 800; font-size: 20px; border: 1.5px solid var(--line2); }
+
+/* S1 hook */
+#s-hook .copy { }
+.v #s-hook .copy { top: auto; bottom: 330px; text-align: center; }
+.h #s-hook .copy { left: 110px; width: 820px; }
+#s-hook h2 { line-height: .98; text-shadow: 0 6px 40px rgba(0,0,0,.9), 0 0 4px rgba(0,0,0,.6); }
+.bigline { text-shadow: 0 6px 40px rgba(0,0,0,.95); }
+.v #s-hook h2 { font-size: 124px; } .h #s-hook h2 { font-size: 118px; }
+
+/* S2 margin */
+#mcard { width: 940px; }
+.mrow { display: grid; grid-template-columns: 1fr 130px 150px 150px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 30px; }
+.mrow.head { font-size: 18px; color: var(--muted); font-weight: 600; letter-spacing: .14em; padding-top: 0; }
+.mrow > :not(:first-child) { text-align: right; }
+.stackbar { position: relative; height: 44px; border-radius: 12px; background: rgba(255,255,255,.05); margin-top: 12px; }
+.seg { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 20px; font-weight: 600; overflow: hidden; white-space: nowrap; }
+.marginseg { background: repeating-linear-gradient(-45deg, rgba(255,46,62,.9) 0 10px, rgba(197,18,31,.9) 10px 20px); box-shadow: 0 0 26px var(--glow); border-radius: 0 12px 12px 0; }
+.edge100 { position: absolute; top: -14px; bottom: -14px; width: 3px; background: #fff; box-shadow: 0 0 10px #fff; }
+.barlab { display: flex; justify-content: space-between; align-items: baseline; margin-top: 26px; font-size: 24px; color: var(--text2); }
+.barlab .mono { font-size: 30px; color: #fff; }
+
+/* S3 fixtures */
+.fcard { width: 920px; height: 232px; padding: 26px 32px; position: absolute; left: 0; }
+.frow1 { display: flex; justify-content: space-between; align-items: center; font-size: 21px; color: var(--muted); }
+.fteams { display: flex; align-items: center; gap: 18px; font-family: var(--disp); font-weight: 700; font-size: 44px; letter-spacing: -0.02em; margin-top: 18px; white-space: nowrap; }
+.fteams .score { font-family: var(--mono); font-size: 46px; color: #fff; }
+.fteams .vs { color: var(--muted); font-size: 30px; }
+.frow3 { display: flex; gap: 40px; margin-top: 18px; align-items: baseline; font-size: 21px; color: var(--muted); }
+.frow3 .mono { font-size: 32px; color: #fff; margin-left: 8px; }
+
+/* S4 market */
+#mkt { width: 940px; }
+.legend { display: flex; gap: 22px; font-size: 19px; color: var(--muted); }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 8px; vertical-align: -1px; }
+.mgroup { color: var(--muted); font-size: 20px; font-weight: 600; letter-spacing: .12em; margin: 22px 0 6px; }
+.krow { display: grid; grid-template-columns: 270px 1fr; align-items: center; gap: 20px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid transparent; position: relative; }
+.krow .nm { font-size: 28px; font-weight: 600; }
+.krow .bars { display: grid; gap: 10px; }
+.krow .b { display: grid; grid-template-columns: 1fr 110px; align-items: center; gap: 14px; }
+.krow .b .mono { font-size: 24px; text-align: right; }
+.krow.hl { border-color: rgba(255,46,62,.7); background: rgba(255,46,62,.07); box-shadow: 0 0 40px -10px var(--glow); }
+.edgechip { position: absolute; right: 14px; top: -22px; }
+
+/* S5 model */
+#mdl { width: 960px; }
+.xgrow { display: flex; align-items: center; justify-content: space-between; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.xgteams { font-size: 26px; font-weight: 600; color: var(--text2); }
+.xgval { font-family: var(--mono); font-size: 64px; font-weight: 600; letter-spacing: -0.03em; }
+.mgrid { display: grid; grid-template-columns: 410px 1fr; gap: 34px; margin-top: 24px; }
+.heat { display: grid; grid-template-columns: 30px repeat(5, 72px); grid-auto-rows: 72px; gap: 6px; }
+.heat .ax { display: grid; place-items: center; color: var(--muted); font-family: var(--mono); font-size: 18px; }
+.heat .ax.top { align-self: end; height: 28px; }
+.cell { border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-size: 19px; font-weight: 600; }
+.heatcap { display: flex; justify-content: space-between; color: var(--muted); font-size: 17px; margin-bottom: 8px; padding-left: 36px; }
+.fct { margin-bottom: 18px; }
+.fct .t { display: flex; justify-content: space-between; font-size: 23px; font-weight: 600; margin-bottom: 9px; }
+.fct .t .mono { font-size: 23px; }
+.ctrack { position: relative; height: 12px; border-radius: 99px; background: rgba(255,255,255,.06); }
+.ctrack .mid { position: absolute; left: 50%; top: -5px; bottom: -5px; width: 2px; background: rgba(255,255,255,.25); }
+.ctrack .fill { border-radius: 99px; }
+
+/* S6 news */
+#news { width: 940px; }
+.ncols { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 22px; }
+.nteam { font-family: var(--disp); font-size: 32px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 14px; }
+.nitem { padding: 18px; border-radius: 18px; background: rgba(255,255,255,.035); border: 1.5px solid var(--line); margin-bottom: 16px; }
+.nitem .p { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 26px; font-weight: 700; }
+.nitem .d { color: var(--muted); font-size: 21px; margin-top: 6px; line-height: 1.3; }
+.keytag { font-size: 15px; font-weight: 800; letter-spacing: .1em; color: var(--red); border: 1.5px solid rgba(255,46,62,.6); border-radius: 8px; padding: 2px 8px; }
+.impact { margin-top: 10px; padding: 20px 22px; border-radius: 18px; border: 1.5px solid rgba(255,46,62,.5); background: rgba(255,46,62,.06); display: grid; grid-template-columns: 1fr 140px; gap: 10px; align-items: center; }
+.impact .t { font-size: 24px; font-weight: 600; }
+.impact .mono { font-size: 34px; text-align: right; }
+
+/* S7 tracker */
+#trk { width: 940px; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.tile { padding: 20px 20px; border-radius: 20px; background: rgba(255,255,255,.04); border: 1.5px solid var(--line); }
+.tile .lab { font-size: 16px; }
+.tile .mono { font-size: 44px; font-weight: 600; margin-top: 10px; display: block; }
+.tile .s { color: var(--muted); font-size: 17px; margin-top: 6px; }
+.chart { margin-top: 18px; padding: 20px 22px 12px; border-radius: 20px; background: rgba(255,255,255,.03); border: 1.5px solid var(--line); }
+.chart .hd { display: flex; justify-content: space-between; font-size: 22px; font-weight: 600; }
+.chart .hd .muted { font-size: 17px; font-weight: 400; }
+.brow { display: grid; grid-template-columns: 1fr 120px 130px 140px; align-items: center; padding: 14px 6px; border-bottom: 1px solid var(--line); font-size: 22px; }
+.brow .mono { text-align: right; font-size: 24px; }
+.h .brow { padding: 10px 6px; }
+.brow .sel { color: var(--muted); font-size: 17px; margin-top: 3px; }
+
+/* S8 bankroll */
+#bnk { width: 940px; }
+.seg2 { display: grid; grid-template-columns: 1fr 1fr; position: relative; border-radius: 16px; background: rgba(0,0,0,.35); border: 1.5px solid var(--line); padding: 6px; margin-top: 18px; }
+.seg2 .opt { position: relative; z-index: 1; text-align: center; padding: 14px; font-size: 25px; font-weight: 600; color: var(--muted); }
+.seg2 .knob { position: absolute; top: 6px; bottom: 6px; width: calc(50% - 6px); border-radius: 12px; background: rgba(255,255,255,.10); border: 1.5px solid var(--line2); }
+.stakeline { display: flex; justify-content: space-between; align-items: baseline; margin-top: 18px; }
+.stakeline .muted { font-size: 22px; }
+.stakeline .mono { font-size: 52px; font-weight: 600; }
+.sect { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line); }
+.lim { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 14px; }
+.lim .row { display: flex; justify-content: space-between; font-size: 22px; margin-bottom: 10px; color: var(--text2); }
+.lim .row .mono { color: #fff; font-size: 24px; }
+.breaks { display: flex; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+.brk { padding: 12px 20px; border-radius: 14px; border: 1.5px solid var(--line2); font-size: 23px; font-weight: 600; }
+.brk.on { border-color: var(--red); background: rgba(255,46,62,.14); box-shadow: 0 0 26px -4px var(--glow); }
+.ptitle.sm { font-size: 30px; }
+.note { color: var(--muted); font-size: 20px; margin-top: 8px; }
+
+/* S9 line */
+#s-line .copy { text-align: center; }
+.v #s-line .copy { top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.h #s-line .copy { left: 0; right: 0; width: auto; }
+.bigline { font-family: var(--disp); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+.v .bigline { font-size: 80px; margin: 14px 0; } .h .bigline { font-size: 92px; margin: 8px 0; }
+.bigline.r { color: var(--red); text-shadow: 0 0 34px rgba(255,46,62,.55); }
+
+/* S10 end */
+#s-end .copy { left: 0; right: 0; top: 0; bottom: 0; width: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.endlogo .gn { font-size: 150px; } .endlogo .by { font-size: 30px; margin-top: 14px; letter-spacing: .3em; }
+.h .endlogo .gn { font-size: 140px; }
+.cta { position: relative; overflow: hidden; margin-top: 64px; display: inline-flex; align-items: center; gap: 16px; padding: 24px 40px; border-radius: 22px; background: linear-gradient(180deg, #FF4655, var(--red-deep)); box-shadow: 0 0 60px -6px var(--glow), 0 1px 0 rgba(255,255,255,.3) inset; font-weight: 700; font-size: 38px; }
+.cta .u { font-family: var(--mono); font-weight: 600; letter-spacing: -0.01em; }
+.v .cta { flex-direction: column; gap: 6px; font-size: 34px; padding: 26px 44px; }
+.endrg { margin-top: 56px; display: flex; align-items: center; gap: 20px; font-size: 34px; color: var(--text2); }
+.endrg .badge18 { width: 76px; height: 76px; font-size: 27px; }
+.endrg b { color: #fff; }
+.fine { margin-top: 30px; color: var(--muted); font-size: 24px; max-width: 900px; line-height: 1.35; }
+.h .endrg { margin-top: 44px; font-size: 30px; }
+.h .cta { margin-top: 50px; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="glowA"></div><div id="glowB"></div>
+  <div id="grid"></div>
+  <canvas id="fx"></canvas>
+
+  <!-- S1 HOOK -->
+  <section class="scene" id="s-hook">
+    <div class="copy"><h2 data-split>Every fixture.<br><span class="r">Modelled.</span></h2></div>
+  </section>
+
+  <!-- S2 MARGIN -->
+  <section class="scene" id="s-margin">
+    <div class="copy">
+      <div class="kicker">THE MARGIN</div>
+      <h2 data-split>Bookmakers build a margin into every price.</h2>
+      <p class="sub" id="m-sub">GN BETS estimates the <b style="color:#fff">real chances.</b></p>
+    </div>
+    <div class="stage"><div class="rig">
+      <div class="glass panel" id="mcard"><div class="shine"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px">
+          <div><div class="lab">Match result · Book A</div><div class="ptitle" style="margin-top:8px">Ellisport v Marlow City</div></div>
+        </div>
+        <div class="mrow head"><span>OUTCOME</span><span>ODDS</span><span>IMPLIED</span><span>MODEL</span></div>
+        <div class="mrow"><span>Ellisport</span><span class="mono">1.53</span><span class="mono" data-c="65.4" data-a="0.6">0</span><span class="mono" data-c="60.6" data-a="2.0" style="color:var(--red)">0</span></div>
+        <div class="mrow"><span>Draw</span><span class="mono">3.92</span><span class="mono" data-c="25.5" data-a="0.75">0</span><span class="mono" data-c="24.7" data-a="2.1" style="color:var(--red)">0</span></div>
+        <div class="mrow"><span>Marlow City</span><span class="mono">6.86</span><span class="mono" data-c="14.6" data-a="0.9">0</span><span class="mono" data-c="14.7" data-a="2.2" style="color:var(--red)">0</span></div>
+        <div class="barlab"><span>Book A implied total</span><span style="display:flex;gap:18px;align-items:center"><span id="mlab" class="chip red">MARGIN +5.5%</span><span class="mono" data-c="105.5" data-a="1.0" data-d="1.0">0</span></span></div>
+        <div class="stackbar" id="sbA">
+          <div class="seg" style="background:#6a7079"></div><div class="seg" style="background:#4d5259"></div><div class="seg" style="background:#3a3e44"></div>
+          <div class="seg marginseg"></div><div class="edge100"></div>
+        </div>
+        <div class="barlab"><span>GN BETS model total</span><span class="mono" data-c="100.0" data-a="2.1" data-d="0.9">0</span></div>
+        <div class="stackbar" id="sbB">
+          <div class="seg" style="background:linear-gradient(90deg,#C5121F,#FF2E3E)"></div><div class="seg" style="background:#9b1420"></div><div class="seg" style="background:#6e0f18"></div>
+          <div class="edge100"></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- S3 FIXTURES -->
+  <section class="scene" id="s-fixtures">
+    <div class="copy">
+      <div class="kicker">TODAY'S FIXTURES</div>
+      <h2 data-split>Every match. <span class="r">Value</span> flagged.</h2>
+    </div>
+    <div class="stage"><div class="rig" id="fxrig" style="width:920px;height:760px">
+      <div class="glass fcard" id="fc1"><div class="shine"></div>
+        <div class="frow1"><span>Sample Premier Division</span><span class="chip live"><span class="dot"></span>LIVE 62'</span></div>
+        <div class="fteams"><span>Kingsmere</span><span class="score">1 – 1</span><span>Redhaven</span></div>
+        <div class="frow3"><span>xG<span class="mono">1.12 – 0.71</span></span><span>Shots<span class="mono">9 – 6</span></span></div>
+      </div>
+      <div class="glass fcard value" id="fc2"><div class="shine"></div>
+        <div class="frow1"><span>Sample Premier Division · 16:00</span><span class="chip red">VALUE PICK</span></div>
+        <div class="fteams"><span>Ellisport</span><span class="vs">v</span><span>Marlow City</span></div>
+        <div class="frow3"><span style="color:#fff;font-weight:600;font-size:24px">Over 2.5 goals</span><span>Edge<span class="mono pos" data-c="8.6" data-a="1.3" data-p="+" data-s="%">0</span></span><span>Best<span class="mono">2.80</span></span><span>Fair<span class="mono" style="color:var(--muted)">2.58</span></span></div>
+      </div>
+      <div class="glass fcard" id="fc3"><div class="shine"></div>
+        <div class="frow1"><span>Sample Liga · 18:30</span><span class="chip">SCHEDULED</span></div>
+        <div class="fteams"><span>Costa Azul</span><span class="vs">v</span><span>Puerto Rojo</span></div>
+        <div class="frow3"><span>Model 1X2<span class="mono">52% · 26% · 22%</span></span></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- S4 MARKET -->
+  <section class="scene" id="s-market">
+    <div class="copy">
+      <div class="kicker">PROBABILITIES</div>
+      <h2 data-split>Model vs market, side by side.</h2>
+      <p class="sub">Market shown with the margin removed.</p>
+    </div>
+    <div class="stage"><div class="rig">
+      <div class="glass panel" id="mkt"><div class="shine"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="ptitle">Model vs market</div>
+          <div class="legend"><span><i style="background:var(--red)"></i>Model</span><span><i style="background:#9aa0a8"></i>Market</span></div>
+        </div>
+        <div class="mgroup">MATCH RESULT</div>
+        <div class="krow"><span class="nm">Ellisport</span><div class="bars">
+          <div class="b"><div class="track"><div class="fill red" data-w="60.6"></div></div><span class="mono" data-c="60.6" data-s="%">0</span></div>
+          <div class="b"><div class="track"><div class="fill grey" data-w="62.0"></div></div><span class="mono muted" data-c="62.0" data-s="%">0</span></div></div></div>
+        <div class="krow"><span class="nm">Draw</span><div class="bars">
+          <div class="b"><div class="track"><div class="fill red" data-w="24.7"></div></div><span class="mono" data-c="24.7" data-s="%">0</span></div>
+          <div class="b"><div class="track"><div class="fill grey" data-w="24.2"></div></div><span class="mono muted" data-c="24.2" data-s="%">0</span></div></div></div>
+        <div class="krow"><span class="nm">Marlow City</span><div class="bars">
+          <div class="b"><div class="track"><div class="fill red" data-w="14.7"></div></div><span class="mono" data-c="14.7" data-s="%">0</span></div>
+          <div class="b"><div class="track"><div class="fill grey" data-w="13.8"></div></div><span class="mono muted" data-c="13.8" data-s="%">0</span></div></div></div>
+        <div class="mgroup">GOALS</div>
+        <div class="krow" id="hlrow"><span class="nm">Over 2.5 goals</span><div class="bars">
+          <div class="b"><div class="track"><div class="fill red" data-w="38.8"></div></div><span class="mono" data-c="38.8" data-s="%">0</span></div>
+          <div class="b"><div class="track"><div class="fill grey" data-w="35.7"></div></div><span class="mono muted" data-c="35.7" data-s="%">0</span></div></div>
+          <span class="chip green edgechip" id="edgechip" style="background:#0f1a14">EDGE +8.6%</span></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- S5 MODEL -->
+  <section class="scene" id="s-model">
+    <div class="copy">
+      <div class="kicker">INSIDE THE MODEL</div>
+      <h2 data-split>xG, scorelines and the <span class="r">why.</span></h2>
+    </div>
+    <div class="stage"><div class="rig">
+      <div class="glass panel" id="mdl"><div class="shine"></div>
+        <div class="xgrow">
+          <div><div class="lab">Expected goals</div><div class="xgteams" style="margin-top:8px">Ellisport v Marlow City</div></div>
+          <div class="xgval"><span data-c="1.60" data-dp="2" data-a="0.3">0</span> <span class="muted">–</span> <span data-c="0.64" data-dp="2" data-a="0.3">0</span></div>
+        </div>
+        <div class="mgrid">
+          <div>
+            <div class="lab" style="margin-bottom:12px">Score probabilities</div>
+            <div class="heatcap"><span>↓ Ellisport</span><span>Marlow City →</span></div>
+            <div class="heat" id="heat"></div>
+          </div>
+          <div>
+            <div class="lab" style="margin-bottom:18px">What's driving the model</div>
+            <div id="factors"></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- S6 NEWS -->
+  <section class="scene" id="s-news">
+    <div class="copy">
+      <div class="kicker">TEAM NEWS</div>
+      <h2 data-split>Key absences, <span class="r">factored in.</span></h2>
+    </div>
+    <div class="stage"><div class="rig">
+      <div class="glass panel" id="news"><div class="shine"></div>
+        <div class="ptitle">Team news</div>
+        <div class="ncols">
+          <div>
+            <div class="nteam"><span class="crest" style="background:#3a1f3f">E</span>Ellisport</div>
+            <div class="nitem ni"><span class="chip red">SUSPENSION</span><div class="p">D. Owusu <span class="keytag">KEY</span></div><div class="d">Fifth booking of the season</div></div>
+            <div class="nitem ni"><span class="chip amber">DOUBTFUL</span><div class="p">M. Ferreira</div><div class="d">Late fitness test (knock)</div></div>
+          </div>
+          <div>
+            <div class="nteam"><span class="crest" style="background:#3a2a1c">MC</span>Marlow City</div>
+            <div class="nitem ni"><span class="chip red">INJURY</span><div class="p">J. Hartley <span class="keytag">KEY</span></div><div class="d">Hamstring, out 3 weeks</div></div>
+            <div class="nitem ni"><span class="chip">MANAGER</span><div class="p">Interim coach</div><div class="d">Second match in charge</div></div>
+          </div>
+        </div>
+        <div class="impact ni"><div><div class="t">Key absences → model impact</div><div class="ctrack" style="margin-top:14px"><div class="mid"></div><div class="fill red" id="impfill"></div></div></div><span class="mono neg" data-c="-0.30" data-dp="2" data-a="1.9">0</span></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- S7 TRACKER -->
+  <section class="scene" id="s-tracker">
+    <div class="copy">
+      <div class="kicker">BET TRACKER</div>
+      <h2 data-split>Every bet tracked. <span class="r">Wins and losses.</span></h2>
+      <p class="sub">ROI, hit rate and closing-line value.</p>
+    </div>
+    <div class="stage"><div class="rig">
+      <div class="glass panel" id="trk"><div class="shine"></div>
+        <div class="tiles">
+          <div class="tile"><div class="lab">ROI</div><span class="mono pos" data-c="2.4" data-p="+" data-s="%" data-a="0.4">0</span><div class="s">96 settled</div></div>
+          <div class="tile"><div class="lab">Hit rate</div><span class="mono" data-c="47.9" data-s="%" data-a="0.5">0</span><div class="s">46 of 96</div></div>
+          <div class="tile"><div class="lab">CLV</div><span class="mono pos" data-c="1.8" data-p="+" data-s="%" data-a="0.6">0</span><div class="s">vs closing odds</div></div>
+          <div class="tile"><div class="lab">Staked</div><span class="mono" data-c="1442" data-dp="0" data-p="£" data-a="0.7">0</span><div class="s">avg £15.02</div></div>
+        </div>
+        <div class="chart">
+          <div class="hd"><span>Bankroll over time</span><span class="muted">Settled bets · last 12 weeks</span></div>
+          <svg id="eq" width="852" height="250" viewBox="0 0 852 250" preserveAspectRatio="none" style="display:block;margin-top:8px;overflow:visible"></svg>
+        </div>
+        <div style="margin-top:10px">
+          <div class="brow br"><div><div>Ellisport v Marlow City</div><div class="sel">Over 2.5 goals · Book A</div></div><span class="mono">2.80</span><span class="chip" style="justify-self:end">PENDING</span><span class="mono muted">–</span></div>
+          <div class="brow br"><div><div>Northbridge v Kingsmere</div><div class="sel">Home · Book B</div></div><span class="mono">2.10</span><span class="chip red" style="justify-self:end">LOST</span><span class="mono neg">−£15.00</span></div>
+          <div class="brow br" style="border:0"><div><div>Lago Nero v Torre Alta</div><div class="sel">BTTS: Yes · Book A</div></div><span class="mono">1.95</span><span class="chip green" style="justify-self:end">WON</span><span class="mono pos">+£14.25</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- S8 BANKROLL -->
+  <section class="scene" id="s-bankroll">
+    <div class="copy">
+      <div class="kicker">BANKROLL TOOLS</div>
+      <h2 data-split>Stakes, limits and <span class="r">breaks.</span></h2>
+      <p class="sub">Suggested stakes, loss limits and self-exclusion, built in.</p>
+    </div>
+    <div class="stage"><div class="rig">
+      <div class="glass panel" id="bnk"><div class="shine"></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="ptitle sm">Staking</div><div class="muted" style="font-size:22px">Bankroll <span class="mono" style="color:#fff">£1,204.36</span></div></div>
+        <div class="seg2"><div class="knob" id="knob"></div><div class="opt" id="optA">Flat 1–2%</div><div class="opt" id="optB">Quarter-Kelly</div></div>
+        <div class="stakeline"><span class="muted" id="stk-l">Suggested stake · 1.5%</span><span class="mono" id="stk">£0.00</span></div>
+        <div class="sect">
+          <div class="ptitle sm">Loss limits</div>
+          <div class="lim">
+            <div><div class="row"><span>Daily</span><span><span class="mono" id="dl">£0</span> / £50</span></div><div class="track"><div class="fill red" id="dlf"></div></div></div>
+            <div><div class="row"><span>Weekly</span><span><span class="mono" id="wl">£0</span> / £150</span></div><div class="track"><div class="fill red" id="wlf"></div></div></div>
+          </div>
+          <div class="note">Hit a limit and new bets are paused until it resets.</div>
+        </div>
+        <div class="sect">
+          <div class="ptitle sm">Take a break</div>
+          <div class="breaks"><span class="brk">24 hours</span><span class="brk" id="brk7">7 days</span><span class="brk">30 days</span><span class="brk">6 months</span></div>
+          <div class="note">Self-exclusion hides all picks for the period you choose.</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- S9 LINE -->
+  <section class="scene" id="s-line">
+    <div class="copy">
+      <div class="bigline ln">Analysis only.</div>
+      <div class="bigline ln">You place your own bets.</div>
+      <div class="bigline r ln">Bet with discipline.</div>
+    </div>
+  </section>
+
+  <!-- S10 END -->
+  <section class="scene" id="s-end">
+    <div class="copy">
+      <div class="logo endlogo" id="endlogo" style="flex-direction:column;gap:26px">
+        <svg width="150" height="150" viewBox="0 0 40 40" style="overflow:visible">
+          <defs><radialGradient id="lgE" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FF6A75"/><stop offset=".5" stop-color="#FF2E3E"/><stop offset="1" stop-color="#C5121F"/></radialGradient>
+          <filter id="glE" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <g id="endmark"><g filter="url(#glE)"><circle cx="20" cy="20" r="13" fill="url(#lgE)"/></g>
+          <path d="M20 12.8l5.2 3.8-2 6.1h-6.4l-2-6.1z" fill="#0B0C0F"/>
+          <path d="M20 12.8V7.5M25.2 16.6l5-1.6M23.2 22.7l3.1 4.3M16.8 22.7l-3.1 4.3M14.8 16.6l-5-1.6" stroke="#0B0C0F" stroke-width="1.7" stroke-linecap="round"/></g>
+        </svg>
+        <span class="wm" style="justify-items:center"><span class="gn">GN<b> BETS</b></span><span class="by">BY NSKO SOLUTIONS</span></span>
+      </div>
+      <div class="cta" id="cta"><i id="ctasw" style="position:absolute;top:-20%;bottom:-20%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg)"></i><span>Live at</span><span class="u">nskosolutions.co.uk/gnbets</span></div>
+      <div class="endrg" id="endrg"><span class="badge18">18+</span><span><b>BeGambleAware.org</b></span></div>
+      <div class="fine" id="fine">Analysis only, not financial or betting advice. Please gamble responsibly.</div>
+    </div>
+  </section>
+
+  <div id="sweep"></div>
+  <div id="vign"></div>
+
+  <div id="top">
+    <div class="logo" id="toplogo">
+      <svg width="52" height="52" viewBox="0 0 40 40" style="overflow:visible">
+        <defs><radialGradient id="lgT" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FF6A75"/><stop offset=".5" stop-color="#FF2E3E"/><stop offset="1" stop-color="#C5121F"/></radialGradient>
+        <filter id="glT" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <g filter="url(#glT)"><circle cx="20" cy="20" r="13" fill="url(#lgT)"/></g>
+        <path d="M20 12.8l5.2 3.8-2 6.1h-6.4l-2-6.1z" fill="#0B0C0F"/>
+        <path d="M20 12.8V7.5M25.2 16.6l5-1.6M23.2 22.7l3.1 4.3M16.8 22.7l-3.1 4.3M14.8 16.6l-5-1.6" stroke="#0B0C0F" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      <span class="wm"><span class="gn">GN<b> BETS</b></span><span class="by">BY NSKO SOLUTIONS</span></span>
+    </div>
+    <div id="exlabel"><span class="pill-ex">EXAMPLE DATA</span><span class="ex-sub">Illustrative figures · fictional teams</span></div>
+  </div>
+  <div id="bottom"><span class="badge18">18+</span><span class="bga">BeGambleAware.org</span><span class="sep">·</span><span>Please gamble responsibly</span></div>
+</div>
+
+<script>
+const F = new URLSearchParams(location.search).get('f') || 'v';
+document.body.className = F;
+const W = F === 'v' ? 1080 : 1920, H = F === 'v' ? 1920 : 1080;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eo = x => 1 - Math.pow(1 - cl(x), 3);
+const eio = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eback = x => { x = cl(x); const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const pr = (t, a, d) => cl((t - a) / d);
+
+// split headline words
+$$('[data-split]').forEach(h => {
+  const walk = (node) => {
+    [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(p => {
+          if (!p) return;
+          if (/^\s+$/.test(p)) frag.appendChild(document.createTextNode(' '));
+          else { const s = document.createElement('span'); s.className = 'w'; s.textContent = p; frag.appendChild(s); }
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+    });
+  };
+  walk(h);
+});
+
+// heatmap
+const hm = [[10.6,6.8,2.2,0.5,0.1],[17.0,10.9,3.5,0.7,0.1],[13.6,8.7,2.8,0.6,0.1],[7.3,4.7,1.5,0.3,0.1],[2.9,1.9,0.6,0.1,0.0]];
+(() => {
+  const g = $('#heat');
+  g.appendChild(Object.assign(document.createElement('div'), { className: 'ax top' }));
+  for (let j = 0; j < 5; j++) g.appendChild(Object.assign(document.createElement('div'), { className: 'ax top', textContent: j }));
+  for (let i = 0; i < 5; i++) {
+    g.appendChild(Object.assign(document.createElement('div'), { className: 'ax', textContent: i }));
+    for (let j = 0; j < 5; j++) { const c = document.createElement('div'); c.className = 'cell'; c.dataset.p = hm[i][j]; c.dataset.i = i + j; c.textContent = hm[i][j].toFixed(1); g.appendChild(c); }
+  }
+})();
+const factors = [['Attack strength', 0.74], ['Recent form', 0.31], ['Key absences', -0.30], ['Rest days', 0.18], ['Home advantage', 0.15]];
+$('#factors').innerHTML = factors.map(([n, v]) => `<div class="fct"><div class="t"><span>${n}</span><span class="mono ${v > 0 ? 'pos' : 'neg'}" data-c="${v}" data-dp="2" data-p="${v > 0 ? '+' : ''}">0</span></div><div class="ctrack"><div class="mid"></div><div class="fill ${v > 0 ? 'green' : 'red'}" data-v="${v}"></div></div></div>`).join('');
+
+// equity series (deterministic, includes drawdowns)
+const EQ = (() => { let s = 11; const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; const a = [1000]; for (let i = 1; i < 96; i++) { const st = 15; const win = r() < 0.479; a.push(a[i - 1] + (win ? st * (0.9 + r() * 1.4) : -st)); } const end = 1000 + 34.6, n = a.length; return a.map((v, i) => v - (a[n - 1] - end) * i / (n - 1)); })();
+
+// -------- canvas fx: pitch + ball --------
+const cv = $('#fx'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
+// truncated icosahedron
+const BALL = (() => {
+  const p = (1 + Math.sqrt(5)) / 2;
+  const V = [[0,1,p],[0,1,-p],[0,-1,p],[0,-1,-p],[1,p,0],[1,-p,0],[-1,p,0],[-1,-p,0],[p,0,1],[p,0,-1],[-p,0,1],[-p,0,-1]];
+  const d2 = (a, b) => (a[0]-b[0])**2 + (a[1]-b[1])**2 + (a[2]-b[2])**2;
+  const adj = V.map((a, i) => V.map((b, j) => j).filter(j => j !== i && Math.abs(d2(a, V[j]) - 4) < 1e-6));
+  const nrm = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+  const pt = (i, j) => nrm(V[i].map((x, k) => x + (V[j][k] - x) / 3));
+  const sortAround = (pts, c) => { const n = nrm(c); let u = nrm([n[1] - n[2], n[2] - n[0], n[0] - n[1]]); if (!isFinite(u[0])) u = [1,0,0];
+    const w = [n[1]*u[2]-n[2]*u[1], n[2]*u[0]-n[0]*u[2], n[0]*u[1]-n[1]*u[0]];
+    return pts.map(q => [Math.atan2(q[0]*w[0]+q[1]*w[1]+q[2]*w[2], q[0]*u[0]+q[1]*u[1]+q[2]*u[2]), q]).sort((a, b) => a[0] - b[0]).map(x => x[1]); };
+  const faces = [];
+  V.forEach((v, i) => faces.push({ pent: true, pts: sortAround(adj[i].map(j => pt(i, j)), v) }));
+  for (let i = 0; i < 12; i++) for (const j of adj[i]) for (const k of adj[j]) if (i < j && j < k && adj[i].includes(k)) {
+    const c = [0,1,2].map(m => V[i][m] + V[j][m] + V[k][m]);
+    faces.push({ pent: false, pts: sortAround([pt(i, j), pt(j, i), pt(j, k), pt(k, j), pt(k, i), pt(i, k)], c) });
+  }
+  // subdivide edges along the sphere
+  faces.forEach(f => { const out = []; const n = f.pts.length; for (let a = 0; a < n; a++) { const A = f.pts[a], B = f.pts[(a + 1) % n]; for (let s = 0; s < 5; s++) out.push(nrm(A.map((x, m) => x + (B[m] - x) * s / 5))); } f.poly = out; f.c = nrm(f.pts.reduce((acc, q) => acc.map((x, m) => x + q[m]), [0,0,0])); });
+  return faces;
+})();
+function drawBall(X, Y, R, ang, alpha) {
+  if (alpha <= 0) return;
+  cx.save(); cx.globalAlpha = alpha;
+  const ca = Math.cos(ang), sa = Math.sin(ang), tilt = 0.42, ct = Math.cos(tilt), st = Math.sin(tilt);
+  const rot = q => { let x = q[0] * ca + q[2] * sa, z = -q[0] * sa + q[2] * ca, y = q[1]; const y2 = y * ct - z * st, z2 = y * st + z * ct; return [x, y2, z2]; };
+  // halo
+  let g = cx.createRadialGradient(X, Y, R * .8, X, Y, R * 1.7); g.addColorStop(0, 'rgba(255,46,62,.35)'); g.addColorStop(1, 'rgba(255,46,62,0)');
+  cx.fillStyle = g; cx.beginPath(); cx.arc(X, Y, R * 1.7, 0, 7); cx.fill();
+  // body
+  g = cx.createRadialGradient(X - R * .35, Y - R * .4, R * .1, X, Y, R);
+  g.addColorStop(0, '#2a2d33'); g.addColorStop(.7, '#121418'); g.addColorStop(1, '#08090b');
+  cx.fillStyle = g; cx.beginPath(); cx.arc(X, Y, R, 0, 7); cx.fill();
+  const fs = BALL.map(f => ({ f, z: rot(f.c)[2] })).filter(o => o.z > -0.15).sort((a, b) => a.z - b.z);
+  for (const { f, z } of fs) {
+    const P = f.poly.map(rot);
+    cx.beginPath(); P.forEach((q, i) => { const sx = X + q[0] * R, sy = Y + q[1] * R; i ? cx.lineTo(sx, sy) : cx.moveTo(sx, sy); }); cx.closePath();
+    const lit = cl(0.35 + 0.65 * z);
+    if (f.pent) { cx.fillStyle = `rgba(${Math.round(150 + 105 * lit)},${Math.round(20 + 26 * lit)},${Math.round(35 + 27 * lit)},${0.55 + 0.45 * lit})`; cx.shadowColor = 'rgba(255,46,62,.8)'; cx.shadowBlur = 18 * lit; cx.fill(); cx.shadowBlur = 0; }
+    else { cx.fillStyle = `rgba(255,255,255,${0.02 + 0.07 * lit})`; cx.fill(); }
+    cx.strokeStyle = `rgba(255,255,255,${0.12 + 0.5 * lit * cl(z * 3)})`; cx.lineWidth = 2; cx.stroke();
+  }
+  // rim light
+  g = cx.createRadialGradient(X, Y, R * .82, X, Y, R * 1.02); g.addColorStop(0, 'rgba(255,46,62,0)'); g.addColorStop(1, 'rgba(255,80,90,.55)');
+  cx.fillStyle = g; cx.beginPath(); cx.arc(X, Y, R * 1.01, 0, 7); cx.fill();
+  g = cx.createRadialGradient(X - R * .4, Y - R * .45, 0, X - R * .4, Y - R * .45, R * .7); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  cx.fillStyle = g; cx.beginPath(); cx.arc(X, Y, R, 0, 7); cx.fill();
+  cx.restore();
+}
+// pitch polylines in metres (x along length, z across)
+const PITCH = (() => {
+  const L = [], hl = 52.5, hw = 34;
+  const rect = (x0, z0, x1, z1) => L.push([[x0, z0], [x1, z0], [x1, z1], [x0, z1], [x0, z0]]);
+  rect(-hl, -hw, hl, hw); L.push([[0, -hw], [0, hw]]);
+  const circ = (x, z, r, a0 = 0, a1 = Math.PI * 2) => { const p = []; for (let i = 0; i <= 48; i++) { const a = a0 + (a1 - a0) * i / 48; p.push([x + Math.cos(a) * r, z + Math.sin(a) * r]); } L.push(p); };
+  circ(0, 0, 9.15);
+  for (const s of [-1, 1]) { rect(s * hl, -20.16, s * (hl - 16.5), 20.16); rect(s * hl, -9.16, s * (hl - 5.5), 9.16); const a = Math.acos(5.5 / 9.15); circ(s * (hl - 11), 0, 9.15, s > 0 ? Math.PI - a : -a, s > 0 ? Math.PI + a : a); }
+  return L;
+})();
+function drawPitch(t, alpha, drawK, camH, yaw, cy0, cx0 = W / 2) {
+  if (alpha <= 0) return;
+  const cam = [Math.sin(yaw) * -95, camH, Math.cos(yaw) * -95];
+  const f = (() => { const d = cam.map(x => -x); const l = Math.hypot(...d); return d.map(x => x / l); })();
+  let r = [f[2], 0, -f[0]]; const rl = Math.hypot(...r); r = r.map(x => x / rl);
+  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  const foc = (F === 'v' ? 1.9 : 1.25) * W * 0.5;
+  const proj = (x, z) => { const d = [x - cam[0], -cam[1], z - cam[2]]; const zc = d[0] * f[0] + d[1] * f[1] + d[2] * f[2]; if (zc < 2) return null; const xc = d[0] * r[0] + d[1] * r[1] + d[2] * r[2], yc = d[0] * u[0] + d[1] * u[1] + d[2] * u[2]; return [cx0 + foc * xc / zc, cy0 - foc * yc / zc, zc]; };
+  cx.save(); cx.globalAlpha = alpha; cx.lineCap = 'round'; cx.lineJoin = 'round';
+  PITCH.forEach((pl, idx) => {
+    const k = cl(drawK * 1.4 - idx * 0.06);
+    if (k <= 0) return;
+    // densify
+    const pts = []; for (let i = 0; i < pl.length - 1; i++) { const [a, b] = [pl[i], pl[i + 1]]; const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3)); for (let s = 0; s < n; s++) pts.push([a[0] + (b[0] - a[0]) * s / n, a[1] + (b[1] - a[1]) * s / n]); } pts.push(pl[pl.length - 1]);
+    const m = Math.floor(pts.length * k);
+    for (const pass of [0, 1]) {
+      cx.beginPath(); let started = false;
+      for (let i = 0; i < m; i++) { const p = proj(pts[i][0], pts[i][1]); if (!p) { started = false; continue; } started ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]); started = true; }
+      if (pass === 0) { cx.strokeStyle = 'rgba(255,46,62,.55)'; cx.lineWidth = 10; cx.shadowColor = 'rgba(255,46,62,1)'; cx.shadowBlur = 30; }
+      else { cx.strokeStyle = 'rgba(255,225,228,.9)'; cx.lineWidth = 2.5; cx.shadowBlur = 0; }
+      cx.stroke();
+    }
+  });
+  cx.restore();
+}
+
+// -------- helpers --------
+function words(el, lt, d0, step = 0.07) {
+  $$('.w', el).forEach((w, i) => { const k = eo(pr(lt, d0 + i * step, 0.5)); w.style.opacity = k; w.style.transform = `translateY(${(1 - k) * 46}px)`; w.style.filter = `blur(${(1 - k) * 8}px)`; });
+}
+function reveal(el, lt, d0, dy = 30, dur = 0.5) { if (!el) return; const k = eo(pr(lt, d0, dur)); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * dy}px)`; return k; }
+function fmt(v, dp, p = '', s = '') { const neg = v < 0; const n = Math.abs(v); let str = n.toFixed(dp); if (dp === 0) str = Math.round(n).toLocaleString('en-GB'); return (neg ? '−' : p) + str + s; }
+function counters(scope, lt, a0 = 0, dflt = 0.9) {
+  $$('[data-c]', scope).forEach((el, i) => {
+    const target = +el.dataset.c, a = el.dataset.a != null ? +el.dataset.a : a0 + i * 0.08, d = el.dataset.d ? +el.dataset.d : dflt;
+    const dp = el.dataset.dp != null ? +el.dataset.dp : 1; const k = eo(pr(lt, a, d));
+    el.textContent = fmt(target * k, dp, el.dataset.p || '', el.dataset.s != null ? el.dataset.s : '');
+    el.style.opacity = 0.35 + 0.65 * cl(k * 3);
+  });
+}
+function rig(scope, lt, dur, ry0, side = 1) {
+  const r = $('.rig', scope); if (!r) return;
+  const k = eback(pr(lt, 0.1, 0.9)); const ke = eo(pr(lt, 0.1, 0.7));
+  const baseRy = F === 'h' ? -12 * side : 0, baseRx = F === 'h' ? 6 : 10;
+  const ry = baseRy + (1 - k) * ry0 + Math.sin(lt * 0.9) * 2.2;
+  const rx = baseRx + (1 - k) * 10 + Math.cos(lt * 0.7) * 1.4;
+  const z = (1 - ke) * -500 + lt * 14;
+  const sc = F === 'v' ? 1.05 : 1;
+  r.style.opacity = ke;
+  r.style.transform = `translateZ(${z}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
+  const sh = $('.shine', scope); if (sh) sh.style.setProperty('--sx', `${lerp(-60, 160, pr(lt, 0.5, 1.4))}%`);
+}
+
+// -------- scene renderers --------
+const R = {};
+R.hook = (lt, dur, t) => {
+  const s = $('#s-hook');
+  words($('h2', s), lt, 1.1, 0.18);
+  // fx drawn in global pass
+};
+R.margin = (lt) => {
+  const s = $('#s-margin');
+  reveal($('.kicker', s), lt, 0.05); words($('h2', s), lt, 0.12, 0.05);
+  const k2 = reveal($('#m-sub'), lt, 1.85, 24);
+  rig(s, lt, 4, 22);
+  counters(s, lt);
+  // stacked bar A: scale so 100% = 86% of width
+  const S = 0.86, kA = eo(pr(lt, 0.7, 1.1));
+  const A = [65.4, 25.5, 14.6]; let x = 0;
+  $$('#sbA .seg', s).forEach((el, i) => {
+    if (i < 3) { const w = A[i] / 105.5 * 100 * S * kA; el.style.left = x + '%'; el.style.width = w + '%'; x += w; el.textContent = w > 10 ? A[i].toFixed(1) : ''; }
+    else { const m = eo(pr(lt, 1.6, 0.6)); const w = 5.5 / 105.5 * 100 * S; el.style.left = (100 * S * (100 / 105.5)) + '%'; el.style.width = (w * m) + '%'; el.style.opacity = m; el.textContent = ''; const ml = $('#mlab'); ml.style.opacity = m; ml.style.transform = `translateX(${(1 - m) * 20}px)`; }
+  });
+  // put 100% line where 100 implied sits
+  $('#sbA .edge100').style.left = (100 * S * 100 / 105.5) + '%'; $('#sbA .edge100').style.opacity = eo(pr(lt, 1.5, 0.4));
+  const B = [60.6, 24.7, 14.7]; x = 0; const kB = eo(pr(lt, 2.1, 1.0));
+  $$('#sbB .seg', s).forEach((el, i) => { const w = B[i] * S * (100 / 105.5) * kB; el.style.left = x + '%'; el.style.width = w + '%'; x += w; el.textContent = w > 10 ? B[i].toFixed(1) : ''; });
+  $('#sbB .edge100').style.left = (100 * S * 100 / 105.5) + '%'; $('#sbB .edge100').style.opacity = kB;
+};
+R.fixtures = (lt) => {
+  const s = $('#s-fixtures');
+  reveal($('.kicker', s), lt, 0.05); words($('h2', s), lt, 0.12, 0.07);
+  const r = $('#fxrig');
+  const ry = F === 'h' ? -18 : -8, rx = F === 'h' ? 14 : 16;
+  r.style.transform = `rotateX(${rx + Math.sin(lt * .8) * 1.5}deg) rotateY(${ry + Math.sin(lt * .6) * 3}deg) translateZ(${lt * 18}px)`;
+  const cards = ['#fc1', '#fc2', '#fc3'];
+  const focus = eo(pr(lt, 1.6, 0.6));
+  cards.forEach((id, i) => {
+    const c = $(id); const k = eback(pr(lt, 0.25 + i * 0.22, 0.75)); const ke = eo(pr(lt, 0.25 + i * 0.22, 0.5));
+    const y = i * 258; const isV = i === 1;
+    const z = (isV ? focus * 70 : -focus * 30) + (1 - k) * -300;
+    const dx = (1 - k) * 700;
+    c.style.top = y + 'px';
+    c.style.opacity = ke * (isV ? 1 : 1 - focus * 0.35);
+    c.style.transform = `translate3d(${dx}px,0,${z}px) rotateY(${(1 - k) * -40}deg) scale(${isV ? 1 + focus * 0.03 : 1})`;
+    c.querySelector('.shine').style.setProperty('--sx', `${lerp(-60, 170, pr(lt, 0.8 + i * 0.25, 1.2))}%`);
+  });
+  const pulse = 0.5 + 0.5 * Math.sin(lt * Math.PI * 2 / 0.9);
+  $('#fc1 .live').style.boxShadow = `0 0 ${12 + 26 * pulse}px rgba(255,46,62,${0.4 + 0.5 * pulse})`;
+  $('#fc1 .live .dot').style.opacity = 0.4 + 0.6 * pulse;
+  $('#fc2').style.boxShadow = `0 0 0 1px rgba(255,46,62,.3), 0 0 ${40 + 60 * focus + 20 * pulse}px -4px rgba(255,46,62,${0.35 + 0.3 * focus}), 0 40px 90px -30px rgba(0,0,0,.95)`;
+  counters(s, lt);
+};
+R.market = (lt) => {
+  const s = $('#s-market');
+  reveal($('.kicker', s), lt, 0.05); words($('h2', s), lt, 0.12, 0.06); reveal($('.sub', s), lt, 0.6, 20);
+  rig(s, lt, 3.4, 24);
+  $$('.krow', s).forEach((row, i) => {
+    reveal(row, lt, 0.3 + i * 0.12, 20, 0.4);
+    $$('.fill', row).forEach((f, j) => { f.style.width = (+f.dataset.w * eo(pr(lt, 0.45 + i * 0.15 + j * 0.1, 0.9))) + '%'; });
+    $$('[data-c]', row).forEach((el, j) => { el.dataset.a = 0.45 + i * 0.15 + j * 0.1; });
+  });
+  counters(s, lt);
+  const h = eo(pr(lt, 1.9, 0.45)); const row = $('#hlrow');
+  row.classList.toggle('hl', h > 0.01); row.style.borderColor = `rgba(255,46,62,${0.7 * h})`; row.style.background = `rgba(255,46,62,${0.08 * h})`;
+  row.style.boxShadow = `0 0 ${50 * h}px -10px rgba(255,46,62,${0.5 * h})`;
+  const ec = $('#edgechip'); const ek = eback(pr(lt, 2.1, 0.5)); ec.style.opacity = cl(ek); ec.style.transform = `scale(${0.6 + 0.4 * ek})`;
+};
+R.model = (lt) => {
+  const s = $('#s-model');
+  reveal($('.kicker', s), lt, 0.05); words($('h2', s), lt, 0.12, 0.07);
+  rig(s, lt, 4.6, 24, 1);
+  counters(s, lt, 0.3);
+  $$('.cell', s).forEach(c => {
+    const p = +c.dataset.p, k = eo(pr(lt, 0.6 + +c.dataset.i * 0.09, 0.45)); const a = 0.08 + 0.92 * (p / 17);
+    c.style.opacity = k; c.style.transform = `scale(${0.6 + 0.4 * eback(pr(lt, 0.6 + +c.dataset.i * 0.09, 0.5))})`;
+    c.style.background = `rgba(${Math.round(lerp(60, 255, a))},${Math.round(lerp(14, 46, a))},${Math.round(lerp(20, 62, a))},${0.35 + 0.6 * a})`;
+    c.style.color = a > 0.45 ? '#fff' : 'rgba(255,255,255,.7)';
+    if (p === 17) { const g = 0.5 + 0.5 * Math.sin(lt * 5); c.style.boxShadow = `0 0 ${18 + 18 * g * k}px rgba(255,46,62,${0.6 * k})`; }
+  });
+  $$('.fct', s).forEach((f, i) => {
+    reveal(f, lt, 1.1 + i * 0.16, 16, 0.4);
+    const fl = $('.fill', f), v = +fl.dataset.v, k = eo(pr(lt, 1.3 + i * 0.16, 0.8)); const w = Math.abs(v) / 0.8 * 50 * k;
+    fl.style.width = w + '%'; fl.style.left = v > 0 ? '50%' : (50 - w) + '%';
+    $('[data-c]', f).dataset.a = 1.3 + i * 0.16;
+  });
+  counters($('#factors'), lt);
+};
+R.news = (lt) => {
+  const s = $('#s-news');
+  reveal($('.kicker', s), lt, 0.05); words($('h2', s), lt, 0.12, 0.08);
+  rig(s, lt, 3.4, -24, -1);
+  $$('.ni', s).forEach((n, i) => { const k = eo(pr(lt, 0.5 + i * 0.22, 0.5)); n.style.opacity = k; n.style.transform = `translateX(${(1 - k) * (i % 2 ? 60 : -60)}px)`; });
+  $$('.keytag', s).forEach((kt, i) => { const g = 0.5 + 0.5 * Math.sin(lt * 6 + i); kt.style.boxShadow = `0 0 ${6 + 12 * g}px rgba(255,46,62,${0.25 + 0.4 * g})`; });
+  const k = eo(pr(lt, 1.9, 0.8)); const f = $('#impfill'); const w = 0.30 / 0.8 * 50 * k; f.style.width = w + '%'; f.style.left = (50 - w) + '%';
+  counters(s, lt);
+};
+R.tracker = (lt) => {
+  const s = $('#s-tracker');
+  reveal($('.kicker', s), lt, 0.05); words($('h2', s), lt, 0.12, 0.06); reveal($('.sub', s), lt, 0.7, 20);
+  rig(s, lt, 4, 24);
+  $$('.tile', s).forEach((t, i) => reveal(t, lt, 0.3 + i * 0.1, 24, 0.45));
+  counters(s, lt);
+  // equity chart
+  const k = eio(pr(lt, 0.8, 2.2)); const n = EQ.length; const mn = Math.min(...EQ) - 20, mx = Math.max(...EQ) + 20;
+  const CH = F === 'h' ? 175 : 250; $('#eq').setAttribute('height', CH); $('#eq').setAttribute('viewBox', `0 0 852 ${CH}`); const X = i => i / (n - 1) * 852, Y = v => CH - 20 - (v - mn) / (mx - mn) * (CH - 40);
+  const m = Math.max(2, Math.floor(n * k)); const fr = n * k - Math.floor(n * k);
+  let pts = EQ.slice(0, m).map((v, i) => [X(i), Y(v)]);
+  if (m < n) { const a = pts[pts.length - 1], b = [X(m), Y(EQ[m])]; pts.push([lerp(a[0], b[0], fr), lerp(a[1], b[1], fr)]); }
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const last = pts[pts.length - 1];
+  const base = Y(1000);
+  $('#eq').innerHTML = `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2BD47D" stop-opacity=".35"/><stop offset="1" stop-color="#2BD47D" stop-opacity="0"/></linearGradient></defs>
+    ${[0, 1, 2, 3].map(i => `<line x1="0" x2="852" y1="${10 + i * (CH - 20) / 3}" y2="${10 + i * (CH - 20) / 3}" stroke="rgba(255,255,255,.06)"/>`).join('')}
+    <line x1="0" x2="852" y1="${base}" y2="${base}" stroke="rgba(255,255,255,.25)" stroke-dasharray="6 6"/>
+    <path d="${d} L ${last[0]} ${CH} L 0 ${CH} Z" fill="url(#ga)"/>
+    <path d="${d}" fill="none" stroke="#2BD47D" stroke-width="4" stroke-linejoin="round" style="filter:drop-shadow(0 0 8px rgba(43,212,125,.8))"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="8" fill="#fff" style="filter:drop-shadow(0 0 10px #2BD47D)"/>
+    <text x="848" y="${base + 26}" text-anchor="end" fill="#8A9099" font-family="GeistMono" font-size="17">start £1,000</text>`;
+  $$('.br', s).forEach((r, i) => reveal(r, lt, 2.2 + i * 0.18, 20, 0.4));
+};
+R.bankroll = (lt) => {
+  const s = $('#s-bankroll');
+  reveal($('.kicker', s), lt, 0.05); words($('h2', s), lt, 0.12, 0.08); reveal($('.sub', s), lt, 0.6, 20);
+  rig(s, lt, 4, -24, -1);
+  const sw = eio(pr(lt, 1.4, 0.45));
+  $('#knob').style.left = `calc(6px + ${sw * 50}% - ${sw * 6}px)`;
+  $('#optA').style.color = sw < .5 ? '#fff' : 'var(--muted)'; $('#optB').style.color = sw >= .5 ? '#fff' : 'var(--muted)';
+  const flat = 18.07, qk = 14.45; const k0 = eo(pr(lt, 0.5, 0.8));
+  const v = sw < 1 && lt < 1.4 ? flat * k0 : lerp(flat, qk, eo(pr(lt, 1.5, 0.6)));
+  $('#stk').textContent = '£' + v.toFixed(2);
+  $('#stk-l').textContent = lt < 1.6 ? 'Suggested stake · 1.5% flat' : 'Suggested stake · ¼-Kelly 1.2%, capped at 2%';
+  const dk = eo(pr(lt, 1.9, 0.9)), wk = eo(pr(lt, 2.05, 0.9));
+  $('#dl').textContent = '£' + Math.round(12 * dk); $('#dlf').style.width = (24 * dk) + '%';
+  $('#wl').textContent = '£' + Math.round(38 * wk); $('#wlf').style.width = (25.3 * wk) + '%';
+  $$('.sect', s).forEach((x, i) => reveal(x, lt, 0.9 + i * 0.5, 20, 0.45));
+  const on = lt > 3.0; const b = $('#brk7'); b.classList.toggle('on', on); b.style.transform = `scale(${on ? 1 + 0.06 * (1 - eo(pr(lt, 3.0, 0.3))) : 1})`;
+};
+R.line = (lt) => {
+  const s = $('#s-line');
+  $$('.ln', s).forEach((l, i) => { const k = eo(pr(lt, 0.15 + i * 0.6, 0.55)); l.style.opacity = k; l.style.transform = `translateY(${(1 - k) * 40}px) scale(${1 + lt * 0.012})`; l.style.filter = `blur(${(1 - k) * 10}px)`; });
+};
+R.end = (lt) => {
+  const s = $('#s-end');
+  const k = eback(pr(lt, 0.15, 0.8)), ke = eo(pr(lt, 0.15, 0.5));
+  const lg = $('#endlogo'); lg.style.opacity = ke; lg.style.transform = `scale(${0.7 + 0.3 * k + lt * 0.01})`;
+  $('#endmark').style.transform = `rotate(${(1 - eo(pr(lt, 0.15, 1.2))) * -220 + Math.sin(lt * 1.5) * 4}deg)`; $('#endmark').style.transformOrigin = '20px 20px';
+  reveal($('#cta'), lt, 0.8, 30); reveal($('#endrg'), lt, 1.1, 24); reveal($('#fine'), lt, 1.3, 20);
+  $('#ctasw').style.left = `${lerp(-40, 140, ((lt - 1.0) % 1.6) / 1.6)}%`; $('#ctasw').style.opacity = lt > 1.0 ? 1 : 0;
+  const g = 0.5 + 0.5 * Math.sin(lt * 3.2); $('#cta').style.boxShadow = `0 0 ${40 + 40 * g}px -6px rgba(255,46,62,${0.4 + 0.3 * g}), 0 1px 0 rgba(255,255,255,.3) inset`;
+};
+
+const ELS = Object.fromEntries(TL.scenes.map(([n]) => [n, document.getElementById('s-' + n)]));
+const UI_SCENES = ['margin', 'fixtures', 'market', 'model', 'news', 'tracker', 'bankroll'];
+
+window.seek = function (t) {
+  // background drift
+  $('#glowA').style.transform = `translate(${(F === 'v' ? 250 : 1100) + Math.sin(t * 0.25) * 120}px, ${(F === 'v' ? -450 : -600) + Math.cos(t * 0.2) * 80}px)`;
+  $('#glowB').style.transform = `translate(${(F === 'v' ? -400 : -300) + Math.cos(t * 0.22) * 100}px, ${(F === 'v' ? 1400 : 600) + Math.sin(t * 0.18) * 80}px)`;
+  $('#grid').style.backgroundPosition = `0px ${(t * 40) % 72}px`;
+  cx.clearRect(0, 0, W, H);
+
+  let exA = 0;
+  for (const [name, a, b] of TL.scenes) {
+    const el = ELS[name];
+    const isLast = name === 'end';
+    const a0 = a - 0.12, inK = eo(pr(t, a0, 0.4)), outK = isLast ? 0 : eio(pr(t, b - 0.28, 0.32));
+    const on = t >= a0 && t < b + 0.02;
+    el.style.visibility = on ? 'visible' : 'hidden';
+    if (!on) continue;
+    const lt = t - a;
+    el.style.opacity = inK * (1 - outK);
+    el.style.transform = `scale(${1 + outK * 0.05}) translateY(${-outK * 30}px)`;
+    el.style.filter = outK > 0.01 ? `blur(${outK * 10}px)` : 'none';
+    R[name](Math.max(0, lt), b - a, t);
+    if (UI_SCENES.includes(name)) exA = Math.max(exA, inK * (1 - outK));
+  }
+  // EXAMPLE DATA label: on whenever UI/stats show (full opacity through UI block)
+  const ex = t > 3.88 && t < 31.43 ? 1 : exA;
+  $('#exlabel').style.opacity = ex;
+  // top logo hidden on end card (big logo there)
+  $('#toplogo').style.opacity = 1 - eo(pr(t, 34.15, 0.3));
+  $('#bottom').style.opacity = 1 - eo(pr(t, 35.3, 0.4));
+
+  // canvas: hook pitch + ball, line-scene pitch, end ball
+  const hookOut = 1 - eio(pr(t, 3.72, 0.3));
+  if (t < 4.05) {
+    const camH = lerp(70, 34, eio(pr(t, 0, 4))), yaw = lerp(-0.9, -0.35, eio(pr(t, 0, 4)));
+    drawPitch(t, hookOut * eo(pr(t, 0, 0.5)) * (F === 'h' ? 0.8 : 1), pr(t, 0, 1.6), camH, yaw, F === 'v' ? H * 0.40 : H * 0.46, F === 'v' ? W / 2 : 1300);
+    const bk = eback(pr(t, 0.2, 1.0));
+    const bx = F === 'v' ? W / 2 : 1400, by = F === 'v' ? 760 : 520, br = (F === 'v' ? 270 : 260) * (0.4 + 0.6 * bk) * (1 + t * 0.03);
+    drawBall(bx, by - (1 - bk) * 200, br, t * 1.7 + 0.5, hookOut * eo(pr(t, 0.2, 0.5)));
+  }
+  if (t > 31.2 && t < 34.4) {
+    const lk = eo(pr(t, 31.3, 0.5)) * (1 - eio(pr(t, 34.0, 0.3)));
+    drawPitch(t, lk * 0.35, 1, 22, lerp(-0.2, 0.25, pr(t, 31.3, 3)), H * (F === 'v' ? 0.74 : 0.86));
+  }
+  if (t > 34.1) {
+    const k = eo(pr(t, 34.25, 1.0));
+    const R0 = F === 'v' ? 520 : 470;
+    drawBall(W / 2, H / 2 - (F === 'v' ? 60 : 20), R0 * (0.85 + 0.15 * k + (t - 34.3) * 0.012), t * 0.55, 0.13 * k);
+  }
+  $('#sweep').style.transform = `translateX(${lerp(-60, 60, ((t % 4) / 4))}%)`;
+  $('#sweep').style.opacity = 0.9;
+};
+window.ready = document.fonts.ready.then(() => { seek(0); return true; });
+</script>
+</body>
+</html>
