@@ -64,10 +64,14 @@ export default {
     if (p === '/gnbets') return Response.redirect(url.origin + '/gnbets/' + url.search, 301);
     if (p.startsWith('/gnbets/')) {
       const r = await env.ASSETS.fetch(req);
-      if (r.status !== 404 || req.method !== 'GET') return r;
-      const u = new URL(req.url); u.pathname = '/gnbets/index.html';
-      const shell = await env.ASSETS.fetch(new Request(u, req));
-      return new Response(shell.body, {status: 200, headers: shell.headers});
+      if (r.status !== 404 || (req.method !== 'GET' && req.method !== 'HEAD')) return r;
+      // Serve the app shell (/gnbets/ = index.html) with an explicit HTML type, never a redirect body.
+      const u = new URL(req.url); u.pathname = '/gnbets/'; u.search = '';
+      const shell = await env.ASSETS.fetch(new Request(u, {method: 'GET', headers: req.headers}));
+      const h = new Headers(shell.headers);
+      h.delete('location'); h.delete('content-length');
+      h.set('content-type', 'text/html; charset=utf-8'); h.set('cache-control', 'no-cache');
+      return new Response(req.method === 'HEAD' ? null : shell.body, {status: 200, headers: h});
     }
     return env.ASSETS.fetch(req);
   },
