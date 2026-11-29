@@ -60,6 +60,15 @@ export default {
     if (p.startsWith('/api/hq/')) return hqApi(req, env, url);
     if (p === '/hq') return hqPage(req, env);
     if (p.startsWith('/hq/')) return Response.redirect(url.origin + '/hq', 302);
+    // GN BETS single-page app: unknown /gnbets/* paths load the app shell, which handles its own routes.
+    if (p === '/gnbets') return Response.redirect(url.origin + '/gnbets/' + url.search, 301);
+    if (p.startsWith('/gnbets/')) {
+      const r = await env.ASSETS.fetch(req);
+      if (r.status !== 404 || req.method !== 'GET') return r;
+      const u = new URL(req.url); u.pathname = '/gnbets/index.html';
+      const shell = await env.ASSETS.fetch(new Request(u, req));
+      return new Response(shell.body, {status: 200, headers: shell.headers});
+    }
     return env.ASSETS.fetch(req);
   },
 };
