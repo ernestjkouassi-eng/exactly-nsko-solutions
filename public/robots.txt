@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /demo/
+Disallow: /preview/
 Disallow: /admin
 
 Sitemap: https://nskosolutions.co.uk/sitemap.xml
