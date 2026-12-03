@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /preview/nsko-181p-188e1b5c/portal/
+Sitemap: https://nsko.co.uk/sitemap.xml

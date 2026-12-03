@@ -1,0 +1,17 @@
+# NSKO
+
+> NSKO puts real coaches live in your pocket, free to join. A website, member portal and iPhone app from KMG Global Ltd, UK.
+
+Only coaches go live on NSKO; members and families watch, book and train with them. The app is free for members and families. The AI in the app is called NSKO. 24/7 Pocket Coach (NSKO's daily plan and the meal scanner) is an optional upgrade at £9.99 a month or £79.99 a year; new subscribers in the iPhone app get the first month free (Apple's free trial), then it renews until cancelled. Coaches keep their clients and their money. Coaches join free (NSKO takes 15% per booking) or pay £24.99 a month on Pro to keep 100%. Only features that work today are described on the site.
+
+## Pages
+
+- [NSKO. Train live with real coaches. Free.](https://nsko.co.uk/): Find a coach, book them, train live and bring your family. NSKO is free to join for adults. You pay only for sessions you book, store downloads and, if you want it, 24/7 Pocket Coach.
+- [Coach on NSKO. Your clients, your store, your stage](https://nsko.co.uk/coaches/): Coaches keep their clients and their money. A coach page with bookings, a store and a live button. Free to join, 15% per booking, or £24.99 a month to keep 100%.
+- [24/7 Pocket Coach. Ask NSKO, get your plan · NSKO](https://nsko.co.uk/pocket-coach/): NSKO is the AI in the app: tell it your goals and get a daily plan and a meal scanner. £9.99 a month, first month free in the iPhone app, or £79.99 a year.
+- [NSKO family account. Shared goals, private feed, free](https://nsko.co.uk/family/): A free family account for adults aged 18 and over, with shared goals and a private feed shown only to your family and your coach.
+- [Community guidelines · NSKO](https://nsko.co.uk/community-guidelines/): The rules for everyone on NSKO: adults only, be respectful, keep it safe and legal, and how to report and block.
+- [Support · NSKO](https://nsko.co.uk/support/): How to get help with NSKO: Ask NSKO in the app and portal, email, cancelling, deleting your account and reporting.
+- [Coach terms · NSKO](https://nsko.co.uk/coach-terms/): The agreement for coaches on NSKO: verification, fees, payouts through Stripe Connect, insurance, content rights and removal.
+- [Privacy notice](https://nsko.co.uk/privacy/)
+- [Terms](https://nsko.co.uk/terms/)

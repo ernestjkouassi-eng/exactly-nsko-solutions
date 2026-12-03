@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sign in · NSKO</title>
+<meta name="description" content="Sign in to NSKO. For members, families, coaches and the NSKO team.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#6A2BDB">
+<meta name="color-scheme" content="dark light">
+<link rel="preload" href="/preview/nsko-181p-188e1b5c/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/preview/nsko-181p-188e1b5c/portal/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/preview/nsko-181p-188e1b5c/favicon.svg" type="image/svg+xml"><link rel="icon" href="/preview/nsko-181p-188e1b5c/favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="/preview/nsko-181p-188e1b5c/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/preview/nsko-181p-188e1b5c/apple-touch-icon.png">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div id="signin" class="auth">
+  <div class="auth-bg" aria-hidden="true">
+    <video data-loop="class-cast" muted loop playsinline preload="none" poster="/preview/nsko-181p-188e1b5c/media/class-cast.jpg" tabindex="-1"></video>
+  </div>
+  <main id="main" class="auth-main">
+    <div class="auth-top">
+      <a class="wm" href="/preview/nsko-181p-188e1b5c/" aria-label="NSKO home">NSKO<span class="wmd">.</span></a>
+      <a class="back" href="/preview/nsko-181p-188e1b5c/">Back to the website</a>
+    </div>
+
+    <section id="pane-signin" class="pane" aria-labelledby="h-signin">
+      <h1 id="h-signin">Sign in</h1>
+      <p class="auth-sub">Members, families, coaches and the NSKO team.</p>
+      <form id="f-signin" class="form" novalidate>
+        <label for="email">Email
+          <input id="email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
+        </label>
+        <label for="password">Password
+          <span class="pw">
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" id="pw-toggle" aria-pressed="false" aria-label="Show password">Show</button>
+          </span>
+        </label>
+        <p class="forgot"><a href="#forgot" id="forgot-link">Forgot password?</a></p>
+        <p id="signin-msg" class="msg err" role="alert"></p>
+        <button id="signin-btn" class="btn w wide" type="submit">Sign in</button>
+      </form>
+      <p class="auth-links">
+        <span class="mute">Are you a coach?</span>
+        <a href="/preview/nsko-181p-188e1b5c/coaches#apply">Apply to coach</a>
+      </p>
+      <!--DEMO-->
+      <section id="demo-block" class="demo" aria-labelledby="demo-h" hidden>
+        <h2 id="demo-h">Demo accounts</h2>
+        <p>This is a demo. Everything inside is sample data. Tap an account to fill the form, then tap it again or press Sign in.</p>
+        <div class="fills">
+          <button type="button" class="fill" data-fill="member" aria-pressed="false"><b>Member</b><span>ashleigh@demo.nsko.co.uk</span></button>
+          <button type="button" class="fill" data-fill="family" aria-pressed="false"><b>Family</b><span>family@demo.nsko.co.uk</span></button>
+          <button type="button" class="fill" data-fill="coach" aria-pressed="false"><b>Coach</b><span>pt@demo.nsko.co.uk</span></button>
+          <button type="button" class="fill" data-fill="admin" aria-pressed="false"><b>Admin</b><span>ernest@demo.nsko.co.uk</span></button>
+        </div>
+      </section>
+      <!--/DEMO-->
+    </section>
+
+    <section id="pane-forgot" class="pane" aria-labelledby="h-forgot" hidden>
+      <h1 id="h-forgot" tabindex="-1">Reset password</h1>
+      <p class="auth-sub">Enter the email you signed up with. We'll send you a link to set a new password.</p>
+      <form id="f-forgot" class="form" novalidate>
+        <label for="fp-email">Email
+          <input id="fp-email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
+        </label>
+        <p id="fp-msg" class="msg err" role="alert"></p>
+        <button id="fp-btn" class="btn w wide" type="submit">Send reset link</button>
+      </form>
+      <div id="fp-done" class="okbox" role="status" hidden></div>
+      <p class="auth-links"><a href="#signin" class="bk">‹ Back to sign in</a></p>
+    </section>
+
+    <section id="pane-reset" class="pane" aria-labelledby="h-reset" hidden>
+      <h1 id="h-reset" tabindex="-1">Set a new password</h1>
+      <p class="auth-sub" id="rp-sub">Choose a new password for your NSKO account.</p>
+      <p id="rp-demo" class="okbox demo-note" hidden>Demo: in the live portal you reach this page from the link in the reset email. Nothing you type here is saved.</p>
+      <form id="f-reset" class="form" novalidate>
+        <label for="rp-pw">New password
+          <span class="pw">
+            <input id="rp-pw" name="password" type="password" autocomplete="new-password" aria-describedby="rp-rules" required>
+            <button type="button" class="pwt" data-for="rp-pw" aria-pressed="false" aria-label="Show password">Show</button>
+          </span>
+        </label>
+        <ul id="rp-rules" class="pwrules" aria-label="Password rules">
+          <li data-r="len">At least 10 characters</li>
+          <li data-r="let">A letter</li>
+          <li data-r="num">A number</li>
+        </ul>
+        <label for="rp-pw2">Type it again
+          <input id="rp-pw2" name="confirm" type="password" autocomplete="new-password" required>
+        </label>
+        <p id="rp-msg" class="msg err" role="alert"></p>
+        <button id="rp-btn" class="btn w wide" type="submit">Save new password</button>
+      </form>
+      <div id="rp-done" class="okbox" role="status" hidden></div>
+      <div id="rp-bad" class="okbox bad" role="alert" hidden>
+        <p><b>This reset link has expired or was already used.</b></p>
+        <p>Links work once and only for a short time. Ask for a new one.</p>
+        <p><a class="btn w" href="#forgot">Send a new link</a></p>
+      </div>
+      <p class="auth-links"><a href="#signin" class="bk">‹ Back to sign in</a></p>
+    </section>
+
+    <noscript><p class="msg err">Sign-in needs JavaScript. Turn it on in your browser and reload this page.</p></noscript>
+  </main>
+  <aside class="auth-side" aria-hidden="true">
+    <p class="cap">Train live with real coaches. Free.<small>Just Show up.</small></p>
+  </aside>
+</div>
+
+<main id="real" class="realin" hidden tabindex="-1">
+  <a class="wm" href="/preview/nsko-181p-188e1b5c/" aria-label="NSKO home">NSKO<span class="wmd">.</span></a>
+  <h1 class="h1">You're signed in.</h1>
+  <p class="lede">Your web dashboard is being rebuilt for the new NSKO. For now, use the NSKO app.</p>
+  <p class="fine" id="real-who"></p>
+  <button id="real-out" class="btn o" type="button">Sign out</button>
+</main>
+
+<div id="app" hidden></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script src="nsko18.js" defer></script>
+<script src="portal.js" defer></script>
+<script src="live.js" defer></script>
+</body>
+</html>

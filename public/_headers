@@ -53,3 +53,8 @@
   Cache-Control: no-cache
 /quant/
   Cache-Control: no-cache
+
+/preview/nsko-181p-188e1b5c/*
+  ! Content-Security-Policy
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-cache

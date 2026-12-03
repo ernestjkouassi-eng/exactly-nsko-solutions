@@ -1,0 +1,1 @@
+window.NSKO={"fn": "https://eudndwpndpuuwksbxwlp.supabase.co/functions/v1/", "key": "sb_publishable_p4esFaFLQ5V7VqVfjS9M2g_ySOX7dig", "forms": false};
