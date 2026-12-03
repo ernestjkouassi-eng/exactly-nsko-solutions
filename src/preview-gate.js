@@ -81,5 +81,8 @@ export async function previewGate(req, env, url) {
   const h = priv(new Headers(r.headers));
   // The static demo needs inline bootstrap scripts, WebAssembly (3D model decoder) and blob workers.
   h.set('content-security-policy', CSP);
+  // Build files never change under the same name, so the guest's browser may keep them.
+  if (r.ok && /\/_next\/static\/|\/app-demo\/_expo\//.test(p)) h.set('cache-control', 'private, max-age=31536000, immutable');
+  else if (r.ok && /\/garments\/|\/draco\//.test(p)) h.set('cache-control', 'private, max-age=86400');
   return new Response(r.body, {status: r.status, statusText: r.statusText, headers: h});
 }
