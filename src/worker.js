@@ -73,6 +73,19 @@ export default {
       h.set('content-type', 'text/html; charset=utf-8'); h.set('cache-control', 'no-cache');
       return new Response(req.method === 'HEAD' ? null : shell.body, {status: 200, headers: h});
     }
+    // Private client demo (TSB app): single-page app under an unguessable path. Deep links load the app shell. Never indexed.
+    if (p === '/demo/tsb-efee2628') return Response.redirect(url.origin + '/demo/tsb-efee2628/' + url.search, 301);
+    if (p.startsWith('/demo/tsb-efee2628/')) {
+      let r = await env.ASSETS.fetch(req);
+      if (r.status === 404 && (req.method === 'GET' || req.method === 'HEAD') && !/\.[a-z0-9]{2,5}$/i.test(p)) {
+        const u = new URL(req.url); u.pathname = '/demo/tsb-efee2628/'; u.search = '';
+        r = await env.ASSETS.fetch(new Request(u, {method: 'GET', headers: req.headers}));
+      }
+      const h = new Headers(r.headers);
+      h.set('x-robots-tag', 'noindex, nofollow, noarchive'); h.set('referrer-policy', 'no-referrer');
+      if ((h.get('content-type') || '').includes('text/html')) { h.delete('location'); h.set('cache-control', 'no-cache'); }
+      return new Response(req.method === 'HEAD' ? null : r.body, {status: r.status, statusText: r.statusText, headers: h});
+    }
     return env.ASSETS.fetch(req);
   },
 };
