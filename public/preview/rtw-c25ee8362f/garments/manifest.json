@@ -1,0 +1,162 @@
+{
+ "fitted-cap-bone": {
+  "mesh": "cap",
+  "metresPerImageHeight": 0.44,
+  "pxPerMetre": 3409.090909090909,
+  "topY": 522,
+  "bottomY": 978,
+  "halfWidthPx": 314
+ },
+ "watch-beanie-black": {
+  "mesh": "beanie",
+  "metresPerImageHeight": 0.44,
+  "pxPerMetre": 3409.090909090909,
+  "topY": 404,
+  "bottomY": 1096,
+  "halfWidthPx": 347
+ },
+ "signal-tee-black": {
+  "mesh": "tee",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 983,
+  "halfWidthPx": 473
+ },
+ "field-cargo-olive": {
+  "mesh": "cargo",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 1388,
+  "halfWidthPx": 322
+ },
+ "court-short-royal": {
+  "mesh": "shorts",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 740,
+  "halfWidthPx": 330
+ },
+ "signal-tee-white": {
+  "mesh": "tee",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 983,
+  "halfWidthPx": 473
+ },
+ "postcode-tee-bone": {
+  "mesh": "tee",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 983,
+  "halfWidthPx": 473
+ },
+ "night-bus-tee-navy": {
+  "mesh": "tee",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 983,
+  "halfWidthPx": 473
+ },
+ "estate-tee-grey": {
+  "mesh": "tee",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 983,
+  "halfWidthPx": 473
+ },
+ "warehouse-hoodie-black": {
+  "mesh": "hoodie",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 1022,
+  "halfWidthPx": 503
+ },
+ "warehouse-hoodie-royal": {
+  "mesh": "hoodie",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 1022,
+  "halfWidthPx": 503
+ },
+ "field-cargo-black": {
+  "mesh": "cargo",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 1388,
+  "halfWidthPx": 322
+ },
+ "field-cargo-camo": {
+  "mesh": "cargo",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 1388,
+  "halfWidthPx": 322
+ },
+ "court-short-black": {
+  "mesh": "shorts",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 740,
+  "halfWidthPx": 330
+ },
+ "fitted-cap-black": {
+  "mesh": "cap",
+  "metresPerImageHeight": 0.44,
+  "pxPerMetre": 3409.090909090909,
+  "topY": 522,
+  "bottomY": 978,
+  "halfWidthPx": 314
+ },
+ "signal-hoodie-grey": {
+  "mesh": "hoodie",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 1022,
+  "halfWidthPx": 503
+ },
+ "bridge-hoodie-burgundy": {
+  "mesh": "hoodie",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 1022,
+  "halfWidthPx": 503
+ },
+ "depot-jacket-black": {
+  "mesh": "jacket",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 1067,
+  "halfWidthPx": 509
+ },
+ "depot-jacket-silver": {
+  "mesh": "jacket",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 1067,
+  "halfWidthPx": 509
+ },
+ "racer-jacket-yellow": {
+  "mesh": "jacket",
+  "metresPerImageHeight": 1.2,
+  "pxPerMetre": 1250.0,
+  "topY": 83,
+  "bottomY": 1067,
+  "halfWidthPx": 509
+ }
+}

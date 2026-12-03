@@ -4,6 +4,7 @@
 import {hqApi, briefStore} from './hq/api.js';
 import {hqPage} from './hq/page.js';
 import {intake} from './intake.js';
+import {isPreview, previewGate} from './preview-gate.js';
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), {status: s, headers: {'content-type': 'application/json', 'cache-control': 'no-store'}});
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -53,6 +54,7 @@ export default {
       const u = new URL(req.url); u.pathname = '/quant' + (p === '/' ? '/' : p);
       return env.ASSETS.fetch(new Request(u, req));
     }
+    if (isPreview(p)) return previewGate(req, env, url);                  // private, invite-only demo
     if (p === '/api/contact') return contact(req, env);
     if (p === '/api/brief') return intake(req, env, 'brief');
     if (p === '/api/portfolio') return intake(req, env, 'portfolio');
