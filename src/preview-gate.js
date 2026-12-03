@@ -8,7 +8,9 @@ const GUESTS = {
   cbe31799faeccd47778b94c43c0331efbbcc7d402a5d1ed986df4affffe3844e: 'guest-2',
 };
 const COOKIE = 'rtw_pass';
-const MAX_TRIES = 8;            // per address per hour
+const MAX_TRIES = 8;
+const API = 'https://rluiyojdvkahfjuugqzt.supabase.co';
+const CSP = `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${API}; media-src 'self' blob: mediastream:; font-src 'self' data:; connect-src 'self' data: blob: ${API}; frame-src 'self' https://challenges.cloudflare.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`;            // per address per hour
 
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const clean = s => String(s || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 40);
@@ -77,5 +79,7 @@ export async function previewGate(req, env, url) {
   }
   const r = await env.ASSETS.fetch(req);
   const h = priv(new Headers(r.headers));
+  // The static demo needs inline bootstrap scripts, WebAssembly (3D model decoder) and blob workers.
+  h.set('content-security-policy', CSP);
   return new Response(r.body, {status: r.status, statusText: r.statusText, headers: h});
 }
