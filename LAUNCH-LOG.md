@@ -20,3 +20,6 @@
 - Still missing (heavy media, style reference only): board/, references/uploads, references/frames, prompts/, and the munchnow video.
 - Cloudflare branch previews fail (no build log visible from here). Ernest asked for v4.2 to replace the live site, so it ships from `main` after local QA. Rollback: Cloudflare Deployments, or revert to commit df6138c.
 - v4.2.1 (Ernest's feedback): Next button fixed on iPhone (scroll-snap paused while scrolling); dots moved to the right edge on phones; no dead space above headlines; hero is a 3D slider (N, then the NSKO R1 robot arm); five product sections (robot arm, defence, healthcare, 3D building model, watch) with live 3D, 360° spin, explode and reassemble, zoom to a part. All products branded NSKO SOLUTIONS. Defence shown unarmed.
+
+## 2026-12-10
+- NSKO QUANT live demo removed (10 Dec 2026, Ernest's request: "I don't want any demo"). Deleted public/quant/, the Worker's quant.* hostname case, the /quant/ headers and every "live demo" link. The /nsko-quant/ product page stays; quant.nskosolutions.co.uk is a separate Cloudflare Pages project.

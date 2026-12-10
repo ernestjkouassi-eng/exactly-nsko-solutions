@@ -44,16 +44,6 @@
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
 
-/quant/*
-  ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org http://127.0.0.1:8787 ws://127.0.0.1:8787 https://rluiyojdvkahfjuugqzt.supabase.co; object-src 'none'; base-uri 'self'; frame-ancestors 'self'
-  X-Robots-Tag: noindex
-
-/quant/index.html
-  Cache-Control: no-cache
-/quant/
-  Cache-Control: no-cache
-
 /preview/nsko-181p-188e1b5c/*
   ! Content-Security-Policy
   X-Robots-Tag: noindex, nofollow, noarchive
