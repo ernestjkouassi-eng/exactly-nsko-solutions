@@ -38,6 +38,7 @@ def svg_inline(path, label, cls=''):
     s = pathlib.Path(path).read_text()
     s = re.sub(r'<\?xml[^>]*\?>|<!--.*?-->|<title>.*?</title>', '', s, flags=re.S).strip()
     s = re.sub(r'\s(width|height)="[^"]*"', '', s, count=2)
+    s = re.sub(r'\sid="[^"]*"', '', s)   # inlined twice per page (header, footer): no duplicate ids
     return s.replace('<svg ', f'<svg role="img" aria-label="{label}" focusable="false"{" class=" + chr(34) + cls + chr(34) if cls else ""} ', 1)
 
 LOCKUP = svg_inline(PUB / 'media/v5/logo/nsko-lockup-white.svg', 'NSKO Solutions')

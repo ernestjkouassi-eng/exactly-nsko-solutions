@@ -87,7 +87,7 @@ main{position:relative;z-index:1}
 .screen.loaded iframe{opacity:1}
 .screen.live iframe{pointer-events:auto}
 .screen .chip{position:absolute;left:10px;top:10px;z-index:2}
-.screen.loaded>.chip{display:none}   /* the globe shows its own Simulated data label */
+.screen.loaded>.chip,.screen img~.chip{display:none}   /* the globe shows its own Simulated data label */
 .screen .turn{position:absolute;right:10px;bottom:10px;z-index:2}
 .screen.live{outline:1px solid var(--sp)}
 @media (min-width:900px){

@@ -44,10 +44,12 @@ def main():
         'lagune': first(NF / 'review/lagune/water_still.png', NF / 'ref/lagune_ref.png'),
         'nightjar': first(NF / 'review/nightjar/hero_still.png', NF / 'ref/nightjar_ref.png'),
         'nightjar-apart': first(NF / 'review/nightjar/exploded_still.png'),
+        # poster for bay one until the live globe loads: a screenshot of /vigie/?embed=1 (Playwright, 960x720)
+        'vigie': first(NF / 'review/site/vigie_poster.png'),
     }
     for k, p in prod.items():
         if p:
-            report[k] = [str(n.relative_to(R / 'public')) for n, _ in webp(p, OUT / 'prod' / k, (640, 1280))]
+            report[k] = [str(n.relative_to(R / 'public')) for n, _ in webp(p, OUT / 'prod' / k, (640, 960) if k == 'vigie' else (640, 1280))]
 
     # the ten Lab bays: the 3D Lab model still if rendered, else the concept picture
     for n in LAB:

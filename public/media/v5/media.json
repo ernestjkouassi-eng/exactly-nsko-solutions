@@ -11,6 +11,10 @@
   "media/v5/prod/nightjar-apart-640.webp",
   "media/v5/prod/nightjar-apart-1280.webp"
  ],
+ "vigie": [
+  "media/v5/prod/vigie-640.webp",
+  "media/v5/prod/vigie-960.webp"
+ ],
  "lab/robotics": [
   "media/v5/lab/robotics-480.webp",
   "media/v5/lab/robotics-800.webp",
