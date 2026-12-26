@@ -11,7 +11,8 @@ const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-
 const PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
 const te = new TextEncoder(), sub = crypto.subtle;
 const clean = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 64);
-const head = (o = {}) => new Headers({ 'x-robots-tag': 'noindex, nofollow, noarchive', 'cache-control': 'private, no-store', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()', 'strict-transport-security': 'max-age=31536000; includeSubDomains', ...o });
+// no-transform: Cloudflare must not add its visitor-counting script to these pages
+const head = (o = {}) => new Headers({ 'x-robots-tag': 'noindex, nofollow, noarchive', 'cache-control': 'private, no-store, no-transform', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()', 'strict-transport-security': 'max-age=31536000; includeSubDomains', ...o });
 const hkdf = info => ({ name: 'HKDF', hash: 'SHA-256', salt: te.encode('hok-gate-1'), info: te.encode(info) });
 const raw = async (env, url, path) => { const r = await env.ASSETS.fetch(new Request(url.origin + PREFIX + path)); if (r.status === 404) return null; if (!r.ok) throw new Error('store ' + r.status); return new Uint8Array(await r.arrayBuffer()); };
 
