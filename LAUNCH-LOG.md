@@ -30,3 +30,4 @@
 - House of Kairos private preview added at /preview/kairos-e14fc46751/ (26 Dec 2026, Ernest named nskosolutions.co.uk and asked for it to go up). Closed to the public: src/kairos-gate.js asks for a code, files here are encrypted, never indexed. No other page changed (1,292 addresses compared before and after). Rollback: revert this commit.
 - 26 Dec 2026: House of Kairos preview: one-tap WhatsApp and send by email; its door also knows houseofkairoslondon.com. Still closed behind the code.
 - 26 Dec 2026: houseofkairoslondon.com (and www) connected to the House of Kairos preview, at Ernest's request. Still closed behind the code. NSKO pages unchanged.
+- 26 Dec 2026: houseofkairoslondon.com opened to the public at Ernest's request ("Make it public"). Served by src/kairos.js from public/house-of-kairos. The locked preview is gone; its address sends people to the new site. NSKO pages unchanged. To undo: revert this commit.
