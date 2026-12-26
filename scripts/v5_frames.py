@@ -12,13 +12,15 @@ In:   /var/tmp/nskofilms/frames/warehouse/walk_h/f_0001.png ... (1280x720, deskt
       /var/tmp/nskofilms/review/warehouse/*.png (one still per stop, used only while a stop is not rendered yet)
       the stop timing from films/blender/warehouse/walk_plan.json (copied into the manifest; today 1200 frames,
       rendered on twos after frame 96, so the even frames are blends of their two neighbours)
-Out:  public/media/v5/walk_h/*.webp  (about 1280 wide, quality 72)
-      public/media/v5/walk_v/*.webp  (about 720 wide)
+Out:  public/media/v5/walk_h/*.webp  (about 1280 wide, quality 78)
+      public/media/v5/walk_v/*.webp  (about 720 wide, quality 78)
       public/media/v5/walk.json      (the manifest)
 
 Rules, so the site always works and never shows a black screen:
   - a rendered frame is used as is, unless it is near-black (mean brightness under 3 of 255: a frame that was
-    killed mid-render or a camera inside a wall); near-black frames count as not rendered;
+    killed mid-render or a camera inside a wall); near-black frames count as not rendered, except once a shape is
+    complete (every frame, or both neighbours of every frame, on disk): then the dark is deliberate (the hall goes
+    dark behind the door until its strip lights come on, frames ~229-261) and is kept;
   - a stop whose hold (arrive..leave) is not at least 90 % covered by usable frames shows its review still over
     the whole hold, so a half-rendered stop never flickers between a still and frames;
   - every other missing frame cross-fades between the nearest source before it and the nearest after it;
@@ -26,6 +28,8 @@ Rules, so the site always works and never shows a black screen:
     stop (the manifest stores a zoom per layer), so scrolling still moves you forward. Real frames get no zoom.
   - phone: a real portrait frame where one exists; else a portrait review still of that stop if there is one
     sharper than a crop; else a centre crop of the desktop source (soft: the manifest says how many are crops).
+Each stop also gets a 'rep' frame (about three quarters into its hold, lights on): the one picture shown per stop
+with reduced motion, and loaded early so every stop has a sharp picture before the walk reaches it.
 Manifest frame entry: an int (file index) or [a, b, t, za, zb]: draw file a at zoom za, then file b at zoom zb
 on top at opacity t (b = -1 for none). Files no longer referenced are deleted.
 """
@@ -91,6 +95,23 @@ def usable_frames(d, cache):
         f = int(p.stem[2:])
         (dark.append(f) if cache[key][1] < DARK else ok.add(f))
     return ok, dark
+
+
+def complete(ok, dark, total):
+    """True when the shape is fully rendered: every frame on disk, or both its neighbours (frames on twos)."""
+    have = ok | set(dark)
+    return all(f in have or (f - 1 in have and f + 1 in have) or (f == total and f - 1 in have) for f in range(1, total + 1))
+
+
+def rep_frame(s, real):
+    """A usable frame about three quarters into the stop's hold (lights on), nearest first."""
+    a, b = s['arrive_frame'], s['leave_frame']
+    want = round(a + 0.75 * (b - a))
+    for d in range(0, b - a + 1):
+        for f in (want - d, want + d):
+            if a <= f <= b and f in real:
+                return f
+    return want
 
 
 def covered(real, a, b):
@@ -203,8 +224,8 @@ def encode(dst, im, width, quality, force, src_path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--force', action='store_true')
-    ap.add_argument('--qh', type=int, default=72)
-    ap.add_argument('--qv', type=int, default=72)
+    ap.add_argument('--qh', type=int, default=78)
+    ap.add_argument('--qv', type=int, default=78)
     a = ap.parse_args()
 
     plan = json.loads(PLAN.read_text()) if PLAN.is_file() else DEFAULT_PLAN
@@ -215,6 +236,12 @@ def main():
     real_v, dark_v = usable_frames(SRC / 'walk_v', cache)
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     CACHE.write_text(json.dumps(cache))
+    # a finished render: its dark frames are deliberate (lights off), not killed renders
+    whole_h, whole_v = complete(real_h, dark_h, total), complete(real_v, dark_v, total)
+    if whole_h:
+        real_h, dark_h = real_h | set(dark_h), []
+    if whole_v:
+        real_v, dark_v = real_v | set(dark_v), []
 
     src_h, still_h = plan_sources(total, stops, real_h)
     spec_h = spec_for(total, src_h)
@@ -222,7 +249,8 @@ def main():
         sys.exit('no walk frames and no stop stills found: nothing to build')
 
     manifest = {'total': total, 'fps': plan.get('fps', 24),
-                'stops': [{'n': s['n'], 'arrive': s['arrive_frame'], 'leave': s['leave_frame']} for s in stops], 'sets': {}}
+                'stops': [{'n': s['n'], 'arrive': s['arrive_frame'], 'leave': s['leave_frame'], 'rep': rep_frame(s, real_h & real_v or real_h)} for s in stops],
+                'sets': {}}
     made = 0
 
     def entry(ia, ib, t, za, zb):
@@ -242,7 +270,7 @@ def main():
     for f, (ka, kb, t) in enumerate(spec_h, start=1):
         frames_h.append(entry(use_h(ka), use_h(kb) if kb else -1, t, zoom_of(ka, f, stops), zoom_of(kb, f, stops) if kb else 1.0))
     manifest['sets']['h'] = {'dir': '/media/v5/walk_h/', 'aspect': 16 / 9, 'files': files_h, 'frames': frames_h,
-                             'rendered': len(real_h), 'dark_ignored': len(dark_h), 'placeholder_stops': still_h}
+                             'rendered': len(real_h), 'complete': whole_h, 'dark_ignored': len(dark_h), 'placeholder_stops': still_h}
 
     # phone set (same timeline): real portrait frame > portrait still of that stop > centre crop of the desktop source
     src_v, still_v = plan_sources(total, stops, real_v)
@@ -281,7 +309,7 @@ def main():
             ka, kb, t = ('f', f), None, 0.0
         frames_v.append(entry(use_v(ka), use_v(kb) if kb else -1, t, zoom_of(ka, f, stops), zoom_of(kb, f, stops) if kb else 1.0))
     manifest['sets']['v'] = {'dir': '/media/v5/walk_v/', 'aspect': 9 / 16, 'files': files_v, 'frames': frames_v,
-                             'rendered': len(real_v), 'dark_ignored': len(dark_v), 'crops': len(crops),
+                             'rendered': len(real_v), 'complete': whole_v, 'dark_ignored': len(dark_v), 'crops': len(crops),
                              'placeholder_stops': still_v if spec_v else still_h,
                              'note': 'real portrait frames' if len(real_v) >= total * 0.5 and not crops
                              else f'{len(real_v)} real portrait frames; {len(crops)} files are centre crops of the desktop walk (soft)'}
@@ -293,8 +321,17 @@ def main():
             if p.name not in keep:
                 p.unlink(); removed += 1
 
+    # cache key per set: /media/* is cached for a week under fixed names, so the page asks for f0001.webp?v=<key>
+    import hashlib
+    for sub, k in (('walk_h', 'h'), ('walk_v', 'v')):
+        hsh = hashlib.sha1()
+        for nm in manifest['sets'][k]['files']:
+            hsh.update(nm.encode()); hsh.update((OUT / sub / nm).read_bytes())
+        manifest['sets'][k]['v'] = hsh.hexdigest()[:10]
+        manifest['sets'][k]['size'] = list(Image.open(OUT / sub / manifest['sets'][k]['files'][0]).size)   # the page never draws bigger
     (OUT / 'walk.json').write_text(json.dumps(manifest, separators=(',', ':')))
     size = lambda sub: sum(p.stat().st_size for p in (OUT / sub).glob('*.webp'))
+    print('complete renders (dark frames kept):', {'h': whole_h, 'v': whole_v}, '| rep frames', [s['rep'] for s in manifest['stops']])
     print(f"walk_h: {len(real_h)}/{total} usable ({len(dark_h)} near-black ignored), {len(files_h)} files, {size('walk_h') / 1e6:.1f} MB; still stops {still_h}")
     print(f"walk_v: {len(real_v)}/{total} usable ({len(dark_v)} near-black ignored), {len(files_v)} files ({len(crops)} crops), {size('walk_v') / 1e6:.1f} MB")
     print(f'encoded {made}, removed {removed}; manifest {OUT / "walk.json"}')

@@ -48,8 +48,11 @@ LOCKUP = svg_inline(PUB / 'media/v5/logo/nsko-lockup-white.svg', 'NSKO Solutions
 SERVICES = json.loads((SRC / 'services.json').read_text())
 MEDIA = json.loads((PUB / 'media/v5/media.json').read_text())
 MANIFEST = json.loads((PUB / 'media/v5/walk.json').read_text())
-POSTER_H = MANIFEST['sets']['h']['dir'] + MANIFEST['sets']['h']['files'][0]
-POSTER_V = MANIFEST['sets']['v']['dir'] + MANIFEST['sets']['v']['files'][0]
+# /media/* is cached for a week under fixed names: the manifest URL and the frame files carry a content key
+_q = lambda k: ('?v=' + MANIFEST['sets'][k]['v']) if MANIFEST['sets'][k].get('v') else ''
+POSTER_H = MANIFEST['sets']['h']['dir'] + MANIFEST['sets']['h']['files'][0] + _q('h')
+POSTER_V = MANIFEST['sets']['v']['dir'] + MANIFEST['sets']['v']['files'][0] + _q('v')
+WALK_JSON = '/media/v5/walk.json?v=' + hashlib.sha1((PUB / 'media/v5/walk.json').read_bytes()).hexdigest()[:10]
 
 # the four services, exactly as BRIEF s10 names them
 FOUR = [('Machine Intelligence', 'Software brains for robots, drones and machines.'),
@@ -225,12 +228,12 @@ def home():
     ld = json.dumps({'@context': 'https://schema.org', '@type': 'Organization', 'name': 'NSKO Solutions', 'url': SITE + '/', 'logo': SITE + '/media/v5/logo/icon-512.png', 'email': 'hello@nskosolutions.co.uk', 'slogan': 'Complex made real.', 'areaServed': 'GB'})
     extra = (f'<link rel="preload" as="image" href="{POSTER_V}" media="(max-aspect-ratio: 4/5)" fetchpriority="high">'
              f'<link rel="preload" as="image" href="{POSTER_H}" media="(min-aspect-ratio: 4/5)" fetchpriority="high">'
-             f'<link rel="preload" as="fetch" href="/media/v5/walk.json" crossorigin="anonymous">\n')
+             f'<link rel="preload" as="fetch" href="{WALK_JSON}" crossorigin="anonymous">\n')
     desc = 'NSKO Solutions builds machine intelligence, prototypes, cyber security and platforms in the UK. Walk through our warehouse. Consultations from £150, ex VAT.'
     return (head('NSKO Solutions · Complex made real.', desc, '/', extra) + f'''
 <body class="home"><a class="skip" href="#main">Skip to content</a><a class="skip" href="#build">Skip to what we build</a><a class="skip" href="#start">Skip to start a project</a>
 {top(True)}{plan()}
-<div class="film" data-manifest="/media/v5/walk.json" aria-hidden="true"><picture><source media="(max-aspect-ratio: 4/5)" srcset="{POSTER_V}"><img src="{POSTER_H}" alt="" width="1280" height="720" fetchpriority="high"></picture><canvas></canvas></div>
+<div class="film" data-manifest="{WALK_JSON}" aria-hidden="true"><picture><source media="(max-aspect-ratio: 4/5)" srcset="{POSTER_V}"><img src="{POSTER_H}" alt="" width="1280" height="720" fetchpriority="high"></picture><canvas></canvas></div>
 <main id="main">{body}</main>
 {FOOT}
 <script type="application/ld+json">{ld}</script>

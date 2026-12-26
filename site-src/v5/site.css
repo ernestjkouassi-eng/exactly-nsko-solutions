@@ -75,6 +75,9 @@ main{position:relative;z-index:1}
 .cap.on .panel,.cap.on .screen,.cap.on .prod,.cap.on a,.cap.on button{pointer-events:auto}
 .cap:focus-within,.cap:focus-within .panel>*,.cap:focus-within .screen,.cap:focus-within .prod,.cap:focus-within .prod-row{opacity:1!important}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+/* over the moving film a backdrop blur is redone on every frame of the walk; the panel is 90 % opaque, so it shows
+   nothing there but costs a lot on phones. The home page drops it (plain pages keep it: their background is still). */
+.home .panel{backdrop-filter:none;-webkit-backdrop-filter:none}
 .cap .panel{width:100%;max-width:640px;transform:translateY(calc((1 - var(--o,0)) * 14px))}
 .gap{height:var(--g,75vh)}
 .hint{display:flex;align-items:center;gap:10px;margin:16px 0 0;color:var(--mute);font-size:16px}
