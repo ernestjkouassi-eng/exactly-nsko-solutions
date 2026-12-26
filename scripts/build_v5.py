@@ -33,6 +33,8 @@ def asset(name, sub):
 
 CSS = asset('site.css', 'css')
 JS = asset('walk.js', 'js')
+LABJS = asset('lab.js', 'js')
+import sys as _sys; _sys.path.insert(0, str(R / 'scripts')); import v5_labpages   # the NSKO Lab pages
 ENQ = asset('enquiry.js', 'js')
 
 def svg_inline(path, label, cls=''):
@@ -198,17 +200,12 @@ def home():
 <p class="note" style="margin-top:18px">All prices are “from” prices in pounds, ex VAT. Consultation and discovery fees come off the project price if you sign within 60 days.</p>
 <div class="row"><a class="btn" href="/services/">All services and prices</a><a class="btn o" href="#start">Start a project</a></div>
 </div></div></section>'''
-    bays = ''
-    for key, name, line in LAB:
-        src = MEDIA.get('lab/' + key, [])
-        concept = any('concept picture' in x for x in src)
-        alt = f'{name}' + (' concept picture' if concept else ' 3D model')
-        chip = '<span class="chip">Concept</span>' if concept else ''
-        bays += f'<li data-lab="{key}"><div class="pic">{img("lab/" + key, alt, "(min-width: 1100px) 220px, (min-width: 760px) 45vw, 112px")}{chip}</div><div><h3 class="din">{e(name)}</h3><p>{e(line)}</p></div></li>'
+    bays = ''.join(v5_labpages.bay(d, globals()) for d in v5_labpages.LABJ)
     s7 = f'''<section class="stop room" id="lab" data-stop="7" aria-labelledby="t-lab"><div class="room-in"><div class="panel">
 <p class="k">07 · The Lab hall</p><h2 class="t s" id="t-lab">The NSKO Lab</h2>
-<p class="lede">Ten lit bays, one for each Lab product. Built by NSKO on open source; credits sit inside each demo.</p>
-<ul class="lab">{bays}</ul></div></div></section>'''
+<p class="lede">Ten lit bays, one for each Lab product. Walk past, or open one and try it. Built by NSKO on open source; the credits sit with each demo.</p>
+<ul class="lab">{bays}</ul>
+<div class="row"><a class="btn o" href="/lab/">All ten on one page</a></div></div></div></section>'''
     s8 = f'''<section class="stop room" id="start" data-stop="8" aria-labelledby="t-start"><div class="room-in table-in"><div class="panel">
 <p class="k">08 · The table</p><h2 class="t s" id="t-start">Start a project</h2>
 <p class="lede">Tell us what you want to build and a rough budget. We reply to every enquiry within 2 working days.</p>
@@ -230,6 +227,7 @@ def home():
 {FOOT}
 <script type="application/ld+json">{ld}</script>
 <script src="{JS}" defer></script>
+<script src="{LABJS}" defer></script>
 <script src="{ENQ}" defer></script>
 </body></html>
 ''')
@@ -310,3 +308,6 @@ sm = ['/', '/start/', '/services/', '/trust/', '/privacy/', '/security/']
 (PUB / 'manifest.webmanifest').write_text(json.dumps({'name': 'NSKO Solutions', 'short_name': 'NSKO', 'theme_color': '#0B0B0D', 'background_color': '#0B0B0D', 'display': 'browser',
     'icons': [{'src': '/favicon.svg', 'sizes': 'any', 'type': 'image/svg+xml'}, {'src': '/media/v5/logo/icon-512.png', 'sizes': '512x512', 'type': 'image/png'}]}))
 print('built', len(PAGES), 'pages:', ', '.join('/' + p for p in PAGES), '| css', CSS, '| js', JS)
+
+# the NSKO Lab: /lab/ and /lab/<name>/ (scripts/v5_labpages.py; the demos: scripts/v5_lab.py)
+v5_labpages.write(globals())

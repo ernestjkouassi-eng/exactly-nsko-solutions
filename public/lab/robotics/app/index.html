@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>NSKO Robotics</title>
+<link rel="preload" href="/fonts/v5/D-DIN-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/v5/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="ui">
+  <div class="brand"><img src="logo/nsko-n.svg" alt="NSKO"><span class="name" data-name></span><span class="sub" data-line></span></div>
+
+  <div class="prompt">
+    <form id="form" autocomplete="off">
+      <input id="q" maxlength="140" placeholder="Tell the robot what to do" aria-label="Tell the robot what to do">
+      <span class="typed" id="typed" hidden></span>
+      <button class="btn" type="submit" id="go">Go</button>
+    </form>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="plan hide" id="plan">
+    <h3>Plan</h3>
+    <div class="steps" id="steps"></div>
+  </div>
+
+  <div class="mapbox">
+    <h3>Robot map</h3>
+    <canvas id="mini" width="240" height="160"></canvas>
+    <div class="tele" id="tele"></div>
+  </div>
+
+  <div class="foot"><span class="tag">Simulation only</span><span class="tag">Simulated data</span><span class="link" id="openCredits">Credits</span></div>
+  <div class="simonly">Robot designed by NSKO</div>
+  <div class="speedTag" id="speedTag">Walk shown at 4x speed</div>
+</div>
+
+<div class="credits" id="credits" role="dialog" aria-label="Credits">
+  <div class="card">
+    <h2 data-name></h2>
+    <p class="lead">Built by NSKO on open source.</p>
+    <dl>
+      <dt>Route planner</dt><dd>dimos by Dimensional Inc. Apache 2.0 licence. github.com/dimensionalOS/dimos, version 6529b9e (24 Dec 2026). Its minimum cost A* search plans every route here: the saved routes were made by the original code in a sealed container, and new routes use NSKO's JavaScript port of the same search.</dd>
+      <dt>3D library</dt><dd>three.js r185. MIT licence.</dd>
+      <dt>Type</dt><dd>D-DIN and Inter. SIL Open Font Licence 1.1.</dd>
+      <dt>Data</dt><dd>The room, its furniture and its cost map are NSKO sample data drawn for this demo. Simulated data, not a real home.</dd>
+      <dt>Command step</dt><dd>The original uses a paid AI model to read a sentence and call the robot's skills. This demo matches the sentence against a short list of places and actions instead, so it runs with no key and no network.</dd>
+      <dt>Robot</dt><dd>Designed and modelled in code by NSKO. Simulation only: no real robot is moved.</dd>
+    </dl>
+    <button class="btn close" id="closeCredits">Close</button>
+  </div>
+</div>
+<div class="loading" id="loading">Loading</div>
+
+<script src="config.js"></script>
+<script src="vendor/three.bundle.js"></script>
+<script src="data/floor.js"></script>
+<script src="astar.js"></script>
+<script src="planner.js"></script>
+<script src="dog.js"></script>
+<script src="room.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

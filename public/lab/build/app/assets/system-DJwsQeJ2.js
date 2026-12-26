@@ -1,0 +1,1 @@
+import{v as e}from"./events-e51d7528.esm-ComeAfD0.js";import{at as n}from"./dist-t2CL6iX6.js";import{t}from"./glazed-geometry-BG2bUpl4.js";var r=e();function i(){return r.jsx(n,{geometryAdapter:t})}export{i as default};

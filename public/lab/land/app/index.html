@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>NSKO Solutions</title>
+<link rel="icon" href="logo/nsko-n.svg">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="data/run.js"></script>
+</head>
+<body>
+<div class="app">
+  <header>
+    <img src="logo/nsko-n.svg" alt="NSKO Solutions">
+    <span class="name" data-name></span>
+    <span class="spacer"></span>
+    <span class="chip" id="srcChip">Saved example run · real satellite images</span>
+    <button class="link" id="creditsBtn">Credits</button>
+  </header>
+
+  <main>
+    <div class="compare" id="compare" aria-label="Before and after satellite pictures">
+      <img id="imgBefore" alt="Before: true colour satellite picture">
+      <div class="after" id="afterWrap"><img id="imgAfter" alt="After: true colour satellite picture"><img id="imgNew" class="overlay" alt="New water, in purple"></div>
+      <div class="handle" id="handle"><span></span></div>
+      <div class="tagb fade" id="tagBefore"></div>
+      <div class="taga fade" id="tagAfter"></div>
+      <div class="scale"><i></i><span>1 km</span></div>
+    </div>
+    <div class="under">
+      <span class="legend fade hidden" id="legend"><i></i><span id="legendTxt">New water</span></span>
+      <button class="link" id="toggleNew" hidden>Hide new water</button>
+      <span class="spacer"></span>
+      <span class="attr"><span class="prov-inline">Saved example run · </span>Contains modified Copernicus Sentinel data 2023</span>
+    </div>
+  </main>
+
+  <aside>
+    <div>
+      <div class="label">Ask about a place</div>
+      <div class="prompt">
+        <textarea id="prompt" rows="2" spellcheck="false" aria-label="Ask about a place"></textarea>
+        <div class="row"><button class="btn" id="ask">Ask</button></div>
+      </div>
+    </div>
+    <div class="examples" id="examples" aria-label="Saved questions"></div>
+    <p class="note" id="msg" hidden></p>
+    <ol class="steps" id="steps">
+      <li><i></i>Finding the place<small>5 km box</small></li>
+      <li><i></i>Gathering satellite looks<small>Sentinel-2</small></li>
+      <li><i></i>Setting clouds aside<small>scene map</small></li>
+      <li><i></i>Mapping water<small>open model</small></li>
+      <li><i></i>Comparing before and after<small>5% rule</small></li>
+    </ol>
+    <div class="answer fade hidden" id="answer">
+      <div class="label ans-head"><span>Answer</span><span class="prov">Saved example run · real satellite images</span></div>
+      <div class="word" id="ansWord"></div>
+      <p class="why" id="ansWhy"></p>
+      <div class="specs" id="specs"></div>
+    </div>
+    <div class="warn"><i>!</i><span>A satellite answer is a first look. A person checks it before anyone acts on it.</span></div>
+  </aside>
+
+  <footer>
+    <span>Built by NSKO on open source</span>
+    <span id="line"></span>
+    <span data-site></span>
+  </footer>
+</div>
+
+<section class="overlay-panel" id="credits" role="dialog" aria-modal="true" aria-labelledby="creditsTitle" hidden>
+  <div class="panel">
+    <h2 id="creditsTitle">Credits</h2>
+    <p class="big">Built by NSKO on open source</p>
+    <dl>
+      <dt>Original project</dt>
+      <dd>satellite-change-agent by deltasata, Apache License 2.0. Pinned at commit 26a82a0 (6 Dec 2026). Its measuring code ran unchanged, sealed and offline, to make these answers.</dd>
+      <dt>Satellite images</dt>
+      <dd>Contains modified Copernicus Sentinel data 2023. Sentinel-2 Level-2A, tile 32TQQ, from the public Sentinel-2 archive on Google Cloud. Free to use, including for business, with this credit.</dd>
+      <dt>Water model</dt>
+      <dd>The original project's water network (U-Net, ONNX, release models-v1 of satellite-change-agent by deltasata), Creative Commons Attribution 4.0. It was trained on the Sen1Floods11 dataset (Bonafilia et al., "Sen1Floods11: a georeferenced dataset to train and test deep learning flood algorithms for Sentinel-1", CVPR Workshops 2020), Creative Commons Attribution 4.0.</dd>
+      <dt>Cloud map</dt>
+      <dd>ESA's scene classification layer that comes with each Sentinel-2 Level-2A image (an option of the original project).</dd>
+      <dt>Software</dt>
+      <dd>NumPy, SciPy, xarray, pandas, ONNX Runtime, Pillow, Matplotlib (BSD, MIT, Apache 2.0 and similar open licences). Fonts: Inter and D-DIN, SIL Open Font License.</dd>
+      <dt>How this demo works</dt>
+      <dd>Three questions were measured in advance on real 2023 images. The demo replays those runs: the pictures, numbers and answers are what the code produced. Asking about any other place needs live mode, which needs a business AI key on our server.</dd>
+      <dt>Please note</dt>
+      <dd>A satellite answer is a first look. A person checks it before anyone acts on it.</dd>
+    </dl>
+    <button class="btn" id="creditsClose">Close</button>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

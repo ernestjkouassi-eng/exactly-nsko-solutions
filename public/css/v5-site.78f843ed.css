@@ -283,3 +283,41 @@ main{position:relative;z-index:1}
 }
 h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 .tbl td.p{min-width:7.5em}
+
+/* ---- the NSKO Lab (scripts/v5_labpages.py): bay clips, labels and Open in stop 7 and /lab/; one page per demo ---- */
+.lab>li{align-items:start}
+.lab .tags li{display:block;padding:5px 10px;border-radius:999px;background:var(--ob)}
+.lab .tags li:hover{border-color:var(--line)}
+.lab .pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.lab .pic video.on{opacity:1}
+.lab .pic video.on~.chip{display:none}   /* "Concept" labels the still; the clip is the real demo */
+.lab .pic img{position:absolute;inset:0}
+.lab .pic .chip{z-index:1}
+.lab .bay-t{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.tags li{font:500 14px/1.25 var(--sans);color:var(--sh);border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:var(--ob)}
+.lab .open{min-height:44px;padding:8px 18px;margin-top:12px;font-size:16px}
+@media (min-width:1100px){.lab>li{display:flex;flex-direction:column}.lab .pic{width:100%}.lab .bay-t{flex:1;padding:4px 14px 16px}.lab .open{margin-top:auto}.lab .tags{margin-bottom:14px}}
+.lab-all{margin-top:28px}
+.page.wide{max-width:var(--wide)}
+.labpage{max-width:none;padding-left:0;padding-right:0}
+.labpage .page-in{max-width:980px;margin:0 auto;padding:0 var(--pad)}
+.crumb{margin:0 0 14px}
+.crumb a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--sh);text-decoration:none}
+.crumb a:hover{color:var(--sp);text-decoration:underline}
+.tags.big{margin-top:16px}
+.tags.big li.chip{background:rgba(11,11,13,.9);font-size:14px;padding:7px 11px}
+.demo{max-width:1440px;margin:24px auto 0;padding:0 var(--pad)}
+.demo iframe{display:block;width:100%;height:calc(100svh - 120px);min-height:560px;max-height:920px;border:1px solid var(--line);border-radius:14px;background:var(--ob)}
+@media (max-width:759px){.demo{padding:0}.demo iframe{height:calc(100svh - 64px);border-radius:0;border-left:0;border-right:0}}
+.demo-row{margin-top:16px}
+.notes{margin:10px 0 0;padding-left:1.2em;max-width:42em}
+.notes li{margin:8px 0;color:var(--sh)}
+.credits{margin:12px 0 0;max-width:46em}
+.credits dt{font-weight:600;color:var(--sp);margin-top:16px}
+.credits dd{margin:2px 0 0;color:var(--sh);overflow-wrap:anywhere}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:44px}
+.pager a{display:flex;flex-direction:column;gap:2px;min-height:48px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-weight:600}
+.pager a:hover{border-color:var(--sp)}
+.pager a:last-child{text-align:right;align-items:flex-end}
+.pager span{font-weight:400;font-size:16px;color:var(--mute)}

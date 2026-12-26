@@ -9,8 +9,8 @@ The Vigie build expects to sit at the site root (/assets, /textures, /fonts, /br
   - adds the NSKO N the build looks for at /brand/nsko-n.svg (missing from dist/brand);
   - adds pause.js, so the home page can stop the globe drawing when bay one is off screen
     (the page posts {vigie: 'pause'} / {vigie: 'play'}; same origin only);
-  - leaves out Land (dist/land, 5 MB of satellite pictures): the embed hides the controls that open it.
-    The Lab agent wires NSKO Land separately.
+  - leaves out Land (dist/land, 5 MB of satellite pictures): /vigie/?layer=land opens NSKO Land from
+    /lab/land/app/ instead (published, with WebP pictures, by scripts/v5_lab.py). The embed hides the controls.
 """
 import pathlib, re, shutil
 from PIL import Image
@@ -45,7 +45,8 @@ def main():
     shutil.copytree(SRC, OUT, ignore=shutil.ignore_patterns('land'))
     for p in list(OUT.rglob('*.js')) + list(OUT.rglob('*.css')) + [OUT / 'index.html']:
         t = p.read_text()
-        t2 = re.sub(r'([`\'"(])/(assets|textures|fonts|brand|land)/', lambda m: f'{m.group(1)}{BASE}/{m.group(2)}/', t)
+        t2 = re.sub(r'([`\'"(])/(assets|textures|fonts|brand)/', lambda m: f'{m.group(1)}{BASE}/{m.group(2)}/', t)
+        t2 = re.sub(r'([`\'"(])/land/', lambda m: f'{m.group(1)}/lab/land/app/', t2)
         if t2 != t:
             p.write_text(t2)
     html = (OUT / 'index.html').read_text()

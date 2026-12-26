@@ -1,0 +1,1 @@
+import{v as e}from"./events-e51d7528.esm-ComeAfD0.js";import{w as t}from"./dist-t2CL6iX6.js";var n=e(),r=()=>n.jsx(t,{});export{r as default};

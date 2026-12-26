@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>NSKO Factory</title>
+<link rel="preload" href="/fonts/v5/D-DIN-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/v5/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="labels" id="labels"></div>
+<div class="ui">
+  <div class="brand"><img src="logo/nsko-n.svg" alt="NSKO"><span class="name" data-name></span><span class="sub" data-line></span></div>
+
+  <div class="prompt">
+    <form id="form" autocomplete="off">
+      <input id="q" maxlength="160" placeholder="Describe a factory in one line" aria-label="Describe a factory in one line">
+      <span class="typed" id="typed" hidden></span>
+      <button class="btn" type="submit" id="go">Build it</button>
+    </form>
+    <div class="chips" id="chips"></div>
+    <div class="notes" id="notes"></div>
+  </div>
+
+  <div class="stats hide" id="stats">
+    <h3 class="t">Your line</h3>
+    <div class="title" id="title">-</div>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="kOut">-</div><div class="k">Output a day</div></div>
+      <div class="kpi"><div class="v" id="kTarget">-</div><div class="k">Target a day</div></div>
+      <div class="kpi"><div class="v" id="kTakt">-</div><div class="k">Takt</div></div>
+      <div class="kpi"><div class="v" id="kWip">-</div><div class="k">Work in progress</div></div>
+    </div>
+    <div class="bn">
+      <h3>Bottleneck</h3>
+      <div class="row"><span class="dot"></span><span class="name" id="bnName">-</span></div>
+      <div class="why" id="bnWhy"></div>
+      <div class="moved" id="bnMoved">The bottleneck moved</div>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="legend"><span><i style="background:var(--shell)"></i>Working</span><span><i style="background:#55595f"></i>Down</span><span><i style="background:rgba(140,149,160,.45)"></i>Blocked</span></div>
+  </div>
+
+  <div class="cta hide" id="cta">
+    <button class="btn" id="add">Add a machine to the bottleneck</button>
+    <button class="btn ghost" id="reset">Reset</button>
+  </div>
+
+  <div class="foot"><span class="tag">Simulated data</span><span class="link" id="openCredits">Credits</span></div>
+  <div class="clock" id="clock"></div>
+</div>
+
+<div class="credits" id="credits" role="dialog" aria-label="Credits">
+  <div class="card">
+    <h2 data-name></h2>
+    <p class="lead">Built by NSKO on open source.</p>
+    <dl>
+      <dt>Simulation engine</dt><dd>Factory Skill by Air Supply Technologies Inc. MIT licence. github.com/AirsupHQ/factory-skill, version 9fde755 (13 Oct 2026). Used unchanged: the discrete event simulation, line sizing and bottleneck detection.</dd>
+      <dt>3D library</dt><dd>three.js r185. MIT licence.</dd>
+      <dt>Type</dt><dd>D-DIN and Inter. SIL Open Font Licence 1.1.</dd>
+      <dt>Data</dt><dd>Every route, cycle time, failure rate and demand figure is NSKO sample data written for this demo. Simulated data, not a real factory.</dd>
+      <dt>Line planner</dt><dd>The original uses an AI model to write each line. This demo uses NSKO route templates instead, so it runs with no key and no network.</dd>
+      <dt>3D models</dt><dd>Machines and floor modelled in code by NSKO for this demo.</dd>
+    </dl>
+    <button class="btn close" id="closeCredits">Close</button>
+  </div>
+</div>
+<div class="loading" id="loading">Loading</div>
+
+<script src="config.js"></script>
+<script src="vendor/three.bundle.js"></script>
+<script src="vendor/des.js"></script>
+<script src="planner.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

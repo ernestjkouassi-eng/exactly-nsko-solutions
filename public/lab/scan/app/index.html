@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>NSKO Scan</title>
+<link rel="icon" type="image/svg+xml" href="logo/nsko-n.svg">
+<link rel="preload" href="/fonts/v5/D-DIN-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/v5/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="scan.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="labels" id="labels"></div>
+<div class="ui">
+  <div class="brand"><img src="logo/nsko-n.svg" alt="NSKO"><span class="name" data-name></span><span class="sub" data-line></span></div>
+
+  <div class="prompt">
+    <form id="form" autocomplete="off">
+      <input id="q" maxlength="160" placeholder="Ask about this warehouse" aria-label="Ask about this warehouse">
+      <span class="typed" id="typed" hidden></span>
+      <button class="btn" type="submit" id="go">Ask</button>
+    </form>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="stats hide" id="stats">
+    <h3 class="t">Answer</h3>
+    <div class="title" id="answer">-</div>
+    <div class="kpis" id="facts"></div>
+    <div class="why" id="note"></div>
+    <div class="tools"><span>Measured with</span> <span id="toolsUsed"></span></div>
+    <div class="why small">Read from the scan. Check on site before you move stock.</div>
+  </div>
+
+  <div class="foot"><span class="tag">Simulated data</span><span class="link" id="openCredits">Credits</span></div>
+  <div class="clock" id="scanInfo"></div>
+</div>
+
+<div class="credits" id="credits" role="dialog" aria-label="Credits">
+  <div class="card">
+    <h2 data-name></h2>
+    <p class="lead">Built by NSKO on open source.</p>
+    <dl>
+      <dt>Spatial tools</dt><dd>VoxelMind by Daniel Caban. MIT licence. github.com/D-Caban/open-reality-twin, version 834c420 (8 Dec 2026). Its scene-graph tools and question router, ported to metres. NSKO added the "what fits where" check (open floor plus headroom) and keep-clear floor markings.</dd>
+      <dt>Answers</dt><dd>Worked out on your device by the tools, from the scan's measurements. The original can also send questions to an AI model; this demo never does, so it needs no key and no network.</dd>
+      <dt>Data</dt><dd>A simulated warehouse and simulated laser scan written by NSKO for this demo. Not a real site. The sample warehouse that ships with the original is not used, and no product data or company names are included.</dd>
+      <dt>3D library</dt><dd>three.js r185. MIT licence.</dd>
+      <dt>Type</dt><dd>D-DIN and Inter. SIL Open Font Licence 1.1.</dd>
+    </dl>
+    <button class="btn close" id="closeCredits">Close</button>
+  </div>
+</div>
+<div class="loading" id="loading">Loading the scan</div>
+
+<script src="config.js"></script>
+<script src="vendor/three.bundle.js"></script>
+<script src="warehouse.js"></script>
+<script src="tools.js"></script>
+<script src="ask.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

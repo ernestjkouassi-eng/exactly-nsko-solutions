@@ -1,0 +1,1 @@
+import{u as e,v as t}from"./events-e51d7528.esm-ComeAfD0.js";import{_ as n,g as r}from"./dist-DIIU3ETq.js";import{v as i}from"./dist-t2CL6iX6.js";var a=t();function o(){return e(({clock:e},t)=>{r(e.getElapsedTime()*1e3,t)},2),null}function s(){return a.jsxs(a.Fragment,{children:[a.jsx(o,{}),a.jsx(i,{}),a.jsx(n,{})]})}export{s as default};

@@ -1,0 +1,307 @@
+[
+ {
+  "key": "robotics",
+  "name": "NSKO Robotics",
+  "line": "Say it. It moves.",
+  "one": "Type where to go and a robot dog walks there, in simulation.",
+  "try": "Type “walk to the door and look around”, press Go, and watch the dog plan its route and walk it.",
+  "tags": [
+   "Simulation",
+   "Simulated data"
+  ],
+  "notes": [
+   "Simulation only. No real robot is moved.",
+   "The room, its furniture and its map are sample data drawn by NSKO. Simulated data, not a real home."
+  ],
+  "credits": [
+   [
+    "Route planner",
+    "dimos by Dimensional Inc., Apache Licence 2.0. github.com/dimensionalOS/dimos, commit 6529b9e (24 Dec 2026). Its minimum cost A* search plans every route: the saved routes were made by the original code, and new routes use NSKO’s JavaScript port of the same search (notice kept, changes stated)."
+   ],
+   [
+    "3D library",
+    "three.js r185, MIT licence."
+   ],
+   [
+    "Command step",
+    "The original uses a paid AI model to read a sentence. This demo matches the sentence against a short list of places and actions, so it runs with no key and no network."
+   ],
+   [
+    "Robot",
+    "Designed and modelled in code by NSKO."
+   ]
+  ]
+ },
+ {
+  "key": "factory",
+  "name": "NSKO Factory",
+  "line": "See the bottleneck move.",
+  "one": "Describe a factory in one line. Watch it run in 3D and find the bottleneck.",
+  "try": "Keep the line “A line that makes 3,000 battery packs a day”, press Build it, and watch the slowest station light up. Then add a machine there and see the bottleneck move.",
+  "tags": [
+   "Simulated data"
+  ],
+  "notes": [
+   "Every route, cycle time, failure rate and demand figure is sample data written by NSKO. Simulated data, not a real factory."
+  ],
+  "credits": [
+   [
+    "Simulation engine",
+    "Factory Skill by Air Supply Technologies Inc., MIT licence. github.com/AirsupHQ/factory-skill, commit 9fde755 (13 Oct 2026). Used unchanged: the discrete event simulation, line sizing and bottleneck detection."
+   ],
+   [
+    "3D library",
+    "three.js r185, MIT licence."
+   ],
+   [
+    "Line planner",
+    "The original uses an AI model to write each line. This demo uses NSKO route templates, so it runs with no key and no network."
+   ],
+   [
+    "3D models",
+    "Machines and floor modelled in code by NSKO."
+   ]
+  ]
+ },
+ {
+  "key": "land",
+  "name": "NSKO Land",
+  "line": "Ask the ground.",
+  "one": "Ask if a place flooded. Get yes, no or can’t tell, with before and after pictures.",
+  "try": "In the Land panel, pick a saved question and press Ask. Compare the before and after pictures. Land lives inside NSKO Vigie.",
+  "tags": [
+   "Saved example run",
+   "Real satellite images"
+  ],
+  "notes": [
+   "Three questions were measured in advance on real 2023 satellite images. The demo replays those runs: the pictures, numbers and answers are what the code produced.",
+   "A satellite answer is a first look. A person checks it before anyone acts on it."
+  ],
+  "frame": "/vigie/?layer=land",
+  "frame_title": "NSKO Vigie with the NSKO Land panel",
+  "alt_link": [
+   "/lab/land/app/",
+   "Open the Land panel on its own"
+  ],
+  "credits": [
+   [
+    "Original project",
+    "satellite-change-agent by deltasata, Apache Licence 2.0. github.com/deltasata/satellite-change-agent, commit 26a82a0 (6 Dec 2026). Its measuring code ran unchanged, sealed and offline, to make these answers."
+   ],
+   [
+    "Satellite images",
+    "Contains modified Copernicus Sentinel data 2023. Sentinel-2 Level-2A, tile 32TQQ, from the public Sentinel-2 archive. Free to use, including for business, with this credit."
+   ],
+   [
+    "Water model",
+    "The original project’s water network (release models-v1), Creative Commons Attribution 4.0, trained on the Sen1Floods11 dataset (Bonafilia et al., CVPR Workshops 2020), Creative Commons Attribution 4.0."
+   ],
+   [
+    "Cloud map",
+    "ESA’s scene classification layer that comes with each Sentinel-2 Level-2A image."
+   ],
+   [
+    "Globe",
+    "NSKO Vigie. Its own credits sit inside the globe."
+   ]
+  ]
+ },
+ {
+  "key": "parts",
+  "name": "NSKO Parts",
+  "line": "Describe it. Print it.",
+  "one": "Describe a part, see it in 3D and download a file for the printer.",
+  "try": "Pick a part, press Make it, turn it in 3D, then press Download STL for the printer.",
+  "tags": [
+   "Saved example run",
+   "Sample designs made by NSKO"
+  ],
+  "notes": [
+   "A person must check any design before it is made.",
+   "Saved example runs: the model scripts were written in advance and built by the original code in a sealed container. Live design from any description is not switched on."
+  ],
+  "credits": [
+   [
+    "Original project",
+    "text-to-cad by earthtojake, version 0.11.30 (commit 505e299, 20 Dec 2026). MIT licence, Copyright (c) 2026 Thompson Labs Inc. github.com/earthtojake/text-to-cad"
+   ],
+   [
+    "What ran inside",
+    "cad 0.11.30 (MIT), build123d 0.13.0 (Apache 2.0), OpenCASCADE through cadquery-ocp 8.0.1 (Apache 2.0; OCCT LGPL 2.1 with exception)."
+   ],
+   [
+    "3D library",
+    "three.js r188, MIT licence."
+   ],
+   [
+    "Data",
+    "The four descriptions and designs are samples made by NSKO. No third-party models, files or drawings are used."
+   ]
+  ]
+ },
+ {
+  "key": "breach",
+  "name": "NSKO Breach",
+  "line": "Find the hole first.",
+  "one": "An example run on our own practice app: a clear report of the holes, and the fix for each.",
+  "try": "Press “Run the check”, read the report, then pick a finding to see the fix and the re-check.",
+  "tags": [
+   "Example run on our practice app, simulated",
+   "Simulated data"
+  ],
+  "notes": [
+   "Example run on our practice app, simulated. The practice shop was written by NSKO for this demo, runs in a sealed network and holds only fake names, emails and orders.",
+   "This page shows the report and the fixes only. No attack tool runs here, and nothing is ever pointed at a live site or anyone else’s system.",
+   "A person must review every finding and fix."
+  ],
+  "credits": [
+   [
+    "Inspired by",
+    "Shannon by Keygraph, Inc., GNU Affero General Public Licence v3.0. github.com/KeygraphHQ/shannon, commit 3bee258 (21 Dec 2026). The report is laid out the way the original reports findings. None of its code is on this site, and it was not run for this example."
+   ],
+   [
+    "Report and fixes",
+    "Proven and re-checked by NSKO’s own test against NSKO’s own practice shop."
+   ]
+  ]
+ },
+ {
+  "key": "build",
+  "name": "NSKO Build",
+  "line": "Walk in before it’s built.",
+  "one": "Draw or describe a building, then walk through it.",
+  "try": "Keep “A two-bedroom flat with an open kitchen”, press Build it, then walk in.",
+  "tags": [
+   "Simulated data"
+  ],
+  "notes": [
+   "Concept only. An architect must check any design.",
+   "Runs on your device with NSKO’s own offline planner. The paid online service of the original is not used."
+  ],
+  "credits": [
+   [
+    "Building engine",
+    "Pascal Editor by Pascal Group Inc., MIT licence. github.com/pascalorg/editor, commit 263edfb (25 Dec 2026), packages @pascal-app/core, viewer and nodes 1.1.6."
+   ],
+   [
+    "Libraries",
+    "three.js, React Three Fiber, drei, React and zustand, MIT licence."
+   ],
+   [
+    "Models",
+    "Walls, doors, windows, floors and kitchen are generated in code by NSKO. None of the original’s bundled items, materials or sounds are used."
+   ]
+  ]
+ },
+ {
+  "key": "scan",
+  "name": "NSKO Scan",
+  "line": "Every room, measured.",
+  "one": "Open a scanned warehouse and ask what fits where.",
+  "try": "Keep the question “Where can a 6 × 4 m block, 5 m tall, go?”, press Ask, and see every place it fits.",
+  "tags": [
+   "Simulated data"
+  ],
+  "notes": [
+   "A simulated warehouse and simulated laser scan written by NSKO. Not a real site, and no product data or company names are included."
+  ],
+  "credits": [
+   [
+    "Spatial tools",
+    "VoxelMind by Daniel Caban, MIT licence. github.com/D-Caban/open-reality-twin, commit 834c420 (8 Dec 2026). Its scene-graph tools and question router, ported to metres. NSKO added the “what fits where” check and keep-clear floor markings."
+   ],
+   [
+    "Answers",
+    "Worked out on your device from the scan’s measurements. No AI model is called, so no key and no network are needed."
+   ],
+   [
+    "3D library",
+    "three.js r185, MIT licence."
+   ]
+  ]
+ },
+ {
+  "key": "pulse",
+  "name": "NSKO Pulse",
+  "line": "Hear it before it breaks.",
+  "one": "A pump turns, a fault grows, and the warning comes before it fails.",
+  "try": "Press Play 90 days and watch a bearing fault grow, and the early warning arrive before the level alarm.",
+  "tags": [
+   "Simulated data",
+   "Research demo"
+  ],
+  "notes": [
+   "Research demo. Every signal is synthetic. It does not watch, diagnose or protect real machines.",
+   "The warning rule is an NSKO demo rule, for showing the idea only."
+  ],
+  "credits": [
+   [
+    "Signals and features",
+    "PumpGuard AI by the PumpGuard AI contributors, MIT licence. github.com/ymesbah-blip/PumpGuard-AI, commit f872900 (24 Dec 2026), version 0.6.0. Its synthetic signal generator and feature code ran unchanged in a sealed container. Early research: it does not diagnose real equipment."
+   ],
+   [
+    "Data",
+    "Synthetic signals made by that generator for this demo. No third-party dataset is used."
+   ],
+   [
+    "3D library",
+    "three.js, MIT licence. Pump set and sensor modelled in code by NSKO."
+   ]
+  ]
+ },
+ {
+  "key": "circuit",
+  "name": "NSKO Circuit",
+  "line": "Checked before it’s made.",
+  "one": "Load a circuit board in 3D and see each mistake pointed out.",
+  "try": "Press Check this board and step through each mistake on the 3D board.",
+  "tags": [
+   "Simulated data"
+  ],
+  "notes": [
+   "A person must check any design before it is made.",
+   "The checker finds common mistakes. It does not find them all: our sample board has one it misses."
+  ],
+  "credits": [
+   [
+    "Design checker",
+    "kicad-happy by Andrew Klofas and contributors, MIT licence. github.com/aklofas/kicad-happy, commit 84dd153 (19 Dec 2026). Its analysers ran unchanged on our board in a sealed container. Every point on screen comes from that run."
+   ],
+   [
+    "Sample board",
+    "Designed by NSKO for this demo, with mistakes put in on purpose. Not a real product."
+   ],
+   [
+    "3D library",
+    "three.js, MIT licence. Board and parts modelled in code by NSKO."
+   ]
+  ]
+ },
+ {
+  "key": "orbit",
+  "name": "NSKO Orbit",
+  "line": "Mission control, anywhere.",
+  "one": "Run a team of rovers on an icy moon from one mission control screen.",
+  "try": "Press Send the team and watch the rovers share the work and steer round hazards.",
+  "tags": [
+   "Simulated data"
+  ],
+  "notes": [
+   "The moon terrain, rovers, targets, battery figures and wheel slip are sample data made by NSKO. Simulated data, not a real mission."
+  ],
+  "credits": [
+   [
+    "Original project",
+    "Space Mission Control Center by Antonio de Castro, MIT licence. github.com/ajmcastro/space-mission-control-center, commit b7376d1 (1 Dec 2026)."
+   ],
+   [
+    "What we use",
+    "Its rover route planner, team task sharing, terrain physics, vent forecasts and shared hazard map, ported to the browser by NSKO and checked against the original, step for step."
+   ],
+   [
+    "3D",
+    "Terrain and rovers modelled in code by NSKO. three.js r185, MIT licence."
+   ]
+  ]
+ }
+]

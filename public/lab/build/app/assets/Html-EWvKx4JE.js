@@ -1,0 +1,38 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{J as t}from"./dist-t2CL6iX6.js";import{Tp as n}from"./dist-DIIU3ETq.js";import{t as r}from"./client-DX9KbFp1.js";import{Dr as i,kr as a,no as o,ro as s}from"./three.core-DwTwh55D.js";import{h,u as l}from"./events-e51d7528.esm-ComeAfD0.js";var u=e(n()),ee=e(r()),d=new s,f=new s,p=new s,m=new o;function te(e,t,n){let r=d.setFromMatrixPosition(e.matrixWorld);r.project(t);let i=n.width/2,a=n.height/2;return[r.x*i+i,-(r.y*a)+a]}var c=e=>Math.abs(e)<1e-10?0:e;function g(e,t,n=``){let r=`matrix3d(`;for(let n=0;n!==16;n++)r+=c(t[n]*e.elements[n])+(n===15?`)`:`,`);return n+r}var _=(e=>t=>g(t,e))([1,-1,1,1,1,-1,1,1,1,-1,1,1,1,-1,1,1]),ne=(e=>(t,n)=>g(t,e(n),`translate(-50%,-50%)`))(e=>[1/e,1/e,1/e,1,-1/e,-1/e,-1/e,-1,1/e,1/e,1/e,1,1,1,1,1]),v=u.forwardRef(({children:e,eps:n=.001,style:r,className:o,prepend:g,center:v,fullscreen:y,portal:b,distanceFactor:x,sprite:S=!1,transform:C=!1,occlude:w,onOcclude:T,castShadow:E,receiveShadow:re,material:D,geometry:O,zIndexRange:k=[16777271,0],calculatePosition:A=te,as:j=`div`,wrapperClass:M,pointerEvents:N=`auto`,...P},F)=>{let{gl:I,camera:L,scene:R,size:z,raycaster:ie,events:ae,viewport:oe}=h(),[B]=u.useState(()=>document.createElement(j)),V=u.useRef(null),H=u.useRef(null),U=u.useRef(0),W=u.useRef([0,0]),G=u.useRef(null),K=u.useRef(null),q=b?.current||ae.connected||I.domElement.parentNode,J=u.useRef(null),Y=u.useRef(!1),X=u.useMemo(()=>{var e;return w&&w!==`blending`||Array.isArray(w)&&w.length&&(e=w[0])&&typeof e==`object`&&`current`in e},[w]);u.useLayoutEffect(()=>{let e=I.domElement;w&&w===`blending`?(e.style.zIndex=`${Math.floor(k[0]/2)}`,e.style.position=`absolute`,e.style.pointerEvents=`none`):(e.style.zIndex=null,e.style.position=null,e.style.pointerEvents=null)},[w]),u.useLayoutEffect(()=>{if(H.current){let e=V.current=ee.createRoot(B);if(R.updateMatrixWorld(),C)B.style.cssText=`position:absolute;top:0;left:0;pointer-events:none;overflow:hidden;`;else{let e=A(H.current,L,z);B.style.cssText=`position:absolute;top:0;left:0;transform:translate3d(${e[0]}px,${e[1]}px,0);transform-origin:0 0;`}return q&&(g?q.prepend(B):q.appendChild(B)),()=>{q&&q.removeChild(B),e.unmount()}}},[q,C]),u.useLayoutEffect(()=>{M&&(B.className=M)},[M]);let Z=u.useMemo(()=>C?{position:`absolute`,top:0,left:0,width:z.width,height:z.height,transformStyle:`preserve-3d`,pointerEvents:`none`}:{position:`absolute`,transform:v?`translate3d(-50%,-50%,0)`:`none`,...y&&{top:-z.height/2,left:-z.width/2,width:z.width,height:z.height},...r},[r,v,y,z,C]),se=u.useMemo(()=>({position:`absolute`,pointerEvents:N}),[N]);u.useLayoutEffect(()=>{if(Y.current=!1,C){var t;(t=V.current)==null||t.render(u.createElement(`div`,{ref:G,style:Z},u.createElement(`div`,{ref:K,style:se},u.createElement(`div`,{ref:F,className:o,style:r,children:e}))))}else{var n;(n=V.current)==null||n.render(u.createElement(`div`,{ref:F,style:Z,className:o,children:e}))}});let Q=u.useRef(!0);l(e=>{if(H.current){L.updateMatrixWorld(),H.current.updateWorldMatrix(!0,!1);let e=C?W.current:A(H.current,L,z);if(C||Math.abs(U.current-L.zoom)>n||Math.abs(W.current[0]-e[0])>n||Math.abs(W.current[1]-e[1])>n){let t=function(e,t){let n=d.setFromMatrixPosition(e.matrixWorld),r=f.setFromMatrixPosition(t.matrixWorld),i=n.sub(r),a=t.getWorldDirection(p);return i.angleTo(a)>Math.PI/2}(H.current,L),n=!1;X&&(Array.isArray(w)?n=w.map(e=>e.current):w!==`blending`&&(n=[R]));let r=Q.current;if(n){let e=function(e,t,n,r){let i=d.setFromMatrixPosition(e.matrixWorld),a=i.clone();a.project(t),m.set(a.x,a.y),n.setFromCamera(m,t);let o=n.intersectObjects(r,!0);if(o.length){let e=o[0].distance;return i.distanceTo(n.ray.origin)<e}return!0}(H.current,L,ie,n);Q.current=e&&!t}else Q.current=!t;r!==Q.current&&(T?T(!Q.current):B.style.display=Q.current?`block`:`none`);let o=Math.floor(k[0]/2),s=w?X?[k[0],o]:[o-1,0]:k;if(B.style.zIndex=`${function(e,t,n){if(t instanceof a||t instanceof i){let r=d.setFromMatrixPosition(e.matrixWorld),i=f.setFromMatrixPosition(t.matrixWorld),a=r.distanceTo(i),o=(n[1]-n[0])/(t.far-t.near),s=n[1]-o*t.far;return Math.round(o*a+s)}}(H.current,L,s)}`,C){let[e,t]=[z.width/2,z.height/2],n=L.projectionMatrix.elements[5]*t,{isOrthographicCamera:r,top:i,left:a,bottom:o,right:s}=L,h=_(L.matrixWorldInverse),l=r?`scale(${n})translate(${c(-(s+a)/2)}px,${c((i+o)/2)}px)`:`translateZ(${n}px)`,u=H.current.matrixWorld;S&&(u=L.matrixWorldInverse.clone().transpose().copyPosition(u).scale(H.current.scale),u.elements[3]=u.elements[7]=u.elements[11]=0,u.elements[15]=1),B.style.width=z.width+`px`,B.style.height=z.height+`px`,B.style.perspective=r?``:`${n}px`,G.current&&K.current&&(G.current.style.transform=`${l}${h}translate(${e}px,${t}px)`,K.current.style.transform=ne(u,1/((x||10)/400)))}else{let t=x===void 0?1:function(e,t){if(t instanceof i)return t.zoom;if(t instanceof a){let n=d.setFromMatrixPosition(e.matrixWorld),r=f.setFromMatrixPosition(t.matrixWorld),i=t.fov*Math.PI/180,a=n.distanceTo(r);return 1/(2*Math.tan(i/2)*a)}return 1}(H.current,L)*x;B.style.transform=`translate3d(${e[0]}px,${e[1]}px,0) scale(${t})`}W.current=e,U.current=L.zoom}}if(!X&&J.current&&!Y.current){if(C){if(G.current){let e=G.current.children[0];if(e!=null&&e.clientWidth&&e!=null&&e.clientHeight){let{isOrthographicCamera:t}=L;if(t||O)P.scale&&(Array.isArray(P.scale)?P.scale instanceof s?J.current.scale.copy(P.scale.clone().divideScalar(1)):J.current.scale.set(1/P.scale[0],1/P.scale[1],1/P.scale[2]):J.current.scale.setScalar(1/P.scale));else{let t=(x||10)/400,n=e.clientWidth*t,r=e.clientHeight*t;J.current.scale.set(n,r,1)}Y.current=!0}}}else{let t=B.children[0];if(t!=null&&t.clientWidth&&t!=null&&t.clientHeight){let e=1/oe.factor,n=t.clientWidth*e,r=t.clientHeight*e;J.current.scale.set(n,r,1),Y.current=!0}J.current.lookAt(e.camera.position)}}});let $=u.useMemo(()=>({vertexShader:C?void 0:`
+          /*
+            This shader is from the THREE's SpriteMaterial.
+            We need to turn the backing plane into a Sprite
+            (make it always face the camera) if "transfrom"
+            is false.
+          */
+          #include <common>
+
+          void main() {
+            vec2 center = vec2(0., 1.);
+            float rotation = 0.0;
+
+            // This is somewhat arbitrary, but it seems to work well
+            // Need to figure out how to derive this dynamically if it even matters
+            float size = 0.03;
+
+            vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );
+            vec2 scale;
+            scale.x = length( vec3( modelMatrix[ 0 ].x, modelMatrix[ 0 ].y, modelMatrix[ 0 ].z ) );
+            scale.y = length( vec3( modelMatrix[ 1 ].x, modelMatrix[ 1 ].y, modelMatrix[ 1 ].z ) );
+
+            bool isPerspective = isPerspectiveMatrix( projectionMatrix );
+            if ( isPerspective ) scale *= - mvPosition.z;
+
+            vec2 alignedPosition = ( position.xy - ( center - vec2( 0.5 ) ) ) * scale * size;
+            vec2 rotatedPosition;
+            rotatedPosition.x = cos( rotation ) * alignedPosition.x - sin( rotation ) * alignedPosition.y;
+            rotatedPosition.y = sin( rotation ) * alignedPosition.x + cos( rotation ) * alignedPosition.y;
+            mvPosition.xy += rotatedPosition;
+
+            gl_Position = projectionMatrix * mvPosition;
+          }
+      `,fragmentShader:`
+        void main() {
+          gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
+        }
+      `}),[C]);return u.createElement(`group`,t({},P,{ref:H}),w&&!X&&u.createElement(`mesh`,{castShadow:E,receiveShadow:re,ref:J},O||u.createElement(`planeGeometry`,null),D||u.createElement(`shaderMaterial`,{side:2,vertexShader:$.vertexShader,fragmentShader:$.fragmentShader})))});export{v as t};

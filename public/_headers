@@ -4,6 +4,11 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Content-Type-Options: nosniff
   Strict-Transport-Security: max-age=31536000; includeSubDomains
+# NSKO Build (Lab demo): its 3D engine compiles a small WebAssembly decoder on load, so this one folder
+# may compile WebAssembly (wasm-unsafe-eval allows WebAssembly only, never JavaScript eval) and start blob workers.
+/lab/build/app/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-dkIVxJOkhk+dsLekdBE1wjlHzMelv+mUnkUYQRC39To=' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://rluiyojdvkahfjuugqzt.supabase.co wss://rluiyojdvkahfjuugqzt.supabase.co; worker-src 'self' blob:; frame-src 'self' https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
 /fonts/*
