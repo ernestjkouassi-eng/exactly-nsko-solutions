@@ -27,6 +27,9 @@ html[data-lab] #openCredits, html[data-lab] #creditsBtn, html[data-lab] .foot .l
   border-radius: 999px; padding: 4px 12px !important; text-decoration: underline; text-underline-offset: 3px;
 }
 
+/* Orbit: the hint under Send the team sat in Steel on the light moon surface (about 2:1) */
+html[data-lab="orbit"] .hint { color: #E9EAEC !important; background-color: #0B0B0D; border-radius: 999px; padding: 4px 12px; }
+
 /* Phone: the bottom controls were placed one by one at fixed distances from the bottom edge, so once the text grew
    they covered each other (Build: Walk in over the labels; Orbit: Send the team over the battery figures; Circuit:
    the safety line over the board card). Here they stack in normal flow from the bottom, 8px apart. */
