@@ -4,7 +4,7 @@
   python3 scripts/v5_frames.py    # walk frames + manifest (re-run when more frames are rendered)
   python3 scripts/v5_media.py     # product stills, Lab bays, logo files, share image
   python3 scripts/v5_vigie.py     # the live globe for bay one
-  python3 scripts/build_v5.py     # pages: home, /services/, /trust/, /privacy/, /security/, sitemap
+  python3 scripts/build_v5.py     # pages: home, /start/, /services/, /trust/, /privacy/, /security/, sitemap
 
 Sources: site-src/v5/ (site.css, walk.js, services.json). Words per stop: BRIEF s10. Services and prices:
 nsko-solutions/site-design/services.json (copied to site-src/v5/services.json; "from" prices, ex VAT).
@@ -33,6 +33,7 @@ def asset(name, sub):
 
 CSS = asset('site.css', 'css')
 JS = asset('walk.js', 'js')
+ENQ = asset('enquiry.js', 'js')
 
 def svg_inline(path, label, cls=''):
     s = pathlib.Path(path).read_text()
@@ -94,8 +95,8 @@ def head(title, desc, path, extra=''):
 <link rel="preload" href="/fonts/v5/Inter-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/v5/D-DIN-Bold.woff2" as="font" type="font/woff2" crossorigin>
 {extra}<link rel="stylesheet" href="{CSS}">{ts}</head>'''
 
-def top(home):
-    plan = '<button class="planbtn" type="button" aria-expanded="false" aria-controls="plan"><span class="dash" aria-hidden="true"></span><span class="num" aria-hidden="true">01 / 08</span><span>Plan</span></button>' if home else '<a class="btn o" href="/#start">Start a project</a>'
+def top(home, cta=True):
+    plan = '<button class="planbtn" type="button" aria-expanded="false" aria-controls="plan"><span class="dash" aria-hidden="true"></span><span class="num" aria-hidden="true">01 / 08</span><span>Plan</span></button>' if home else ('<a class="btn o" href="/start/">Start a project</a>' if cta else '')
     return f'<header class="top"><a class="brand" href="/" aria-label="NSKO Solutions, home">{LOCKUP}</a>{plan}</header>'
 
 FOOT = f'''<footer class="foot"><div class="foot-in">
@@ -136,6 +137,37 @@ def img(key, alt, sizes, cls='', w=None):
     srcset = ', '.join(f'/{f} {re.search(r"-(\d+)\.webp", f).group(1)}w' for f in files)
     small = files[0]
     return f'<img class="{cls}" src="/{small}" srcset="{srcset}" sizes="{sizes}" width="16" height="9" alt="{e(alt)}" loading="lazy" decoding="async">'
+
+
+# ---------- the enquiry form (stop 8 and /start). Lists match src/intake.js (SERVICES, BUDGETS). ----------
+ENQ_SERVICES = [n for n, _ in FOUR] + ['Not sure yet']
+ENQ_BUDGETS = ['Under £2k', '£2k to £5k', '£5k to £15k', '£15k to £50k', '£50k+', 'Not sure']
+
+def enquiry_form(source):
+    """Works without JavaScript: the server answers step=review with a "Check your details" page.
+    site-src/v5/enquiry.js turns it into three steps on the page: details, check, confirmation."""
+    sub = {n: line for n, line in FOUR}
+    sub['Not sure yet'] = 'Tell us the problem and we will point you to the right one.'
+    def tiles(name, opts, sub=None):
+        return ''.join(f'<label class="tile"><input type="radio" name="{name}" value="{e(o)}" required><span><b>{e(o)}</b>'
+                       + (f'<small>{e(sub[o])}</small>' if sub and sub.get(o) else '') + '</span></label>' for o in opts)
+    return f'''<form class="enq" method="post" action="/api/brief" accept-charset="utf-8">
+<input type="hidden" name="form" value="enquiry"><input type="hidden" name="step" value="review"><input type="hidden" name="source" value="{e(source)}">
+<div class="enq-step" data-part="1">
+<p class="enq-k">Step 1 of 3</p>
+<h3 class="enq-h" tabindex="-1">Your details</h3>
+<div class="enq-sum" tabindex="-1" hidden></div>
+<div class="fld"><label for="enq-name">Your name</label><input id="enq-name" name="name" type="text" autocomplete="name" maxlength="120" required><p class="err" id="enq-name-err" hidden></p></div>
+<div class="fld"><label for="enq-email">Email</label><p class="fhint" id="enq-email-hint">We reply to this address.</p><input id="enq-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200" required aria-describedby="enq-email-hint"><p class="err" id="enq-email-err" hidden></p></div>
+<div class="fld"><label for="enq-company">Company <span class="opt">(optional)</span></label><input id="enq-company" name="company" type="text" autocomplete="organization" maxlength="160"></div>
+<fieldset class="fld" id="enq-service"><legend>Which service?</legend><div class="tiles two">{tiles('service', ENQ_SERVICES, sub)}</div><p class="err" id="enq-service-err" hidden></p></fieldset>
+<div class="fld"><label for="enq-idea">Your idea</label><p class="fhint" id="enq-idea-hint">A few lines is plenty: what it is, who it is for, and any deadline.</p><textarea id="enq-idea" name="idea" rows="6" maxlength="5000" required aria-describedby="enq-idea-hint"></textarea><p class="err" id="enq-idea-err" hidden></p></div>
+<fieldset class="fld" id="enq-budget"><legend>Rough budget</legend><p class="fhint" id="enq-budget-hint">In pounds, ex VAT. A rough idea helps us suggest the right first step.</p><div class="tiles three">{tiles('budget', ENQ_BUDGETS)}</div><p class="err" id="enq-budget-err" hidden></p></fieldset>
+<div class="hp" aria-hidden="true"><label for="enq-website">Leave this empty</label><input id="enq-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+<div class="enq-go"><button class="btn enq-btn" type="submit">Check your details</button></div>
+<p class="note enq-foot">Nothing is sent until you confirm on the next step.</p>
+</div>
+</form>'''
 
 # ---------- home: the warehouse walk ----------
 def home():
@@ -179,8 +211,8 @@ def home():
 <ul class="lab">{bays}</ul></div></div></section>'''
     s8 = f'''<section class="stop room" id="start" data-stop="8" aria-labelledby="t-start"><div class="room-in table-in"><div class="panel">
 <p class="k">08 · The table</p><h2 class="t s" id="t-start">Start a project</h2>
-<p class="lede">Tell us what you want to build and a rough budget. We reply to every enquiry, usually within one working day.</p>
-<div id="enquiry-mount" data-endpoint="/api/brief"></div>
+<p class="lede">Tell us what you want to build and a rough budget. We reply to every enquiry within 2 working days.</p>
+<div id="enquiry-mount" data-endpoint="/api/brief">{enquiry_form('/#start')}</div>
 <p class="fallback note">Prefer email? Write to <a href="mailto:hello@nskosolutions.co.uk">hello@nskosolutions.co.uk</a>.</p>
 </div></div></section>'''
     gap = lambda g='75vh': f'<div class="gap" style="--g:{g}" aria-hidden="true"></div>'
@@ -198,17 +230,25 @@ def home():
 {FOOT}
 <script type="application/ld+json">{ld}</script>
 <script src="{JS}" defer></script>
+<script src="{ENQ}" defer></script>
 </body></html>
 ''')
 
 # ---------- plain pages ----------
-def page(path, title, desc, inner):
+def page(path, title, desc, inner, scripts='', cta=True):
     return head(title, desc, path) + f'''
-<body class="plain"><a class="skip" href="#main">Skip to content</a>{top(False)}<div class="page-bg" aria-hidden="true"></div>
+<body class="plain"><a class="skip" href="#main">Skip to content</a>{top(False, cta)}<div class="page-bg" aria-hidden="true"></div>
 <main id="main" class="page">{inner}</main>
 {FOOT}
-</body></html>
+{scripts}</body></html>
 '''
+
+def start_page():
+    inner = f'''<div class="start-in"><p class="k">Start a project</p><h1 class="t s">Start a project</h1>
+<p class="lede">Tell us what you want to build and a rough budget. We reply to every enquiry within 2 working days, and the first call is free.</p>
+<div class="panel start-panel"><div id="enquiry-mount" data-endpoint="/api/brief">{enquiry_form('/start')}</div></div>
+<p class="fallback note">Prefer email? Write to <a href="mailto:hello@nskosolutions.co.uk">hello@nskosolutions.co.uk</a>. See <a href="/services/">services and prices</a>.</p></div>'''
+    return page('/start/', 'Start a project · NSKO Solutions', 'Tell NSKO Solutions what you want to build and a rough budget. We reply within 2 working days; the first 20-minute call is free.', inner, f'<script src="{ENQ}" defer></script>\n', cta=False)
 
 def services_page():
     toc = ''.join(f'<li><a href="#{re.sub(r"[^a-z]+", "-", s["service"].lower()).strip("-")}">{e(s["service"])}</a></li>' for s in SERVICES)
@@ -227,12 +267,12 @@ def services_page():
 <tr><th scope="row">Design, CAD and electronics<span class="inc">Prototype Lab</span></th><td class="p">£550<span class="u">half day £275</span></td></tr>
 <tr><th scope="row">Security testing<span class="inc">NSKO Secure</span></th><td class="p">£850<span class="u">half day £425</span></td></tr></tbody></table>
 <p class="note">Concept products (NSKO Lagune, NSKO Nightjar) are concept designs, not built or proven machines. Security testing is only ever done on systems you own or control, with signed written permission and an agreed scope.</p>
-<div class="row"><a class="btn" href="/#start">Start a project</a><a class="btn o" href="mailto:hello@nskosolutions.co.uk">hello@nskosolutions.co.uk</a></div>'''
+<div class="row"><a class="btn" href="/start/">Start a project</a><a class="btn o" href="mailto:hello@nskosolutions.co.uk">hello@nskosolutions.co.uk</a></div>'''
     return page('/services/', 'Services and prices · NSKO Solutions', 'Machine Intelligence, Prototype Lab, NSKO Secure and Platforms: consultation, discovery and project prices from NSKO Solutions. "From" prices, ex VAT.', out)
 
 def privacy_page():
     return page('/privacy/', 'Privacy · NSKO Solutions', 'How NSKO Solutions uses the details you send.', '''<p class="k">Privacy</p><h1 class="t s">Privacy</h1>
-<p class="lede">When you send an enquiry we receive the details you type: name, company, email, optional phone and your message. We use them only to reply and to run the work you ask about.</p>
+<p class="lede">When you send an enquiry we receive the details you type: your name, email, company (if you give one), the service you chose, your idea and a rough budget. We use them only to reply and to run the work you ask about.</p>
 <p>We keep a backup copy so an enquiry is never lost, we do not sell it, and you can ask us to delete it at any time by emailing <a href="mailto:hello@nskosolutions.co.uk">hello@nskosolutions.co.uk</a>.</p>''')
 
 def security_page():
@@ -255,17 +295,17 @@ def trust_page():
         + '</div>')
 
 # ---------- write ----------
-PAGES = {'': home(), 'services': services_page(), 'privacy': privacy_page(), 'security': security_page(), 'trust': trust_page()}
+PAGES = {'': home(), 'start': start_page(), 'services': services_page(), 'privacy': privacy_page(), 'security': security_page(), 'trust': trust_page()}
 for r, h in PAGES.items():
     out = PUB / r / 'index.html' if r else PUB / 'index.html'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(h)
 
 # old v4.2 pages: the Worker redirects these URLs now (src/worker.js), so the copies go
-for old in ['start', 'capabilities', 'lab', 'projects', 'impact']:
+for old in ['capabilities', 'projects', 'impact']:   # not 'lab' or 'start': v5 pages live there now
     if (PUB / old).is_dir(): shutil.rmtree(PUB / old)
 
-sm = ['/', '/services/', '/trust/', '/privacy/', '/security/']
+sm = ['/', '/start/', '/services/', '/trust/', '/privacy/', '/security/']
 (PUB / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}{u}</loc></url>\n' for u in sm) + '</urlset>\n')
 (PUB / 'manifest.webmanifest').write_text(json.dumps({'name': 'NSKO Solutions', 'short_name': 'NSKO', 'theme_color': '#0B0B0D', 'background_color': '#0B0B0D', 'display': 'browser',
     'icons': [{'src': '/favicon.svg', 'sizes': 'any', 'type': 'image/svg+xml'}, {'src': '/media/v5/logo/icon-512.png', 'sizes': '512x512', 'type': 'image/png'}]}))

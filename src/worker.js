@@ -45,8 +45,8 @@ async function contact(req, env) {
 }
 
 // v4.2 URLs -> where that content lives in v5 (home stops are #door ... #start, see scripts/build_v5.py).
+// /start is a real page again (the enquiry form on its own, built by scripts/build_v5.py), so it is not redirected.
 const MOVED = [
-  [/^\/start\/?$/, '/#start'],
   [/^\/capabilities(\/(intelligent-systems|robotics|secure-platforms|cyber-security))?\/?$/, '/services/'],
   [/^\/lab\/portfolio\/?$/, '/#start'],
   [/^\/lab\/(quadruped|architecture|watch|pendant)\/?$/, '/#lab'],   // only the old v4.2 pages: new Lab demo URLs stay free
