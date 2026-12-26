@@ -13,9 +13,37 @@ input[data-rd="16"],select[data-rd="16"],textarea[data-rd="16"],button[data-rd="
   /* the name sits in the page header around the demo; here it collided with the labels at the top right */
   html[data-lab="factory"] .brand .name, html[data-lab="scan"] .brand .name { display: none; }
   html[data-lab="robotics"] .foot { top: 12.6rem; flex-wrap: wrap; row-gap: 6px; right: 1.2rem; }
-  html[data-lab="pulse"] .foot, html[data-lab="circuit"] .foot, html[data-lab="orbit"] .foot { flex-wrap: wrap; row-gap: 4px; column-gap: 0.8rem; padding: 0 0.8rem; justify-content: center; }
+  html[data-lab="pulse"] .foot, html[data-lab="circuit"] .foot, html[data-lab="orbit"] .foot, html[data-lab="build"] .foot { flex-wrap: wrap; row-gap: 8px; column-gap: 8px; padding: 0; justify-content: center; }
   /* the safety and research notices sit above the two-row footer, on a solid backing */
   html[data-lab="pulse"] .notice { top: 3.6rem; bottom: auto; border-radius: 14px; background: rgba(11,11,13,0.92); }
-  html[data-lab="circuit"] .notice { bottom: 4.6rem; border-radius: 14px; background: rgba(11,11,13,0.92); }
+  html[data-lab="circuit"] .notice { border-radius: 14px; background: rgba(11,11,13,0.92); }
   html[data-lab="land"] header .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* "Credits" sat straight on the 3D scene in grey; where the scene is lighter than Obsidian (Circuit, Orbit) it fell
+   under 4.5:1. Every demo's Credits link now sits on its own solid Obsidian pill in Shell, whatever is behind it. */
+html[data-lab] #openCredits, html[data-lab] #creditsBtn, html[data-lab] .foot .link {
+  color: #E9EAEC !important; background-color: #0B0B0D !important; opacity: 1 !important;
+  border-radius: 999px; padding: 4px 12px !important; text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* Phone: the bottom controls were placed one by one at fixed distances from the bottom edge, so once the text grew
+   they covered each other (Build: Walk in over the labels; Orbit: Send the team over the battery figures; Circuit:
+   the safety line over the board card). Here they stack in normal flow from the bottom, 8px apart. */
+@media (max-width: 560px) {
+  html[data-lab="build"] .ui, html[data-lab="orbit"] .ui, html[data-lab="circuit"] .ui, html[data-lab="pulse"] .ui {
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 8px;
+    padding: 0 14px calc(10px + env(safe-area-inset-bottom)); box-sizing: border-box;
+  }
+  html[data-lab="build"] .ui > :is(.stats, .cta, .foot),
+  html[data-lab="orbit"] .ui > :is(.team, .action, .foot),
+  html[data-lab="circuit"] .ui > :is(.panel, .notice, .foot),
+  html[data-lab="pulse"] .ui > :is(.panel, .foot) {
+    position: relative !important; inset: auto !important; transform: none !important;
+    margin: 0 !important; width: auto !important; max-width: none !important;
+  }
+  html[data-lab="build"] .ui > .cta, html[data-lab="orbit"] .ui > .action { align-self: center; }
+  html[data-lab="orbit"] .ui > .action { gap: 8px; }
+  /* Pulse: the card scrolls on a phone; keep Play 90 days and the day slider in view at its foot */
+  html[data-lab="pulse"] .panel .controls { position: sticky; bottom: -0.9rem; z-index: 2; margin: 8px -1.1rem -0.9rem; padding: 10px 1.1rem; background: #1A1C20; border-top: 1px solid rgba(233,234,236,0.12); }
 }

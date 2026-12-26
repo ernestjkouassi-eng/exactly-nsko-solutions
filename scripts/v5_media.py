@@ -39,14 +39,20 @@ def webp(src, dst, widths, q=74):
 
 def main():
     report = {}
-    # products (stops 4 and 5). BRIEF s10: "Lagune in a glass water tank", "Nightjar hovers". Use the film shots that
-    # show exactly that, in the warehouse: Nightjar s12 (Lagune inside its tank, crop to the tank) and Nightjar s04
-    # (hovering over its pad). The full-size film frame is used once the queue has rendered it, else the review shot.
-    def film_frame(shot, f):
-        return first(NF / f'frames/nightjar/{shot}_h/f_{f:04d}.png', NF / f'review/nightjar/shots/{shot}_h_f{f:04d}.png')
+    # products (stops 4 and 5). BRIEF s10: "Lagune in a glass water tank", "Nightjar hovers". The film shots that show
+    # exactly that (Nightjar s12: Lagune inside its tank; Nightjar s04: hovering over its pad) are used once the queue
+    # has rendered them big enough. Every bay picture must be at least 1280 px wide (QA r2: a 400 px tank crop and a
+    # 640 px review shot looked soft and blocky at 1440/1920), so until then the sharp 1280+ studio stills stand in:
+    # Lagune on calm water, Nightjar ready on the floor (it lifts off in the walk behind the card).
+    MIN_W = 1280
+    def wide(p, w=MIN_W):
+        return p if p and Image.open(p).width >= w else None
+    def film_frame(shot, f, w=MIN_W):
+        return wide(first(NF / f'frames/nightjar/{shot}_h/f_{f:04d}.png'), w)
     prod = {
-        'lagune': film_frame('s12', 1080) or first(NF / 'review/lagune/water_still.png', NF / 'ref/lagune_ref.png'),
-        'nightjar': film_frame('s04', 260) or first(NF / 'review/nightjar/hero_still.png', NF / 'ref/nightjar_ref.png'),
+        # the tank crop keeps 62.5 % of the frame width, so it needs a 2048 px frame to give 1280 px
+        'lagune': film_frame('s12', 1080, 2048) or wide(first(NF / 'review/lagune/water_still.png')) or wide(first(NF / 'ref/lagune_ref.png')),
+        'nightjar': film_frame('s04', 260) or wide(first(NF / 'ref/nightjar_ref.png')) or wide(first(NF / 'review/nightjar/hero_still.png')),
         'nightjar-apart': first(NF / 'review/nightjar/exploded_still.png'),
         # poster for bay one until the live globe loads: a screenshot of /vigie/?embed=1 (Playwright, 960x720)
         'vigie': first(NF / 'review/site/vigie_poster.png'),

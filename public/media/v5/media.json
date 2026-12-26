@@ -2,12 +2,12 @@
  "lagune": [
   "media/v5/prod/lagune-640.webp",
   "media/v5/prod/lagune-1280.webp",
-  "source: /var/tmp/nskofilms/review/nightjar/shots/s12_h_f1080.png"
+  "source: /var/tmp/nskofilms/review/lagune/water_still.png"
  ],
  "nightjar": [
   "media/v5/prod/nightjar-640.webp",
   "media/v5/prod/nightjar-1280.webp",
-  "source: /var/tmp/nskofilms/review/nightjar/shots/s04_h_f0260.png"
+  "source: /var/tmp/nskofilms/ref/nightjar_ref.png"
  ],
  "nightjar-apart": [
   "media/v5/prod/nightjar-apart-640.webp",
