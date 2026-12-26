@@ -151,7 +151,30 @@ def copy_demo(key):
                         f"children:`vendor/THIRD-PARTY-LICENSES.md`}}),`.`]}})", t)
             if t2 != t:
                 f.write_text(t2, encoding='utf-8')
+        # Credits is a real button (it was a <span onClick>, which Tab never reaches): keyboard users can open it.
+        # Opening it moves focus to Close; Close or Escape shuts it and puts focus back on Credits.
+        rx_open = re.compile(r'([\w$]+)\.jsx\(`span`,\{className:`link`,onClick:\(\)=>([\w$]+)\(!0\),children:`Credits`\}\)')
+        rx_close = re.compile(r'([\w$]+)\.jsx\(`button`,\{className:`btn close`,onClick:\(\)=>([\w$]+)\(!1\),children:`Close`\}\)')
+        for f in (dst / 'assets').glob('index-*.js'):
+            t = f.read_text(encoding='utf-8')
+            t2 = rx_open.sub(lambda m: f"{m.group(1)}.jsx(`button`,{{type:`button`,id:`nsko-credits-open`,className:`link`,"
+                             f"\"aria-haspopup\":`dialog`,onClick:()=>{{{m.group(2)}(!0);setTimeout(()=>{{let c=document.querySelector(`.credits .close`);c&&c.focus()}},0)}},"
+                             f"children:`Credits`}})", t)
+            t2 = rx_close.sub(lambda m: f"{m.group(1)}.jsx(`button`,{{type:`button`,className:`btn close`,onClick:()=>{{{m.group(2)}(!1);"
+                              f"setTimeout(()=>{{let c=document.getElementById(`nsko-credits-open`);c&&c.focus()}},0)}},children:`Close`}})", t2)
+            if t2 != t:
+                f.write_text(t2, encoding='utf-8')
+        # Escape closes Credits (a small file next to the demo: the site's CSP allows no inline script)
+        (dst / 'nsko-keys.js').write_text('// NSKO site: Escape closes the Credits dialog (scripts/v5_lab.py).\n'
+                                          'addEventListener("keydown",function(e){if(e.key!=="Escape")return;'
+                                          'var c=document.querySelector(".credits.on .close");if(c)c.click()});\n')
+        idx = dst / 'index.html'
+        h = idx.read_text()
+        if 'nsko-keys.js' not in h:
+            idx.write_text(h.replace('</head>', '<script src="nsko-keys.js" defer></script>\n</head>', 1))
         js = ''.join(f.read_text(encoding='utf-8', errors='ignore') for f in dst.rglob('*.js'))
+        assert 'id:`nsko-credits-open`' in js and 'jsx(`span`,{className:`link`' not in js, \
+            'build: Credits must be a button keyboard users can reach'
         assert 'href:`vendor/THIRD-PARTY-LICENSES.md`' in js or 'href:"vendor/THIRD-PARTY-LICENSES.md"' in js, \
             'build: Credits must link vendor/THIRD-PARTY-LICENSES.md'
         assert 'Burnt orange' not in js and 'b25a2c' not in js.lower(), 'build: orange paint preset left in'
@@ -506,6 +529,10 @@ FIT_CSS = """/* NSKO Lab demos: phone layout and contrast (scripts/v5_lab.py). A
 /* the product name in every demo's header (and loading screen) is a short label: never under 14px (it was 1.05rem,
    13.9px on a 390px phone in Circuit and Pulse) */
 html[data-lab][data-live] .brand .name, html[data-lab][data-live] .loading .name { font-size: max(14px, 1.05rem); }
+/* Build: Credits is a button now (keyboard users reach it): same look as before, with a clear focus ring */
+html[data-lab="build"] .foot button.link { font: inherit; line-height: inherit; }
+html[data-lab="build"] .foot button.link:focus-visible, html[data-lab="build"] .credits .close:focus-visible,
+html[data-lab="build"] .credits dd a:focus-visible { outline: 2px solid #F0F0FA; outline-offset: 2px; }
 /* Build: the licence notices file is a link in Credits (the browser's blue would fail on Graphite) */
 html[data-lab="build"][data-live] .credits dd a { color: #F0F0FA; text-decoration: underline; text-underline-offset: 3px;
   text-decoration-color: rgba(240, 240, 250, 0.6); overflow-wrap: anywhere; }

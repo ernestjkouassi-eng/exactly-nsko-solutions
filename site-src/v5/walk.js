@@ -159,6 +159,7 @@
       lastStop = k;
       num && (num.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(stops.length).padStart(2, '0'));
       document.body.classList.toggle('at-table', stops[k] && stops[k].id === 'start');
+      document.body.classList.toggle('dash-on', !!stops[k] && ['door', 'floor', 'build'].includes(stops[k].id));   // one purple thing
       $$('#plan .plan-map a').forEach((a, i) => (i === k ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
       $$('#plan svg .d').forEach((d, i) => { d.classList.toggle('here', i === k); d.classList.toggle('seen', i < k); });
     }

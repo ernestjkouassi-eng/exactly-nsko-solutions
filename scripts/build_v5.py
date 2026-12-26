@@ -303,12 +303,24 @@ def trust_page():
         + box('Accessibility', 'We aim for WCAG 2.2 AA: keyboard access, visible focus, readable type, captions on films and reduced motion respected (the walk shows one still per stop). Tell us if something does not work for you.', 'accessibility')
         + '</div>')
 
+def not_found_page():
+    """public/404.html: the Worker serves it, with status 404, for any address that has no page (src/worker.js)."""
+    inner = '''<div class="start-in"><p class="k">Page not found</p><h1 class="t s">This page is not here.</h1>
+<p class="lede">The address may be mistyped, or the page has moved. Everything we do is still one click away.</p>
+<div class="row"><a class="btn" href="/">Go to the home page</a><a class="btn o" href="/services/">Services and prices</a><a class="btn o" href="/lab/">The NSKO Lab</a><a class="btn o" href="/start/">Start a project</a></div>
+<p class="note" style="margin-top:24px">Looking for something else? Write to <a href="mailto:hello@nskosolutions.co.uk">hello@nskosolutions.co.uk</a>.</p></div>'''
+    out = page('/404.html', 'Page not found · NSKO Solutions', 'This page is not on the NSKO Solutions site.', inner, cta=False)
+    out = out.replace(f'<link rel="canonical" href="{SITE}/404.html">', '<meta name="robots" content="noindex">', 1)
+    assert '<meta name="robots" content="noindex">' in out
+    return out
+
 # ---------- write ----------
 PAGES = {'': home(), 'start': start_page(), 'services': services_page(), 'privacy': privacy_page(), 'security': security_page(), 'trust': trust_page()}
 for r, h in PAGES.items():
     out = PUB / r / 'index.html' if r else PUB / 'index.html'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(h)
+(PUB / '404.html').write_text(not_found_page())
 
 # ---------- private client demos: a small "Demo by NSKO Solutions" credit (rule 9) ----------
 # The client's product keeps its own name; only the credit is ours, with the traced N (films/logo/nsko-n.svg, never redrawn).

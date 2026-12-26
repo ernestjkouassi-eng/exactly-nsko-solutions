@@ -60,12 +60,18 @@ def demo_page(g, i, d):
     alt = d.get('alt_link')
     full = (f'<a class="btn o" href="{alt[0]}">{e(alt[1])}</a>' if alt else '') + f'<a class="btn o" href="{frame}">Open full screen</a>'
     prv, nxt = LABJ[i - 1], LABJ[(i + 1) % len(LABJ)]
+    # the demo loads only when asked (a still and a Start button first): its 3D engine and data are 1 to 5 MB, which
+    # every visitor paid on arrival, phones too. Without JavaScript, Start opens the demo full screen.
+    concept = any('concept picture' in x for x in g['MEDIA'].get('lab/' + key, []))
+    poster = g['img']('lab/' + key, name + (' concept picture' if concept else ' 3D model'), '(min-width: 760px) 640px, 92vw', 'demo-pic')
+    poster = poster.replace('loading="lazy"', 'loading="eager" fetchpriority="high"')
     inner = f'''<div class="page-in">
 <p class="crumb"><a href="/lab/"><span aria-hidden="true">←</span> Back to the Lab hall</a></p>
 <p class="k">The NSKO Lab · {i + 1:02d} of {len(LABJ)}</p><h1 class="t s pname">{e(name)}</h1>
 <p class="lede">{e(d["line"])} {e(d["one"])}</p>
 <ul class="tags big" aria-label="Labels">{tags}</ul></div>
-<div class="demo"><iframe src="{frame}" title="{e(d.get('frame_title', name + ' demo'))}" allow="fullscreen"></iframe></div>
+<div class="demo" data-frame="{frame}" data-title="{e(d.get('frame_title', name + ' demo'))}"><div class="demo-start">{poster}
+<a class="btn demo-go" href="{frame}">Start the demo<span class="vh">: {e(name)}</span></a><p class="note">The working demo loads here when you start it. It runs on your device.</p></div></div>
 <div class="page-in">
 <div class="row demo-row">{full}</div>
 <section aria-labelledby="h-try"><h2 class="din" id="h-try">Try this</h2><p>{e(d["try"])}</p></section>
@@ -75,7 +81,7 @@ def demo_page(g, i, d):
 <dl class="credits">{creds}</dl></section>
 <nav class="pager" aria-label="Other Lab demos"><a href="/lab/{prv["key"]}/"><span>Previous</span>{e(prv["name"])}</a><a href="/lab/{nxt["key"]}/"><span>Next</span>{e(nxt["name"])}</a></nav>
 <div class="row"><a class="btn" href="/start/">Start a project</a><a class="btn o" href="/lab/">All ten demos</a></div></div>'''
-    return _page(g, f'/lab/{key}/', f'{name} · The NSKO Lab', f'{name}: {d["one"]} A working NSKO Lab demo, built by NSKO on open source.', inner, 'page labpage')
+    return _page(g, f'/lab/{key}/', f'{name} · The NSKO Lab', f'{name}: {d["one"]} A working NSKO Lab demo, built by NSKO on open source.', inner, 'page labpage', g['LABJS'])
 
 
 def write(g):

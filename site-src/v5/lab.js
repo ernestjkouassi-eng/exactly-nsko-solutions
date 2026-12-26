@@ -26,3 +26,20 @@
   [wide, calm].forEach(function (m) { m.addEventListener ? m.addEventListener('change', recheck) : m.addListener(recheck); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) vids.forEach(stop); });
 })();
+
+// NSKO Lab demo pages (/lab/<name>/): the demo frame loads only when Start is pressed (it is 1 to 5 MB).
+// Without JavaScript, Start is a plain link to the demo full screen.
+(function () {
+  var box = document.querySelector('.demo[data-frame]');
+  if (!box) return;
+  var go = box.querySelector('.demo-go');
+  if (!go) return;
+  go.addEventListener('click', function (ev) {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button > 0) return;   // new tab or window: let the link work
+    ev.preventDefault();
+    var f = document.createElement('iframe');
+    f.src = box.dataset.frame; f.title = box.dataset.title || 'NSKO Lab demo'; f.setAttribute('allow', 'fullscreen');
+    box.replaceChildren(f);
+    f.focus();
+  });
+})();

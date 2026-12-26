@@ -5,6 +5,10 @@
 /* the product name in every demo's header (and loading screen) is a short label: never under 14px (it was 1.05rem,
    13.9px on a 390px phone in Circuit and Pulse) */
 html[data-lab][data-live] .brand .name, html[data-lab][data-live] .loading .name { font-size: max(14px, 1.05rem); }
+/* Build: Credits is a button now (keyboard users reach it): same look as before, with a clear focus ring */
+html[data-lab="build"] .foot button.link { font: inherit; line-height: inherit; }
+html[data-lab="build"] .foot button.link:focus-visible, html[data-lab="build"] .credits .close:focus-visible,
+html[data-lab="build"] .credits dd a:focus-visible { outline: 2px solid #F0F0FA; outline-offset: 2px; }
 /* Build: the licence notices file is a link in Credits (the browser's blue would fail on Graphite) */
 html[data-lab="build"][data-live] .credits dd a { color: #F0F0FA; text-decoration: underline; text-underline-offset: 3px;
   text-decoration-color: rgba(240, 240, 250, 0.6); overflow-wrap: anywhere; }

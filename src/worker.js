@@ -86,6 +86,25 @@ export default {
       if ((h.get('content-type') || '').includes('text/html')) { h.delete('location'); h.set('cache-control', 'no-cache'); }
       return new Response(req.method === 'HEAD' ? null : r.body, {status: r.status, statusText: r.statusText, headers: h});
     }
-    return env.ASSETS.fetch(req);
+    const r = await env.ASSETS.fetch(req);
+    if (r.status === 404 && (req.method === 'GET' || req.method === 'HEAD')) return notFound(req, env, r);
+    return r;
   },
 };
+
+// Any address with no page: the branded NSKO page (public/404.html, built by scripts/build_v5.py) with status 404,
+// so people get a way back to the site instead of the browser's own error. wrangler.jsonc also sets
+// not_found_handling "404-page"; if Cloudflare has already served that page, it is passed straight through.
+async function notFound(req, env, r) {
+  if ((r.headers.get('content-type') || '').includes('text/html')) return r;
+  let page;
+  try {
+    const u = new URL(req.url); u.pathname = '/404'; u.search = '';   // html_handling auto-trailing-slash serves 404.html at /404
+    page = await env.ASSETS.fetch(new Request(u, {method: 'GET'}));
+  } catch { return r; }
+  if (!page.ok) return r;
+  const h = new Headers(page.headers);
+  h.set('content-type', 'text/html; charset=utf-8'); h.set('cache-control', 'no-store'); h.set('x-robots-tag', 'noindex');
+  h.delete('location'); h.delete('etag');
+  return new Response(req.method === 'HEAD' ? null : page.body, {status: 404, headers: h});
+}

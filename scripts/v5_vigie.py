@@ -15,8 +15,8 @@ The Vigie build expects to sit at the site root (/assets, /textures, /fonts, /br
   - adds readable text everywhere else too (the full-screen globe and /vigie/?layer=land inside /lab/land/), film
     capture (?record=1) left exactly as designed: buttons and notices 16px, short labels 14px or more, the imagery
     credit on a solid Obsidian strip at the bottom at 16px (fit.js keeps the buttons and the Land panel above it),
-    Credits in Shell, the Land panel fitted to a phone, and on phones the two button rows scroll sideways
-    instead of running off the edge;
+    Credits in Shell, the Land panel fitted to a phone, and on phones the two button rows wrap onto more lines
+    (centred) instead of running off the edge, so every view and layer is on screen;
   - brand (Ernest's item 9): the tab and the wordmark say 'NSKO Vigie' (shown in capitals by the CSS), and the tab
     icon is the site's /favicon.svg;
   - the licence notices live in the Credits dialog: in the embed (bay one) the Credits button stays visible, alone,
@@ -99,12 +99,11 @@ body:not(.record) #credits pre { font-size: 16px; line-height: 1.5; color: #C9CD
 body:not(.record) #credits button { font-size: 16px; padding: 10px 20px; }
 @media (max-width: 760px) {
   body:not(.record) #ui { gap: 8px; }
-  body:not(.record) #ui .row { flex-wrap: nowrap; justify-content: flex-start; width: 100%; overflow-x: auto; padding: 2px 12px;
-    scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
-  body:not(.record) #ui .row::-webkit-scrollbar { display: none; }
-  body:not(.record) #ui .row > :first-child { margin-left: auto; }
-  body:not(.record) #ui .row > :last-child { margin-right: auto; }
-  body:not(.record) #ui button { flex: none; padding: 8px 14px; }
+  /* phones: both button rows wrap onto as many lines as they need, centred, so every view and layer is on screen
+     (a sideways-scrolling row hid City, Cockpit, Your company, Film and Land with no sign that it scrolled) */
+  body:not(.record) #ui .row { flex-wrap: wrap; justify-content: center; width: 100%; overflow: visible; padding: 0 8px;
+    row-gap: 6px; column-gap: 6px; }
+  body:not(.record) #ui button { flex: none; padding: 7px 12px; min-height: 40px; }
   body:not(.record) #land-panel { top: 104px; left: 8px; right: 8px; bottom: var(--land-bottom, 200px); }
   body:not(.record) #land-panel .land-head { gap: 8px; padding: 8px 8px 8px 12px; }
   body:not(.record) #land-panel iframe { padding: 10px 8px 0 10px; }
