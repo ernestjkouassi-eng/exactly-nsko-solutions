@@ -52,7 +52,7 @@ export const isKairos = (p, h) => own(h) || p === PREFIX || p.startsWith(PREFIX 
 
 // a hiccup in the file store is not a wrong code: say so, count nothing, and let the browser try again
 export async function kairosGate(req, env, url) {
-  if (url.hostname === 'www.' + HOST) return Response.redirect('https://' + HOST + url.pathname + url.search, 301);
+  if (own(url.hostname) && (url.protocol === 'http:' || url.hostname !== HOST)) return Response.redirect('https://' + HOST + url.pathname + url.search, 301);
   const B = own(url.hostname) ? '' : PREFIX;
   try { return await gate(req, env, url, B); } catch { return req.method === 'POST' ? page('Please try again in a moment.', 503, B) : new Response('Please try again in a moment.', { status: 503, headers: head({ 'content-type': 'text/plain; charset=utf-8', 'retry-after': '5' }) }); }
 }
