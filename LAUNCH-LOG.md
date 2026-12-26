@@ -23,3 +23,6 @@
 
 ## 2026-12-10
 - NSKO QUANT live demo removed (10 Dec 2026, Ernest's request: "I don't want any demo"). Deleted public/quant/, the Worker's quant.* hostname case, the /quant/ headers and every "live demo" link. The /nsko-quant/ product page stays; quant.nskosolutions.co.uk is a separate Cloudflare Pages project.
+
+## 2026-12-26
+- NSKO QUANT page (/nsko-quant/) and GN BETS (/gnbets/) removed from the site at Ernest's request ("Remove nsko quant and gn bets"). Links taken out of nav, footer and menu; old paths redirect to the home page. quant.nskosolutions.co.uk (separate Cloudflare Pages project) and the gnbets/ source folder are untouched. Rollback: revert this commit.

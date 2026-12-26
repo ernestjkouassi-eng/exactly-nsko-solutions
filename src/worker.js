@@ -52,23 +52,11 @@ export default {
     if (p === '/api/contact') return contact(req, env);
     if (p === '/api/brief') return intake(req, env, 'brief');
     if (p === '/api/portfolio') return intake(req, env, 'portfolio');
-    if (p === '/api/quant-order') return intake(req, env, 'quant_order');   // NSKO QUANT checkout reservations (/nsko-quant)
     if (p.startsWith('/api/hq/')) return hqApi(req, env, url);
     if (p === '/hq') return hqPage(req, env);
     if (p.startsWith('/hq/')) return Response.redirect(url.origin + '/hq', 302);
-    // GN BETS single-page app: unknown /gnbets/* paths load the app shell, which handles its own routes.
-    if (p === '/gnbets') return Response.redirect(url.origin + '/gnbets/' + url.search, 301);
-    if (p.startsWith('/gnbets/')) {
-      const r = await env.ASSETS.fetch(req);
-      if (r.status !== 404 || (req.method !== 'GET' && req.method !== 'HEAD')) return r;
-      // Serve the app shell (/gnbets/ = index.html) with an explicit HTML type, never a redirect body.
-      const u = new URL(req.url); u.pathname = '/gnbets/'; u.search = '';
-      const shell = await env.ASSETS.fetch(new Request(u, {method: 'GET', headers: req.headers}));
-      const h = new Headers(shell.headers);
-      h.delete('location'); h.delete('content-length');
-      h.set('content-type', 'text/html; charset=utf-8'); h.set('cache-control', 'no-cache');
-      return new Response(req.method === 'HEAD' ? null : shell.body, {status: 200, headers: h});
-    }
+    // NSKO QUANT and GN BETS pages were removed from this site (Ernest, 26 Dec 2026).
+    if (/^\/(nsko-quant|gnbets)(\/|$)/.test(p)) return Response.redirect(url.origin + '/', 301);
     // Private client demo (TSB app): single-page app under an unguessable path. Deep links load the app shell. Never indexed.
     if (p === '/demo/tsb-efee2628') return Response.redirect(url.origin + '/demo/tsb-efee2628/' + url.search, 301);
     if (p.startsWith('/demo/tsb-efee2628/')) {
