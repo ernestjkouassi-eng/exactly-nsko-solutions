@@ -44,6 +44,17 @@ async function contact(req, env) {
   return json({ok: true});
 }
 
+// v4.2 URLs -> where that content lives in v5 (home stops are #door ... #start, see scripts/build_v5.py).
+const MOVED = [
+  [/^\/start\/?$/, '/#start'],
+  [/^\/capabilities(\/(intelligent-systems|robotics|secure-platforms|cyber-security))?\/?$/, '/services/'],
+  [/^\/lab\/portfolio\/?$/, '/#start'],
+  [/^\/lab\/(quadruped|architecture|watch|pendant)\/?$/, '/#lab'],   // only the old v4.2 pages: new Lab demo URLs stay free
+  [/^\/projects(\/(nsko|wellspring|pure))?\/?$/, '/'],
+  [/^\/impact\/?$/, '/'],
+];
+const movedTo = p => { for (const [re, to] of MOVED) if (re.test(p)) return to; return null; };
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -57,6 +68,9 @@ export default {
     if (p.startsWith('/hq/')) return Response.redirect(url.origin + '/hq', 302);
     // NSKO QUANT and GN BETS pages were removed from this site (Ernest, 26 Dec 2026).
     if (/^\/(nsko-quant|gnbets)(\/|$)/.test(p)) return Response.redirect(url.origin + '/', 301);
+    // v5 (the warehouse walk) replaced the v4.2 pages: their old URLs go to the right stop or page.
+    const moved = movedTo(p);
+    if (moved) return Response.redirect(url.origin + moved, 301);
     // Private client demo (TSB app): single-page app under an unguessable path. Deep links load the app shell. Never indexed.
     if (p === '/demo/tsb-efee2628') return Response.redirect(url.origin + '/demo/tsb-efee2628/' + url.search, 301);
     if (p.startsWith('/demo/tsb-efee2628/')) {

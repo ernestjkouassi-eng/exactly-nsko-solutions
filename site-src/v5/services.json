@@ -1,0 +1,482 @@
+[
+  {
+    "service": "Start here",
+    "tagline": "Free intro call, then a paid consultation. Fees are taken off the project if you sign within 60 days. All prices ex VAT.",
+    "items": [
+      {
+        "name": "Intro call",
+        "price_from_gbp": 0,
+        "unit": "20-minute call",
+        "includes": "Fit check and next steps. No advice is given on this call."
+      },
+      {
+        "name": "Expert consultation, 60 minutes",
+        "price_from_gbp": 195,
+        "unit": "per call",
+        "includes": "Senior specialist call plus a written summary. Credited against the project if signed within 60 days."
+      },
+      {
+        "name": "Expert consultation, 30 minutes",
+        "price_from_gbp": 110,
+        "unit": "per call",
+        "includes": "Short focused call plus a written note."
+      },
+      {
+        "name": "Advisory retainer",
+        "price_from_gbp": 1850,
+        "unit": "per month",
+        "includes": "Up to 8 hours a month of calls, reviews and written answers. 3-month minimum."
+      },
+      {
+        "name": "Fractional CTO or AI lead",
+        "price_from_gbp": 3650,
+        "unit": "per month",
+        "includes": "1 day a week (about 4.3 days a month at £850). 3-month minimum."
+      },
+      {
+        "name": "Senior advisory day rate",
+        "price_from_gbp": 850,
+        "unit": "per day",
+        "includes": "AI strategy, audits and fractional leadership."
+      }
+    ]
+  },
+  {
+    "service": "Machine Intelligence",
+    "tagline": "Software brains for robots, drones and machines",
+    "items": [
+      {
+        "name": "Consultation",
+        "price_from_gbp": 195,
+        "unit": "60-minute call",
+        "includes": "Video call plus a written summary."
+      },
+      {
+        "name": "Half-day workshop",
+        "price_from_gbp": 950,
+        "unit": "per workshop",
+        "includes": "Goals, data, approach and a rough plan. Credited if you go ahead."
+      },
+      {
+        "name": "Discovery sprint",
+        "price_from_gbp": 2950,
+        "unit": "per 2-week sprint",
+        "includes": "Written scope, data needs, approach and a fixed quote for the build."
+      },
+      {
+        "name": "AI readiness check",
+        "price_from_gbp": 1950,
+        "unit": "per check",
+        "includes": "Small-business review of where AI can help, with a written report."
+      },
+      {
+        "name": "Feasibility study",
+        "price_from_gbp": 2950,
+        "unit": "per study",
+        "includes": "Written report: options, risks and a cost range."
+      },
+      {
+        "name": "AI proof of concept",
+        "price_from_gbp": 7500,
+        "unit": "per project",
+        "includes": "4 to 6 weeks, one use case, your data, a demo and an accuracy report."
+      },
+      {
+        "name": "Perception sprint",
+        "price_from_gbp": 5950,
+        "unit": "per 2-week sprint",
+        "includes": "One computer-vision model or ROS node, tested on your data."
+      },
+      {
+        "name": "Single-workflow AI agent",
+        "price_from_gbp": 9500,
+        "unit": "per build",
+        "includes": "One workflow, up to 2 integrations, tested with exception handling."
+      },
+      {
+        "name": "Knowledge assistant",
+        "price_from_gbp": 12500,
+        "unit": "per build",
+        "includes": "Answers questions from your company documents."
+      },
+      {
+        "name": "Agent care plan",
+        "price_from_gbp": 450,
+        "unit": "per month",
+        "includes": "Monitoring, fixes and model updates."
+      },
+      {
+        "name": "Lab Robotics: robot cell simulation",
+        "price_from_gbp": 4950,
+        "unit": "per study",
+        "includes": "One robot, one cell: cycle time, reach and collisions. Simulation model, video and report."
+      },
+      {
+        "name": "Lab Robotics: fleet or drone navigation simulation",
+        "price_from_gbp": 9500,
+        "unit": "per study",
+        "includes": "Quoted after discovery."
+      },
+      {
+        "name": "Lab Factory: bottleneck study",
+        "price_from_gbp": 5500,
+        "unit": "per study",
+        "includes": "Simulation of one line plus 3 what-if scenarios, over 2 to 3 weeks."
+      },
+      {
+        "name": "Lab Land: change report",
+        "price_from_gbp": 1500,
+        "unit": "per report",
+        "includes": "One site, two dates, using free Sentinel satellite imagery. A mapped report."
+      },
+      {
+        "name": "Lab Land: quarterly monitoring",
+        "price_from_gbp": 3950,
+        "unit": "per year",
+        "includes": "Four reports a year for one site."
+      },
+      {
+        "name": "Lab Land: high-resolution imagery",
+        "price_from_gbp": null,
+        "unit": "at cost",
+        "includes": "Passed on at cost (market about £6 to £36 per km²)."
+      },
+      {
+        "name": "Lab Pulse: predictive maintenance pilot",
+        "price_from_gbp": 6500,
+        "unit": "per pilot",
+        "includes": "Software-only pilot on existing machine data: 1 asset line, 6 to 8 weeks, an early-warning model and a payback case."
+      },
+      {
+        "name": "Lab Pulse: sensors",
+        "price_from_gbp": null,
+        "unit": "at cost plus fitting",
+        "includes": "Only if needed (market about £150 to £450 each)."
+      },
+      {
+        "name": "Engineering day rate",
+        "price_from_gbp": 650,
+        "unit": "per day",
+        "includes": "Custom engineering work."
+      }
+    ]
+  },
+  {
+    "service": "Prototype Lab",
+    "tagline": "Your product in 3D before it exists",
+    "items": [
+      {
+        "name": "Consultation",
+        "price_from_gbp": 150,
+        "unit": "60-minute call",
+        "includes": "Video call plus written next steps."
+      },
+      {
+        "name": "Half-day scoping workshop",
+        "price_from_gbp": 450,
+        "unit": "per workshop",
+        "includes": "A written brief and a quote."
+      },
+      {
+        "name": "Concept design pack",
+        "price_from_gbp": 2500,
+        "unit": "per pack",
+        "includes": "3 concepts, CAD and a feasibility note."
+      },
+      {
+        "name": "Working prototype",
+        "price_from_gbp": 8500,
+        "unit": "per prototype",
+        "includes": "Simple, with no electronics. Quoted after the concept pack."
+      },
+      {
+        "name": "Photoreal product render",
+        "price_from_gbp": 250,
+        "unit": "first image",
+        "includes": "Studio or lifestyle image made from your CAD or sketches."
+      },
+      {
+        "name": "Extra render angles",
+        "price_from_gbp": 110,
+        "unit": "per image",
+        "includes": "Extra views of the same model."
+      },
+      {
+        "name": "Product film, 30 seconds",
+        "price_from_gbp": 2500,
+        "unit": "per film",
+        "includes": "Turntable or exploded view."
+      },
+      {
+        "name": "Product film, 60 seconds",
+        "price_from_gbp": 4500,
+        "unit": "per film",
+        "includes": "3D product film."
+      },
+      {
+        "name": "3D-printed prototype part",
+        "price_from_gbp": 45,
+        "unit": "per order",
+        "includes": "FDM or resin. Print cost plus checking and finishing."
+      },
+      {
+        "name": "Print-ready file prep",
+        "price_from_gbp": 150,
+        "unit": "per file set",
+        "includes": "Design-for-print check."
+      },
+      {
+        "name": "NSKO Lagune: robot concept consultation",
+        "price_from_gbp": 195,
+        "unit": "90-minute call",
+        "includes": "Requirements and a go or no-go note. Concept only."
+      },
+      {
+        "name": "NSKO Lagune: robot concept design sprint",
+        "price_from_gbp": 3500,
+        "unit": "per 5-day sprint",
+        "includes": "Requirements, concept CAD, part list and 3 renders. A concept design, not a built or proven robot."
+      },
+      {
+        "name": "NSKO Nightjar: drone concept consultation",
+        "price_from_gbp": 195,
+        "unit": "90-minute call",
+        "includes": "Requirements and a go or no-go note. Concept only."
+      },
+      {
+        "name": "NSKO Nightjar: drone concept design sprint",
+        "price_from_gbp": 3500,
+        "unit": "per 5-day sprint",
+        "includes": "Requirements, concept CAD, part list and 3 renders. A concept design, not flight-certified or proven."
+      },
+      {
+        "name": "Lab Parts: simple parametric part",
+        "price_from_gbp": 120,
+        "unit": "per part",
+        "includes": "STEP, STL and one drawing, with editable dimensions."
+      },
+      {
+        "name": "Lab Parts: assembly or enclosure",
+        "price_from_gbp": 350,
+        "unit": "per assembly",
+        "includes": "Quoted on size and tolerances."
+      },
+      {
+        "name": "Lab Build: CGI still",
+        "price_from_gbp": 450,
+        "unit": "per image",
+        "includes": "Exterior or interior architectural image."
+      },
+      {
+        "name": "Lab Build: walk-through film",
+        "price_from_gbp": 3250,
+        "unit": "per 30-second film",
+        "includes": "Fly-through or walk-through. Building the 3D model costs extra if needed."
+      },
+      {
+        "name": "Lab Scan: scan analysis",
+        "price_from_gbp": 1250,
+        "unit": "per report",
+        "includes": "Your point cloud: measurements plus a change or clash report."
+      },
+      {
+        "name": "Lab Scan: scan to twin",
+        "price_from_gbp": 3500,
+        "unit": "per project",
+        "includes": "Partner scan, analysis and a simple digital twin of one machine or a small area."
+      },
+      {
+        "name": "Lab Circuit: PCB design review",
+        "price_from_gbp": 395,
+        "unit": "per review",
+        "includes": "Schematic, layout and manufacturability check, with a written report."
+      },
+      {
+        "name": "Lab Circuit: 2-layer PCB design",
+        "price_from_gbp": 1650,
+        "unit": "per board",
+        "includes": "Ready for a board maker. Quoted after a review."
+      },
+      {
+        "name": "Design, CAD and electronics day rate",
+        "price_from_gbp": 550,
+        "unit": "per day",
+        "includes": "Custom design work."
+      }
+    ]
+  },
+  {
+    "service": "NSKO Secure",
+    "tagline": "Cyber security and bug sweeps",
+    "items": [
+      {
+        "name": "Consultation",
+        "price_from_gbp": 195,
+        "unit": "60-minute call",
+        "includes": "Video call plus a written summary."
+      },
+      {
+        "name": "Vulnerability assessment",
+        "price_from_gbp": 450,
+        "unit": "one-off",
+        "includes": "Automated scan, every finding checked by a person, and a plain-English report. Not a pen test."
+      },
+      {
+        "name": "Security review",
+        "price_from_gbp": 850,
+        "unit": "per day",
+        "includes": "Code, cloud or settings review."
+      },
+      {
+        "name": "Lab Breach: website or web app pen test",
+        "price_from_gbp": 3400,
+        "unit": "per test (4 tester days)",
+        "includes": "Manual test, a report ranked by risk and one retest. Only on systems you own, with signed written permission."
+      },
+      {
+        "name": "Lab Breach: API or mobile app pen test",
+        "price_from_gbp": 2550,
+        "unit": "per test (3 tester days)",
+        "includes": "Only on systems you own, with signed written permission."
+      },
+      {
+        "name": "Monthly vulnerability monitoring",
+        "price_from_gbp": 49,
+        "unit": "per month per site or IP",
+        "includes": "Scheduled scans, with a person reviewing the results."
+      },
+      {
+        "name": "Cyber Essentials readiness",
+        "price_from_gbp": 495,
+        "unit": "per company",
+        "includes": "Gap check and help with fixes. The IASME fee (£320 to £600 + VAT) is passed on at cost."
+      },
+      {
+        "name": "Bug sweep: vehicle",
+        "price_from_gbp": 395,
+        "unit": "per vehicle",
+        "includes": "Checks for bugs and GPS trackers, with a written report."
+      },
+      {
+        "name": "Bug sweep: home",
+        "price_from_gbp": 695,
+        "unit": "per home, up to 3 bedrooms",
+        "includes": "Radio, spectrum and physical search, with a written report."
+      },
+      {
+        "name": "Bug sweep: office or boardroom",
+        "price_from_gbp": 895,
+        "unit": "per room",
+        "includes": "2 to 4 hours, with a written report. Larger sites are quoted."
+      },
+      {
+        "name": "Regular sweep plan",
+        "price_from_gbp": null,
+        "unit": "quoted",
+        "includes": "For example quarterly, with about 15% off each sweep."
+      },
+      {
+        "name": "Security testing day rate",
+        "price_from_gbp": 850,
+        "unit": "per day",
+        "includes": "Custom security work."
+      }
+    ]
+  },
+  {
+    "service": "Platforms",
+    "tagline": "Websites, apps and dashboards",
+    "items": [
+      {
+        "name": "Consultation",
+        "price_from_gbp": 195,
+        "unit": "60-minute call",
+        "includes": "Video call plus a written summary."
+      },
+      {
+        "name": "Half-day discovery workshop",
+        "price_from_gbp": 950,
+        "unit": "per workshop",
+        "includes": "Goals, users, scope and a rough budget."
+      },
+      {
+        "name": "Discovery sprint",
+        "price_from_gbp": 2950,
+        "unit": "per 2-week sprint",
+        "includes": "Scope, first screens and a fixed quote."
+      },
+      {
+        "name": "Marketing website",
+        "price_from_gbp": 3500,
+        "unit": "per site",
+        "includes": "Up to about 6 pages: custom design, mobile, SEO basics and an enquiry form."
+      },
+      {
+        "name": "Website care: Essentials",
+        "price_from_gbp": 49,
+        "unit": "per month",
+        "includes": "Hosting, updates, backups, and uptime and security checks."
+      },
+      {
+        "name": "Website care: Plus",
+        "price_from_gbp": 95,
+        "unit": "per month",
+        "includes": "Essentials plus 1 hour of changes."
+      },
+      {
+        "name": "Data dashboard",
+        "price_from_gbp": 6000,
+        "unit": "per dashboard",
+        "includes": "Up to 3 data sources, 3 to 5 views and automatic refresh."
+      },
+      {
+        "name": "Web app MVP",
+        "price_from_gbp": 12000,
+        "unit": "per build",
+        "includes": "One core workflow, logins, admin and hosting set-up."
+      },
+      {
+        "name": "Mobile app MVP",
+        "price_from_gbp": 15000,
+        "unit": "per build",
+        "includes": "iOS and Android from one codebase."
+      },
+      {
+        "name": "App or dashboard care",
+        "price_from_gbp": 250,
+        "unit": "per month",
+        "includes": "Hosting, updates, fixes and monitoring."
+      },
+      {
+        "name": "Technical audit",
+        "price_from_gbp": 3450,
+        "unit": "per audit",
+        "includes": "Small app or codebase, with a written report ranked by priority."
+      },
+      {
+        "name": "Investor-ready technical review",
+        "price_from_gbp": 7500,
+        "unit": "per review",
+        "includes": "Lighter in scope than full due diligence."
+      },
+      {
+        "name": "NSKO Vigie: live map or globe dashboard",
+        "price_from_gbp": 15000,
+        "unit": "per build",
+        "includes": "Custom live map or 3D globe of assets, people or events. Price is NSKO's own judgement."
+      },
+      {
+        "name": "Lab Orbit: mission-control dashboard",
+        "price_from_gbp": 20000,
+        "unit": "per build",
+        "includes": "Live operations screen with alerts, maps and an incident timeline. Price is NSKO's own judgement."
+      },
+      {
+        "name": "Engineering day rate",
+        "price_from_gbp": 650,
+        "unit": "per day",
+        "includes": "Custom build work."
+      }
+    ]
+  }
+]

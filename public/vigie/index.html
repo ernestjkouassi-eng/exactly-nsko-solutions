@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'"
+    />
+    <title>NSKO VIGIE</title>
+    <script src="/vigie/pause.js"></script>
+    <script type="module" crossorigin src="/vigie/assets/index-DqtQTh03.js"></script>
+    <link rel="stylesheet" crossorigin href="/vigie/assets/index-Cvbtl73T.css">
+  </head>
+  <body>
+    <canvas id="view" aria-label="NSKO Vigie globe"></canvas>
+    <div id="grain" aria-hidden="true"></div>
+    <div id="scrim" aria-hidden="true"></div>
+    <div id="fade" aria-hidden="true"></div>
+    <div id="ending" aria-hidden="true">
+      <img src="/vigie/brand/nsko-lockup-white.svg" alt="" />
+      <p class="line">Complex made real.</p>
+      <p class="url">nskosolutions.co.uk</p>
+    </div>
+
+    <header id="brand">
+      <img id="logo" src="/vigie/brand/nsko-n.svg" alt="" aria-hidden="true" />
+      <span class="wordmark">NSKO VIGIE</span>
+    </header>
+
+    <div id="status" class="chip">Simulated data</div>
+
+    <div id="word" aria-live="polite"></div>
+    <div id="sub"></div>
+    <div id="credit"></div>
+
+    <nav id="ui" aria-label="Views and layers">
+      <div class="row" id="views"></div>
+      <div class="row" id="layers"></div>
+      <button id="credits-open" class="link" type="button">Credits</button>
+    </nav>
+
+    <section id="credits" role="dialog" aria-modal="true" aria-labelledby="credits-title" hidden>
+      <div class="panel">
+        <h2 id="credits-title">Credits</h2>
+        <p class="lead">Built by NSKO on open source.</p>
+        <div id="credits-body"></div>
+        <button id="credits-close" type="button">Close</button>
+      </div>
+    </section>
+
+  </body>
+</html>

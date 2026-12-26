@@ -42,3 +42,12 @@
   ! Content-Security-Policy
   X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-cache
+
+/css/v5-*
+  Cache-Control: public, max-age=31536000, immutable
+/js/v5-*
+  Cache-Control: public, max-age=31536000, immutable
+/vigie/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/vigie/*
+  X-Robots-Tag: noindex

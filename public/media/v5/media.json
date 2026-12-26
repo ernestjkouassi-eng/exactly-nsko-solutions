@@ -1,0 +1,65 @@
+{
+ "lagune": [
+  "media/v5/prod/lagune-640.webp",
+  "media/v5/prod/lagune-1280.webp"
+ ],
+ "nightjar": [
+  "media/v5/prod/nightjar-640.webp",
+  "media/v5/prod/nightjar-1280.webp"
+ ],
+ "nightjar-apart": [
+  "media/v5/prod/nightjar-apart-640.webp",
+  "media/v5/prod/nightjar-apart-1280.webp"
+ ],
+ "lab/robotics": [
+  "media/v5/lab/robotics-480.webp",
+  "media/v5/lab/robotics-800.webp",
+  "source: 3D Lab model still"
+ ],
+ "lab/factory": [
+  "media/v5/lab/factory-480.webp",
+  "media/v5/lab/factory-800.webp",
+  "source: 3D Lab model still"
+ ],
+ "lab/land": [
+  "media/v5/lab/land-480.webp",
+  "media/v5/lab/land-800.webp",
+  "source: 3D Lab model still"
+ ],
+ "lab/parts": [
+  "media/v5/lab/parts-480.webp",
+  "media/v5/lab/parts-800.webp",
+  "source: 3D Lab model still"
+ ],
+ "lab/breach": [
+  "media/v5/lab/breach-480.webp",
+  "media/v5/lab/breach-800.webp",
+  "source: concept picture"
+ ],
+ "lab/build": [
+  "media/v5/lab/build-480.webp",
+  "media/v5/lab/build-800.webp",
+  "source: 3D Lab model still"
+ ],
+ "lab/scan": [
+  "media/v5/lab/scan-480.webp",
+  "media/v5/lab/scan-800.webp",
+  "source: 3D Lab model still"
+ ],
+ "lab/pulse": [
+  "media/v5/lab/pulse-480.webp",
+  "media/v5/lab/pulse-800.webp",
+  "source: 3D Lab model still"
+ ],
+ "lab/circuit": [
+  "media/v5/lab/circuit-480.webp",
+  "media/v5/lab/circuit-800.webp",
+  "source: 3D Lab model still"
+ ],
+ "lab/orbit": [
+  "media/v5/lab/orbit-480.webp",
+  "media/v5/lab/orbit-800.webp",
+  "source: 3D Lab model still"
+ ],
+ "og": "media/v5/og.jpg from /var/tmp/nskofilms/frames/warehouse/walk_h/f_0040.png"
+}
