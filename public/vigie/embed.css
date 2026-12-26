@@ -50,4 +50,9 @@ body.embed #credit { left: 0; right: 0; bottom: 0; top: auto; transform: none; p
   border-top: 1px solid rgba(140, 149, 160, 0.35); text-shadow: none; opacity: 1 !important; }
 body.embed #credit:empty { display: none; }
 body.embed #word, body.embed #sub, body.embed #ending { display: none; }
+/* the licence notices are in Credits: in the embed only the Credits button shows, bottom right above the credit strip */
+body.embed #ui { display: flex; left: auto; right: 8px; bottom: calc(var(--credit-h, 0px) + 8px); align-items: flex-end; gap: 0; }
+body.embed #views, body.embed #layers { display: none; }
+body.embed #ui button.link { font-size: 14px; line-height: 1.2; min-height: 32px; padding: 6px 12px; color: #E9EAEC;
+  background: #0B0B0D; border: 1px solid rgba(140, 149, 160, 0.5); border-radius: 8px; }
 @media (max-width: 420px) { body.embed .wordmark { letter-spacing: 0.12em; } }

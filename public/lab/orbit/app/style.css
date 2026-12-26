@@ -115,3 +115,4 @@ body.record *, body.record *::before, body.record *::after { transition: none !i
 @media (orientation: portrait) {
   .vignette { background: linear-gradient(to bottom, rgba(11,11,13,0.97) 0%, rgba(11,11,13,0.9) 9%, rgba(11,11,13,0) 19%), radial-gradient(ellipse 80% 64% at 50% 50%, rgba(11,11,13,0) 60%, rgba(11,11,13,0.5) 86%, rgba(11,11,13,0.85) 100%); }
 }
+.credits a { color: var(--spectral); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(140,149,160,0.6); }

@@ -61,11 +61,12 @@
   let lift = 0, liftFor = '', liftSeen = null;
   function liftMap() {
     if (key !== 'orbit') return;
-    const size = innerWidth + 'x' + innerHeight;
-    if (liftFor === size) return;
     const gl = document.getElementById('gl'), layer = document.getElementById('labels');
-    const card = document.querySelector('.team'), bar = document.querySelector('.status');
+    const card = document.querySelector('.team'), bar = document.querySelector('.status'), log = document.querySelector('.log');
     if (!gl || !layer || !card || !bar) return;
+    // worked out again only if the screen or the card's height changes (the card keeps three lines from the start)
+    const size = innerWidth + 'x' + innerHeight + ':' + Math.round(card.getBoundingClientRect().height / 8);
+    if (liftFor === size) return;
     let want = 0;
     if (phone() && shown(card)) {
       const objs = [...layer.querySelectorAll('.lbl.obj')].filter((e) => e.getBoundingClientRect().height > 0);
@@ -77,7 +78,9 @@
         const low = Math.max(...objs.map((e) => e.getBoundingClientRect().bottom)) + lift + 12;
         const high = Math.min(...all.map((e) => e.getBoundingClientRect().top)) + lift;
         const need = low - (card.getBoundingClientRect().top - GAP);
-        const room = high - (bar.getBoundingClientRect().bottom + GAP);
+        // never into the status bar or the message line under it
+        const logLow = log && shown(log) && log.textContent.trim() ? log.getBoundingClientRect().bottom : 0;
+        const room = high - (Math.max(bar.getBoundingClientRect().bottom, logLow) + GAP);
         want = Math.max(0, Math.min(Math.ceil(need + 4), Math.floor(room)));
         // kept once readings 0.6 s apart agree (labels settle as the fonts load and readable.js resizes them)
         const now = performance.now();
@@ -98,6 +101,46 @@
     } else for (const [el, p] of [[gl, 'top'], [gl, 'height'], [layer, 'translate']]) el.style.removeProperty(p);
     dispatchEvent(new Event('resize'));
   }
+  // Orbit: the rover letters (A, B, C) drive across the map, and during a run they sat on the target names and the
+  // shared hazard. A letter that would cover another label (or a panel) moves just beside what is in its way, nearest
+  // side first; only when no side is free does it hide until one is. Checked every frame (a few rectangles).
+  const roverAt = new WeakMap();
+  function rovers() {
+    const layer = document.getElementById('labels');
+    if (!layer) return;
+    const all = [...layer.querySelectorAll('.lbl')];
+    const block = all.filter((e) => !e.classList.contains('rover') && getComputedStyle(e).opacity !== '0')
+      .map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+    for (const s of ['.team', '.status', '.log', '.action', '.foot', '.toast.on']) {
+      const el = document.querySelector(s);
+      if (el && shown(el) && el.textContent.trim() && getComputedStyle(el).opacity !== '0') block.push(el.getBoundingClientRect());
+    }
+    const hit = (r, pad) => block.find((q) => r.left < q.right + pad && r.right > q.left - pad && r.top < q.bottom + pad && r.bottom > q.top - pad);
+    for (const el of all.filter((e) => e.classList.contains('rover'))) {
+      const st = roverAt.get(el) || { dx: 0, dy: 0, hide: false };
+      const r = el.getBoundingClientRect();
+      if (!r.width) continue;
+      const w = r.width, h = r.height, bx = r.left - st.dx, by = r.top - st.dy;
+      const at = (x, y) => ({ left: bx + x, right: bx + x + w, top: by + y, bottom: by + y + h });
+      const moved = st.dx || st.dy || st.hide;
+      let { dx, dy, hide } = st;
+      const inWay = hit(at(0, 0), moved ? 6 : 2);
+      if (!inWay) { dx = 0; dy = 0; hide = false; }                 // the drawn place is (clearly) free again
+      else if (hide || hit(at(dx, dy), 2)) {                         // where it sits is taken: find the nearest free side
+        const q = inWay;
+        const sides = [[q.left - 4 - (bx + w), 0], [q.right + 4 - bx, 0], [0, q.top - 4 - (by + h)], [0, q.bottom + 4 - by]]
+          .sort((a, b) => Math.abs(a[0]) + Math.abs(a[1]) - Math.abs(b[0]) - Math.abs(b[1]));
+        const ok = sides.find(([x, y]) => { const c = at(x, y); return !hit(c, 3) && c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight; });
+        if (ok) { [dx, dy] = ok.map(Math.round); hide = false; } else hide = true;
+      }
+      if (dx !== st.dx || dy !== st.dy || hide !== st.hide) {
+        if (dx || dy) el.style.setProperty('translate', `${dx}px ${dy}px`); else el.style.removeProperty('translate');
+        if (hide) el.dataset.fitHide = ''; else delete el.dataset.fitHide;
+        roverAt.set(el, { dx, dy, hide });
+      }
+      if (!hide) block.push(at(dx, dy));
+    }
+  }
   const CHIP = /^(simulated data|simulation only|research demo|concept|saved example run|sample designs made by nsko)$/i;
   const INDIALOG = '[role="dialog"], dialog, .sheet, .overlay-panel, .credits, #credits, .card';
   function mark() {
@@ -116,7 +159,11 @@
   const start = () => {
     later();
     setTimeout(later, 600); setTimeout(later, 2000);
-    if (key === 'orbit') setInterval(liftMap, 300);   // the map labels move with the camera, not the DOM (cheap once kept)
+    if (key === 'orbit') {
+      setInterval(liftMap, 300);   // the map labels move with the camera, not the DOM (cheap once kept)
+      const tick = () => { if (!document.hidden) rovers(); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }
     new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-rd'] });
     if ('ResizeObserver' in window) {
       const ro = new ResizeObserver(later);

@@ -12,7 +12,7 @@ const RECORD = q.get('record') === '1';
 const $ = (id) => document.getElementById(id);
 
 document.querySelectorAll('[data-name]').forEach((e) => { e.textContent = C.NAME; });
-document.title = `${C.NAME} · NSKO Solutions`;
+document.title = C.NAME;
 $('site').textContent = C.SITE;
 if (RECORD) {
   document.body.classList.add('record');

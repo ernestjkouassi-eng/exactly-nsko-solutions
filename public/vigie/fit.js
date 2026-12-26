@@ -12,5 +12,21 @@
     new MutationObserver(set).observe(c, { childList: true, characterData: true, subtree: true });
     addEventListener('resize', set);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  // Credits: in the embed (bay one) the button opens the full NSKO Vigie in a new tab with Credits open;
+  // the full page opens Credits itself when the address ends in #credits
+  function credits() {
+    var b = document.getElementById('credits-open');
+    if (!b) return;
+    if (/[?&]embed=1/.test(location.search)) {
+      b.addEventListener('click', function () { window.open('/vigie/#credits', '_blank', 'noopener'); });
+    } else if (location.hash === '#credits') {
+      var tries = 0;
+      (function wait() {
+        var body = document.getElementById('credits-body');
+        if (body && body.children.length) b.click(); else if (tries++ < 60) setTimeout(wait, 200);
+      })();
+    }
+  }
+  function both() { go(); credits(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', both); else both();
 })();

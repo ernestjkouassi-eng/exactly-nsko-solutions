@@ -95,3 +95,8 @@ button { font: inherit; color: inherit; }
 /* recording mode: no hover states, nothing a viewer could not read */
 body.record .foot .link, body.record .controls input { display: none; }
 body.record *, body.record *::before { transition: none !important; }
+
+/* Loading screen: the NSKO mark and the product name, so the first screen a visitor sees is branded */
+.loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; }
+.loading img { width: 2.4rem; height: auto; display: block; }
+.loading .name { font-family: 'D-DIN'; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.32em; padding-left: 0.32em; text-transform: uppercase; color: var(--spectral); }

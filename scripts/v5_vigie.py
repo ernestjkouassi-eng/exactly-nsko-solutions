@@ -17,6 +17,11 @@ The Vigie build expects to sit at the site root (/assets, /textures, /fonts, /br
     credit on a solid Obsidian strip at the bottom at 14px (fit.js keeps the buttons and the Land panel above it),
     Credits in Shell, the Land panel fitted to a phone, and on phones the two button rows scroll sideways
     instead of running off the edge;
+  - brand (Ernest's item 9): the tab and the wordmark say 'NSKO Vigie' (shown in capitals by the CSS), and the tab
+    icon is the site's /favicon.svg;
+  - the licence notices live in the Credits dialog: in the embed (bay one) the Credits button stays visible, alone,
+    bottom right on solid Obsidian at 14px, and opens the full NSKO Vigie in a new tab with Credits open
+    (/vigie/#credits opens the dialog once the controls are ready);
   - leaves out Land (dist/land, 5 MB of satellite pictures): /vigie/?layer=land opens NSKO Land from
     /lab/land/app/ instead (published, with WebP pictures, by scripts/v5_lab.py). The embed hides the controls.
 """
@@ -58,6 +63,11 @@ body.embed #credit { left: 0; right: 0; bottom: 0; top: auto; transform: none; p
   border-top: 1px solid rgba(140, 149, 160, 0.35); text-shadow: none; opacity: 1 !important; }
 body.embed #credit:empty { display: none; }
 body.embed #word, body.embed #sub, body.embed #ending { display: none; }
+/* the licence notices are in Credits: in the embed only the Credits button shows, bottom right above the credit strip */
+body.embed #ui { display: flex; left: auto; right: 8px; bottom: calc(var(--credit-h, 0px) + 8px); align-items: flex-end; gap: 0; }
+body.embed #views, body.embed #layers { display: none; }
+body.embed #ui button.link { font-size: 14px; line-height: 1.2; min-height: 32px; padding: 6px 12px; color: #E9EAEC;
+  background: #0B0B0D; border: 1px solid rgba(140, 149, 160, 0.5); border-radius: 8px; }
 @media (max-width: 420px) { body.embed .wordmark { letter-spacing: 0.12em; } }
 """
 
@@ -118,7 +128,23 @@ FIT_JS = """// NSKO site: keeps the Vigie buttons (and the Land panel above them
     new MutationObserver(set).observe(c, { childList: true, characterData: true, subtree: true });
     addEventListener('resize', set);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  // Credits: in the embed (bay one) the button opens the full NSKO Vigie in a new tab with Credits open;
+  // the full page opens Credits itself when the address ends in #credits
+  function credits() {
+    var b = document.getElementById('credits-open');
+    if (!b) return;
+    if (/[?&]embed=1/.test(location.search)) {
+      b.addEventListener('click', function () { window.open('/vigie/#credits', '_blank', 'noopener'); });
+    } else if (location.hash === '#credits') {
+      var tries = 0;
+      (function wait() {
+        var body = document.getElementById('credits-body');
+        if (body && body.children.length) b.click(); else if (tries++ < 60) setTimeout(wait, 200);
+      })();
+    }
+  }
+  function both() { go(); credits(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', both); else both();
 })();
 """
 
@@ -138,6 +164,15 @@ def main():
     (OUT / 'index.html').write_text(html)
     html = (OUT / 'index.html').read_text()
     html = html.replace('</head>', f'<link rel="stylesheet" href="{BASE}/embed.css">\n  <script src="{BASE}/fit.js" defer></script>\n  </head>', 1)
+    (OUT / 'index.html').write_text(html)
+    # brand: 'NSKO Vigie' in the tab and the wordmark (capitals come from the CSS); the site's favicon
+    html = (OUT / 'index.html').read_text()
+    html = html.replace('<title>NSKO VIGIE</title>', '<title>NSKO Vigie</title>')
+    html = html.replace('<span class="wordmark">NSKO VIGIE</span>', '<span class="wordmark">NSKO Vigie</span>')
+    html = re.sub(r'\s*<link rel="icon"[^>]*>', '', html)
+    html = html.replace('</title>', '</title>\n    <link rel="icon" href="/favicon.svg" type="image/svg+xml">', 1)
+    assert '<title>NSKO Vigie</title>' in html and '<span class="wordmark">NSKO Vigie</span>' in html, 'vigie: name'
+    assert html.count('rel="icon"') == 1 and 'id="credits-open"' in html, 'vigie: favicon or Credits button'
     (OUT / 'index.html').write_text(html)
     (OUT / 'embed.css').write_text(READ_CSS + EMBED_CSS)
     (OUT / 'fit.js').write_text(FIT_JS)

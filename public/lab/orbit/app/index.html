@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>NSKO Solutions Lab</title><!-- app.js sets the product name from config.js -->
+<title>NSKO Orbit</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/v5/D-DIN-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/v5/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -19,7 +20,7 @@
 <div class="vignette"></div>
 <div class="labels" id="labels"></div>
 <div class="ui">
-  <div class="brand"><img src="logo/nsko-n.svg" alt=""><span class="name" data-name></span><span class="sub" data-line></span></div>
+  <div class="brand"><img src="logo/nsko-n.svg" alt=""><span class="name" data-name>NSKO Orbit</span><span class="sub" data-line></span></div>
 
   <div class="status">
     <div class="st"><span class="k">Mission time</span><span class="v" id="clock">T+00:00</span></div>
@@ -46,7 +47,7 @@
 
 <div class="credits" id="credits" role="dialog" aria-modal="true" aria-label="Credits">
   <div class="card">
-    <h2 data-name></h2>
+    <h2 data-name>NSKO Orbit</h2>
     <p class="lead">Built by NSKO on open source.</p>
     <dl>
       <dt>Original project</dt><dd>Space Mission Control Center by Antonio de Castro. MIT licence. github.com/ajmcastro/space-mission-control-center, commit b7376d1 (1 Dec 2026).</dd>
@@ -54,7 +55,7 @@
       <dt>Data</dt><dd>The moon terrain, rovers, targets, battery figures and the wheel slip are NSKO sample data made for this demo. Simulated data, not a real mission.</dd>
       <dt>3D</dt><dd>Terrain and rovers modelled in code by NSKO. three.js r185, MIT licence.</dd>
       <dt>Type</dt><dd>D-DIN and Inter. SIL Open Font Licence 1.1.</dd>
-      <dt>Licences</dt><dd>Full texts ship with the demo in vendor/.</dd>
+      <dt>Licences</dt><dd><a href="vendor/LICENSE-orbit-upstream.txt" target="_blank" rel="noopener">Space Mission Control Center licence (MIT)</a> · <a href="vendor/LICENSE-three.txt" target="_blank" rel="noopener">three.js licence (MIT)</a></dd>
     </dl>
     <button class="btn close" id="closeCredits">Close</button>
   </div>

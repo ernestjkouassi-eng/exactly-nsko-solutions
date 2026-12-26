@@ -52,6 +52,28 @@ html[data-lab="build"][data-live] [id^="zone_"][id$="-label"] > div:first-child 
 html[data-lab="orbit"][data-live] .log .ln { grid-template-columns: auto 1fr; justify-self: start; width: fit-content; max-width: 100%;
   padding: 4px 10px; border-radius: 8px; background: rgba(11, 11, 13, 0.92); }
 html[data-lab="orbit"][data-live] .log .ln b { color: #C9CDD3; }
+/* Orbit status bar on phones: each cell is as wide as its words, so 'Open, 150 min' stays inside its cell at 360px;
+   the names are short labels at 14px on one line and every value is 16px ('0 / 6' was 14px) */
+html[data-lab="orbit"][data-live] .status .st .v { font-size: 16px !important; }
+/* Orbit, wide screens: 'Rover B' broke over two lines beside its status in the Team card */
+html[data-lab="orbit"][data-live] .card-r .nm { white-space: nowrap; }
+@media (orientation: portrait) {
+  html[data-lab="orbit"][data-live] .status .st { flex: 1 1 auto; padding: 0.45rem 0.6rem; }
+  html[data-lab="orbit"][data-live] .status .st .k { font-size: 14px !important; white-space: nowrap; }
+  /* the rover cards keep the height of three lines from the start, so 'Driving to ice-water edge' never makes the
+     card grow over the lowest targets during a run (fit.js lifts the map clear of the card's full height) */
+  html[data-lab="orbit"][data-live] .card-r .stt { line-height: 1.3 !important; min-height: 3.9em; align-self: start; }
+}
+/* Orbit: a rover letter that would cover a target name moves beside it (fit.js), or hides while nothing is free */
+html[data-lab="orbit"][data-live] .lbl.rover[data-fit-hide] { visibility: hidden; }
+/* Scan: the rack names (R1-R5) and the other scene labels sat in Steel straight on the grey point cloud (2.0-2.8:1).
+   Each label sits on a solid Obsidian pill now, its name in Spectral, the line under it in Shell grey */
+html[data-lab="scan"][data-live] .lab { background-color: #0B0B0D !important; color: #C9CDD3 !important; padding: 3px 10px;
+  border-radius: 8px; line-height: 1.35; }
+html[data-lab="scan"][data-live] .lab b, html[data-lab="scan"][data-live] .lab.id b { color: #F0F0FA !important; font-weight: 700; }
+/* Scan: the suggestion chips were Steel on half-clear Obsidian (3.3:1 over the racks); solid Obsidian, Shell text */
+html[data-lab="scan"][data-live] .chip { background-color: #0B0B0D !important; color: #E9EAEC !important; border-color: rgba(140, 149, 160, 0.55) !important; }
+html[data-lab="scan"][data-live] .chip:hover { color: #F0F0FA !important; border-color: #F0F0FA !important; }
 /* Pulse: room for 14px chart labels; on phones the panel scrolls rather than squashing the charts */
 html[data-lab="pulse"][data-live] #cTrend { min-height: 84px; }
 @media (orientation: portrait) { html[data-lab="pulse"][data-live] .panel > * { flex-shrink: 0; } }

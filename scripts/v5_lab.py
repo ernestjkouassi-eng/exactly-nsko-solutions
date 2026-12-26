@@ -9,7 +9,11 @@ Source: nsko-solutions/lab/<name>/app/ (each demo's own static app; saved exampl
 What this does to each copy:
   - leaves the demo's own fonts out and points its CSS at the site's woff2 files in /fonts/v5/
     (Inter 300 is served as Inter 400: no thin type on dark backgrounds);
-  - strips source maps and dev files; keeps every licence file that ships with a demo;
+  - strips source maps and dev files; keeps every licence file that ships with a demo (Build's
+    vendor/THIRD-PARTY-LICENSES.md included), and checks that every licence file a demo's Credits names is published;
+  - brand (Ernest's item 9): the static <title> and the header name are 'NSKO <Name>' before any script runs (read
+    from the demo's config.js), the tab icon is the site's /favicon.svg, and every loading screen that covers the
+    demo (Breach, Circuit, Pulse, Build) shows the NSKO mark and the product name;
   - NSKO Land: before/after satellite pictures turned into WebP (the maps stay PNG, they are tiny);
     NSKO Vigie opens it in its Land panel (/vigie/?layer=land, see scripts/v5_vigie.py);
   - NSKO Breach: only the report and fix viewer of the example run on our practice app. No upstream (Shannon,
@@ -43,7 +47,18 @@ LIMIT = 15 * 1024 * 1024
 
 FONTS = {'D-DIN-Bold': 'D-DIN-Bold', 'D-DIN': 'D-DIN', 'Inter-300': 'Inter-400', 'Inter-400': 'Inter-400',
          'Inter-500': 'Inter-500', 'Inter-600': 'Inter-600'}
-SKIP = shutil.ignore_patterns('fonts', '*.map', '.DS_Store', 'node_modules', '*.log', '*.md', 'Thumbs.db')
+_SKIP = shutil.ignore_patterns('fonts', '*.map', '.DS_Store', 'node_modules', '*.log', 'Thumbs.db')
+
+
+def SKIP(d, names):
+    # notes (README.md, AUDIT.md ...) stay out; licence notices are always published, whatever their extension
+    lic = pathlib.Path(d).name in ('vendor', 'licences') or None
+    return set(_SKIP(d, names)) | {n for n in names if n.lower().endswith('.md') and not (lic or re.search(r'licen[cs]e|notice', n, re.I))}
+
+
+# every licence file a demo names in its Credits (index.html or its scripts) must be published with it
+LICENCE_REF = re.compile(r'(?:vendor|licences)/[\w.-]*(?:LICEN[CS]E|NOTICE)[\w.-]*\.(?:txt|md)', re.I)
+FAVICON = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
 TEXT = {'.html', '.css', '.js', '.mjs'}
 
 # NSKO Build paint presets: no orange anywhere (brand). Each orange-family swatch keeps its id but gets a new
@@ -97,6 +112,15 @@ def copy_demo(key):
         h = h.replace('</head>', '<link rel="stylesheet" href="/lab/readable.css">\n<script src="/lab/readable.js" defer></script>\n</head>', 1)
     if '/lab/fit.js' not in h:
         h = h.replace('</head>', '<link rel="stylesheet" href="/lab/fit.css">\n<script src="/lab/fit.js"></script>\n</head>', 1)
+    # brand: 'NSKO <Name>' in the tab and the header before any script runs; the site's favicon
+    name = re.search(r"NAME:\s*['\"`]([^'\"`]+)", (dst / 'config.js').read_text()).group(1)
+    assert name.startswith('NSKO '), f'{key}: product name must be NSKO <Name>, got {name!r}'
+    h = re.sub(r'<title>[^<]*</title>(?:<!--.*?-->)?', f'<title>{name}</title>', h, count=1)
+    h = re.sub(r'(<(?:span|h2)\b[^>]*\bdata-name\b[^>]*>)\s*(</(?:span|h2)>)', lambda m: m.group(1) + name + m.group(2), h)
+    h = re.sub(r'\s*<link rel="icon"[^>]*>', '', h)
+    h = h.replace('</title>', '</title>\n' + FAVICON, 1)
+    assert f'<title>{name}</title>' in h and h.count('rel="icon"') == 1, f'{key}: title or favicon'
+    assert key == 'build' or re.search(r'class="name"[^>]*>' + re.escape(name) + '<', h), f'{key}: header name not hard-coded'
     idx.write_text(h)
     if key == 'build':
         # brand: no orange anywhere. The editor's Tailwind orange selection colours become the one purple and
@@ -155,11 +179,36 @@ def copy_demo(key):
         run.write_text(t)
         missing = [m for m in re.findall(r'data/[\w-]+\.(?:png|webp)', t + (dst / 'app.js').read_text()) if not (dst / m).exists()]
         assert not missing, f'land: missing {missing}'
+    check_brand(key, dst, name)
     size = sum(p.stat().st_size for p in dst.rglob('*') if p.is_file())
     big = [p for p in dst.rglob('*.png') if p.stat().st_size > 500 * 1024]
     assert size < LIMIT, f'{key}: {size / 1e6:.1f} MB is over the 15 MB limit'
     assert not big, f'{key}: PNG over 500 KB: {big}'
     return size
+
+
+def check_brand(key, dst, name):
+    """Licence files named in the Credits are published; a loading screen that covers the demo shows the N and the name."""
+    h = (dst / 'index.html').read_text()
+    texts = h + ''.join(f.read_text(encoding='utf-8', errors='ignore') for f in dst.rglob('*.js') if f.stat().st_size < 4_000_000)
+    named = sorted(set(LICENCE_REF.findall(texts)))
+    missing = [n for n in named if not (dst / n).is_file()]
+    assert not missing, f'{key}: Credits name licence files that are not published: {missing}'
+    assert 'in vendor/.' not in h, f'{key}: Credits point at a bare vendor/ folder; link each licence file'
+    if key == 'build':
+        js = (dst / 'assets').glob('index-*.js')
+        assert any('className:`loading`,children:[$.jsx(`img`,{src:`logo/nsko-n.svg`' in f.read_text(encoding='utf-8') for f in js), \
+            'build: the loading screen must show the NSKO mark and the name'
+        assert (dst / 'vendor/THIRD-PARTY-LICENSES.md').is_file(), 'build: vendor/THIRD-PARTY-LICENSES.md not published'
+        return
+    m = re.search(r'<div class="loading" id="loading">(.*?)</div>', h, re.S)
+    if m:
+        css = ''.join(f.read_text() for f in dst.glob('*.css'))
+        rule = ' '.join(re.findall(r'(?m)^\.loading\s*\{([^}]*)\}', css))
+        if re.search(r'background\s*:\s*(?!transparent|none)', rule):
+            assert 'nsko-n.svg' in m.group(1) and name in m.group(1), f'{key}: the solid loading screen must show the NSKO mark and {name}'
+    if key == 'orbit':
+        assert 'href="vendor/LICENSE-orbit-upstream.txt"' in h and 'href="vendor/LICENSE-three.txt"' in h, 'orbit: link both licence files'
 
 
 def drop_importmap(dst):
@@ -320,11 +369,12 @@ FIT_JS = r"""// NSKO Lab demos: phone layout and contrast, on top of /lab/readab
   let lift = 0, liftFor = '', liftSeen = null;
   function liftMap() {
     if (key !== 'orbit') return;
-    const size = innerWidth + 'x' + innerHeight;
-    if (liftFor === size) return;
     const gl = document.getElementById('gl'), layer = document.getElementById('labels');
-    const card = document.querySelector('.team'), bar = document.querySelector('.status');
+    const card = document.querySelector('.team'), bar = document.querySelector('.status'), log = document.querySelector('.log');
     if (!gl || !layer || !card || !bar) return;
+    // worked out again only if the screen or the card's height changes (the card keeps three lines from the start)
+    const size = innerWidth + 'x' + innerHeight + ':' + Math.round(card.getBoundingClientRect().height / 8);
+    if (liftFor === size) return;
     let want = 0;
     if (phone() && shown(card)) {
       const objs = [...layer.querySelectorAll('.lbl.obj')].filter((e) => e.getBoundingClientRect().height > 0);
@@ -336,7 +386,9 @@ FIT_JS = r"""// NSKO Lab demos: phone layout and contrast, on top of /lab/readab
         const low = Math.max(...objs.map((e) => e.getBoundingClientRect().bottom)) + lift + 12;
         const high = Math.min(...all.map((e) => e.getBoundingClientRect().top)) + lift;
         const need = low - (card.getBoundingClientRect().top - GAP);
-        const room = high - (bar.getBoundingClientRect().bottom + GAP);
+        // never into the status bar or the message line under it
+        const logLow = log && shown(log) && log.textContent.trim() ? log.getBoundingClientRect().bottom : 0;
+        const room = high - (Math.max(bar.getBoundingClientRect().bottom, logLow) + GAP);
         want = Math.max(0, Math.min(Math.ceil(need + 4), Math.floor(room)));
         // kept once readings 0.6 s apart agree (labels settle as the fonts load and readable.js resizes them)
         const now = performance.now();
@@ -357,6 +409,46 @@ FIT_JS = r"""// NSKO Lab demos: phone layout and contrast, on top of /lab/readab
     } else for (const [el, p] of [[gl, 'top'], [gl, 'height'], [layer, 'translate']]) el.style.removeProperty(p);
     dispatchEvent(new Event('resize'));
   }
+  // Orbit: the rover letters (A, B, C) drive across the map, and during a run they sat on the target names and the
+  // shared hazard. A letter that would cover another label (or a panel) moves just beside what is in its way, nearest
+  // side first; only when no side is free does it hide until one is. Checked every frame (a few rectangles).
+  const roverAt = new WeakMap();
+  function rovers() {
+    const layer = document.getElementById('labels');
+    if (!layer) return;
+    const all = [...layer.querySelectorAll('.lbl')];
+    const block = all.filter((e) => !e.classList.contains('rover') && getComputedStyle(e).opacity !== '0')
+      .map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+    for (const s of ['.team', '.status', '.log', '.action', '.foot', '.toast.on']) {
+      const el = document.querySelector(s);
+      if (el && shown(el) && el.textContent.trim() && getComputedStyle(el).opacity !== '0') block.push(el.getBoundingClientRect());
+    }
+    const hit = (r, pad) => block.find((q) => r.left < q.right + pad && r.right > q.left - pad && r.top < q.bottom + pad && r.bottom > q.top - pad);
+    for (const el of all.filter((e) => e.classList.contains('rover'))) {
+      const st = roverAt.get(el) || { dx: 0, dy: 0, hide: false };
+      const r = el.getBoundingClientRect();
+      if (!r.width) continue;
+      const w = r.width, h = r.height, bx = r.left - st.dx, by = r.top - st.dy;
+      const at = (x, y) => ({ left: bx + x, right: bx + x + w, top: by + y, bottom: by + y + h });
+      const moved = st.dx || st.dy || st.hide;
+      let { dx, dy, hide } = st;
+      const inWay = hit(at(0, 0), moved ? 6 : 2);
+      if (!inWay) { dx = 0; dy = 0; hide = false; }                 // the drawn place is (clearly) free again
+      else if (hide || hit(at(dx, dy), 2)) {                         // where it sits is taken: find the nearest free side
+        const q = inWay;
+        const sides = [[q.left - 4 - (bx + w), 0], [q.right + 4 - bx, 0], [0, q.top - 4 - (by + h)], [0, q.bottom + 4 - by]]
+          .sort((a, b) => Math.abs(a[0]) + Math.abs(a[1]) - Math.abs(b[0]) - Math.abs(b[1]));
+        const ok = sides.find(([x, y]) => { const c = at(x, y); return !hit(c, 3) && c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight; });
+        if (ok) { [dx, dy] = ok.map(Math.round); hide = false; } else hide = true;
+      }
+      if (dx !== st.dx || dy !== st.dy || hide !== st.hide) {
+        if (dx || dy) el.style.setProperty('translate', `${dx}px ${dy}px`); else el.style.removeProperty('translate');
+        if (hide) el.dataset.fitHide = ''; else delete el.dataset.fitHide;
+        roverAt.set(el, { dx, dy, hide });
+      }
+      if (!hide) block.push(at(dx, dy));
+    }
+  }
   const CHIP = /^(simulated data|simulation only|research demo|concept|saved example run|sample designs made by nsko)$/i;
   const INDIALOG = '[role="dialog"], dialog, .sheet, .overlay-panel, .credits, #credits, .card';
   function mark() {
@@ -375,7 +467,11 @@ FIT_JS = r"""// NSKO Lab demos: phone layout and contrast, on top of /lab/readab
   const start = () => {
     later();
     setTimeout(later, 600); setTimeout(later, 2000);
-    if (key === 'orbit') setInterval(liftMap, 300);   // the map labels move with the camera, not the DOM (cheap once kept)
+    if (key === 'orbit') {
+      setInterval(liftMap, 300);   // the map labels move with the camera, not the DOM (cheap once kept)
+      const tick = () => { if (!document.hidden) rovers(); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }
     new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-rd'] });
     if ('ResizeObserver' in window) {
       const ro = new ResizeObserver(later);
@@ -441,6 +537,28 @@ html[data-lab="build"][data-live] [id^="zone_"][id$="-label"] > div:first-child 
 html[data-lab="orbit"][data-live] .log .ln { grid-template-columns: auto 1fr; justify-self: start; width: fit-content; max-width: 100%;
   padding: 4px 10px; border-radius: 8px; background: rgba(11, 11, 13, 0.92); }
 html[data-lab="orbit"][data-live] .log .ln b { color: #C9CDD3; }
+/* Orbit status bar on phones: each cell is as wide as its words, so 'Open, 150 min' stays inside its cell at 360px;
+   the names are short labels at 14px on one line and every value is 16px ('0 / 6' was 14px) */
+html[data-lab="orbit"][data-live] .status .st .v { font-size: 16px !important; }
+/* Orbit, wide screens: 'Rover B' broke over two lines beside its status in the Team card */
+html[data-lab="orbit"][data-live] .card-r .nm { white-space: nowrap; }
+@media (orientation: portrait) {
+  html[data-lab="orbit"][data-live] .status .st { flex: 1 1 auto; padding: 0.45rem 0.6rem; }
+  html[data-lab="orbit"][data-live] .status .st .k { font-size: 14px !important; white-space: nowrap; }
+  /* the rover cards keep the height of three lines from the start, so 'Driving to ice-water edge' never makes the
+     card grow over the lowest targets during a run (fit.js lifts the map clear of the card's full height) */
+  html[data-lab="orbit"][data-live] .card-r .stt { line-height: 1.3 !important; min-height: 3.9em; align-self: start; }
+}
+/* Orbit: a rover letter that would cover a target name moves beside it (fit.js), or hides while nothing is free */
+html[data-lab="orbit"][data-live] .lbl.rover[data-fit-hide] { visibility: hidden; }
+/* Scan: the rack names (R1-R5) and the other scene labels sat in Steel straight on the grey point cloud (2.0-2.8:1).
+   Each label sits on a solid Obsidian pill now, its name in Spectral, the line under it in Shell grey */
+html[data-lab="scan"][data-live] .lab { background-color: #0B0B0D !important; color: #C9CDD3 !important; padding: 3px 10px;
+  border-radius: 8px; line-height: 1.35; }
+html[data-lab="scan"][data-live] .lab b, html[data-lab="scan"][data-live] .lab.id b { color: #F0F0FA !important; font-weight: 700; }
+/* Scan: the suggestion chips were Steel on half-clear Obsidian (3.3:1 over the racks); solid Obsidian, Shell text */
+html[data-lab="scan"][data-live] .chip { background-color: #0B0B0D !important; color: #E9EAEC !important; border-color: rgba(140, 149, 160, 0.55) !important; }
+html[data-lab="scan"][data-live] .chip:hover { color: #F0F0FA !important; border-color: #F0F0FA !important; }
 /* Pulse: room for 14px chart labels; on phones the panel scrolls rather than squashing the charts */
 html[data-lab="pulse"][data-live] #cTrend { min-height: 84px; }
 @media (orientation: portrait) { html[data-lab="pulse"][data-live] .panel > * { flex-shrink: 0; } }

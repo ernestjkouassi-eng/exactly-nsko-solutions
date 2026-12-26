@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>NSKO Pulse</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/v5/D-DIN-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/v5/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="logo/nsko-n.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="/lab/readable.css">
 <script src="/lab/readable.js" defer></script>
@@ -18,7 +18,7 @@
 <canvas id="gl"></canvas>
 <div class="labels"><div class="lab" id="lab"><span class="dot"></span><span class="h">Early warning</span></div></div>
 <div class="ui">
-  <div class="brand"><img src="logo/nsko-n.svg" alt="NSKO"><span class="name" data-name></span><span class="sub" data-line></span></div>
+  <div class="brand"><img src="logo/nsko-n.svg" alt="NSKO"><span class="name" data-name>NSKO Pulse</span><span class="sub" data-line></span></div>
 
   <aside class="panel" id="panel">
     <h3 class="t">Condition watch</h3>
@@ -44,7 +44,7 @@
 
 <div class="sheet" id="credits" role="dialog" aria-label="Credits">
   <div class="card">
-    <h2 data-name></h2>
+    <h2 data-name>NSKO Pulse</h2>
     <p class="lead">Built by NSKO on open source.</p>
     <dl>
       <dt>Signals and features</dt><dd>PumpGuard AI by the PumpGuard AI contributors. github.com/ymesbah-blip/PumpGuard-AI, commit f872900 (24 Dec 2026), version 0.6.0. Its synthetic signal generator and feature code ran unchanged in a sealed container with no network. Early research: it does not diagnose real equipment.</dd>
@@ -58,7 +58,7 @@
     <button class="btn close" data-close>Close</button>
   </div>
 </div>
-<div class="loading" id="loading">Loading</div>
+<div class="loading" id="loading"><img src="logo/nsko-n.svg" alt=""><span class="name">NSKO Pulse</span><span>Loading</span></div>
 
 <script src="config.js"></script>
 <script src="vendor/three.bundle.js"></script>
