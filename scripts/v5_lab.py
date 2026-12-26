@@ -17,11 +17,13 @@ What this does to each copy:
   - adds /lab/fit.js and /lab/fit.css (written here, next to readable.js): on phones the panels, buttons, notices
     and footer at the bottom of a demo are stacked in order with 8px gaps so nothing covers anything; every
     Credits link and Simulated data chip sits on a solid Obsidian backing (contrast on light scenes); a few
-    per-demo fixes (Factory's Bottleneck tag, Land's before/after tags in a narrow panel, Breach's notice).
+    per-demo fixes (Factory's Bottleneck tag, line under the name and clock; Land's before/after tags in a narrow
+    panel; Breach's notice, severity pills and Before/After labels; Orbit's map lifted clear of the rover card).
     Film capture (?record=1) is left exactly as designed: fit.js does nothing there and fit.css only acts on
     html[data-live], which fit.js sets;
   - canvas chart labels: NSKO Pulse draws its chart text at 14px or more (10px in film capture, as designed);
-  - NSKO Build: no orange anywhere, including the Burnt orange paint preset (now Stone grey).
+  - NSKO Build: no orange anywhere, including the paint presets (Burnt orange is now Stone grey; Terracotta, Clay,
+    Ochre, Peach and the red-orange Tomato are now Slate grey, Steel grey, Moss, Mist and Heather).
 Each demo folder must stay under 15 MB.
 
 Bay clips (--previews): each demo's record mode (?record=1, window.__recordFrame(t)) drawn at 1280x720 CSS,
@@ -43,6 +45,23 @@ FONTS = {'D-DIN-Bold': 'D-DIN-Bold', 'D-DIN': 'D-DIN', 'Inter-300': 'Inter-400',
          'Inter-500': 'Inter-500', 'Inter-600': 'Inter-600'}
 SKIP = shutil.ignore_patterns('fonts', '*.map', '.DS_Store', 'node_modules', '*.log', '*.md', 'Thumbs.db')
 TEXT = {'.html', '.css', '.js', '.mjs'}
+
+# NSKO Build paint presets: no orange anywhere (brand). Each orange-family swatch keeps its id but gets a new
+# name, description and colour; the hex swap also covers the lap siding that was "painted clay".
+BUILD_PAINTS = {
+    'label:`Terracotta`,category:`colors`,description:`Warm terracotta painted finish`':
+        'label:`Slate grey`,category:`colors`,description:`Slate grey painted finish`',
+    'label:`Clay`,category:`colors`,description:`Deep clay painted finish`':
+        'label:`Steel grey`,category:`colors`,description:`Steel grey painted finish`',
+    'label:`Ochre`,category:`colors`,description:`Warm ochre painted finish`':
+        'label:`Moss`,category:`colors`,description:`Muted moss green painted finish`',
+    'label:`Peach`,category:`colors`,description:`Soft peach painted finish`':
+        'label:`Mist`,category:`colors`,description:`Pale mist grey painted finish`',
+    'label:`Tomato`,category:`colors`,description:`Warm tomato red painted finish`':
+        'label:`Heather`,category:`colors`,description:`Muted heather painted finish`',
+    'lap siding, painted clay`': 'lap siding, painted steel grey`',
+}
+BUILD_HEX = {'c86f4c': '6b7480', '8f4a2e': '858d96', 'b8852f': '7a8259', 'f0c3a0': 'dfe3e6', 'c0594f': '8e8299'}
 
 
 def rewrite(p):
@@ -90,11 +109,19 @@ def copy_demo(key):
             # the Burnt orange paint preset becomes a neutral Stone grey
             t2 = t2.replace('label:`Burnt orange`', 'label:`Stone grey`').replace('`Burnt orange painted finish`', '`Stone grey painted finish`')
             t2 = re.sub(r'(?<![0-9a-fA-F])b25a2c(?![0-9a-fA-F])', '9a958f', t2, flags=re.I)
+            # the other orange-family paint presets (and the red-orange Tomato) become cool, muted colours
+            for old, new in BUILD_PAINTS.items():
+                t2 = t2.replace(old, new)
+            t2 = re.sub(r'(?<![0-9a-fA-F])(' + '|'.join(BUILD_HEX) + r')(?![0-9a-fA-F])',
+                        lambda m: BUILD_HEX[m.group(1).lower()], t2, flags=re.I)
             if t2 != t:
                 f.write_text(t2, encoding='utf-8')
     if key == 'build':
         js = ''.join(f.read_text(encoding='utf-8', errors='ignore') for f in dst.rglob('*.js'))
         assert 'Burnt orange' not in js and 'b25a2c' not in js.lower(), 'build: orange paint preset left in'
+        left = [w for w in ('label:`Terracotta`', 'label:`Clay`', 'label:`Ochre`', 'label:`Peach`', 'label:`Tomato`', 'painted clay')
+                if w in js] + [h for h in BUILD_HEX if h in js.lower()]
+        assert not left, f'build: orange-family paint presets left in: {left}'
     if key == 'pulse':
         # chart labels drawn on the canvas: at least 14px (Ernest's rule); film capture keeps its own scale
         f = dst / 'app.js'
@@ -286,6 +313,50 @@ FIT_JS = r"""// NSKO Lab demos: phone layout and contrast, on top of /lab/readab
       if (Math.abs(parseFloat(getComputedStyle(el).top) - want) > 0.5) { el.style.setProperty('top', want + 'px', 'important'); el.dataset.fitTop = ''; }
     }
   }
+  // Orbit, short phones: the lowest map targets fell under the rover card. The map and its labels move up together
+  // (never into the status bar) until every target and its ring clear the card by 8px. Taps still land right: the
+  // app reads the canvas position from getBoundingClientRect.
+  // Worked out once per screen size (so the map never jumps while the rovers drive), then kept.
+  let lift = 0, liftFor = '', liftSeen = null;
+  function liftMap() {
+    if (key !== 'orbit') return;
+    const size = innerWidth + 'x' + innerHeight;
+    if (liftFor === size) return;
+    const gl = document.getElementById('gl'), layer = document.getElementById('labels');
+    const card = document.querySelector('.team'), bar = document.querySelector('.status');
+    if (!gl || !layer || !card || !bar) return;
+    let want = 0;
+    if (phone() && shown(card)) {
+      const objs = [...layer.querySelectorAll('.lbl.obj')].filter((e) => e.getBoundingClientRect().height > 0);
+      const all = [...layer.querySelectorAll('.lbl')].filter((e) => e.getBoundingClientRect().height > 0 && getComputedStyle(e).opacity !== '0');
+      // before the camera is set the labels sit off the screen: wait for real positions
+      const placedOk = all.length && all.every((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + lift * 2; });
+      if (objs.length && placedOk) {
+        // positions as if not lifted; the target ring sits about 12px under its label
+        const low = Math.max(...objs.map((e) => e.getBoundingClientRect().bottom)) + lift + 12;
+        const high = Math.min(...all.map((e) => e.getBoundingClientRect().top)) + lift;
+        const need = low - (card.getBoundingClientRect().top - GAP);
+        const room = high - (bar.getBoundingClientRect().bottom + GAP);
+        want = Math.max(0, Math.min(Math.ceil(need + 4), Math.floor(room)));
+        // kept once readings 0.6 s apart agree (labels settle as the fonts load and readable.js resizes them)
+        const now = performance.now();
+        if (!liftSeen || liftSeen.size !== size || Math.abs(liftSeen.want - want) > 2) { liftSeen = { size, want, t: now }; return; }
+        if (now - liftSeen.t < 600) return;
+        want = Math.max(want, liftSeen.want);
+        liftFor = size;
+      }
+    }
+    if (Math.abs(want - lift) < 2) return;
+    lift = want;
+    // the canvas grows upwards by twice the lift and the app re-frames the map in it (its own resize handler), so
+    // the map sits higher by the lift with nothing stretched and no gap at the foot; the labels layer follows
+    if (lift) {
+      gl.style.setProperty('top', -2 * lift + 'px');
+      gl.style.setProperty('height', `calc(100% + ${2 * lift}px)`);
+      layer.style.setProperty('translate', `0 ${-2 * lift}px`);
+    } else for (const [el, p] of [[gl, 'top'], [gl, 'height'], [layer, 'translate']]) el.style.removeProperty(p);
+    dispatchEvent(new Event('resize'));
+  }
   const CHIP = /^(simulated data|simulation only|research demo|concept|saved example run|sample designs made by nsko)$/i;
   const INDIALOG = '[role="dialog"], dialog, .sheet, .overlay-panel, .credits, #credits, .card';
   function mark() {
@@ -300,10 +371,11 @@ FIT_JS = r"""// NSKO Lab demos: phone layout and contrast, on top of /lab/readab
     }
   }
   let queued = false;
-  const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; mark(); stack(); }); };
+  const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; mark(); stack(); liftMap(); }); };
   const start = () => {
     later();
     setTimeout(later, 600); setTimeout(later, 2000);
+    if (key === 'orbit') setInterval(liftMap, 300);   // the map labels move with the camera, not the DOM (cheap once kept)
     new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-rd'] });
     if ('ResizeObserver' in window) {
       const ro = new ResizeObserver(later);
@@ -321,8 +393,29 @@ FIT_CSS = """/* NSKO Lab demos: phone layout and contrast (scripts/v5_lab.py). A
 [data-live] .fit-chip { background: #0B0B0D !important; color: #F0F0FA !important; opacity: 1 !important; }
 /* Factory: the Bottleneck tag drawn after the machine name */
 html[data-lab="factory"][data-live] .lab.bn::before { font-size: max(14px, 0.875rem); color: #F0F0FA; }
+/* Factory, wide screens: at 16px the line under the name ran under the prompt box, so it sits on its own row
+   under the name. The clock (Simulated day 1, 07:30) sat across the foot of the taller Your line panel: it moves
+   to the top right, level with the prompt, over the panel; on narrow landscape screens it stays at the foot and
+   the panel stops short of it (and scrolls) */
+@media (orientation: landscape) {
+  html[data-lab="factory"][data-live] .brand { display: grid; grid-template-columns: auto auto; justify-content: start;
+    align-items: center; column-gap: 0.8rem; row-gap: 2px; max-width: calc(50% - min(22rem, 26%) - 3rem); }
+  html[data-lab="factory"][data-live] .brand .sub { grid-column: 2; margin-left: 0; white-space: normal; line-height: 1.3; }
+}
+@media (orientation: landscape) and (min-width: 900px) {
+  html[data-lab="factory"][data-live] .clock { top: 2.4rem; bottom: auto; line-height: 1.25; }
+}
+@media (orientation: landscape) and (max-width: 899.98px) {
+  html[data-lab="factory"][data-live] .stats { max-height: calc(100% - 6.2rem - 1.9rem - 36px); overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: #8C95A0 transparent; }
+}
 /* Breach: the example-run notice under the name */
 html[data-lab="breach"][data-live] #label { font-size: 16px !important; }
+/* Breach: the severity pills are 16px now; their column is as wide as the widest (Medium, about 80px), so every
+   title starts at the same place and none runs under a pill */
+html[data-lab="breach"][data-live] .fd { grid-template-columns: minmax(84px, max-content) minmax(0, 1fr); }
+/* Breach, phones: the Before and After labels over the code (pseudo-element text, so readable.js cannot see it) */
+html[data-lab="breach"][data-live] .cols pre::before { font-size: 14px !important; color: #C9CDD3; }
 /* Build: room names on the floor plan were white with a thin outline, unreadable on the light floor */
 html[data-lab="build"][data-live] [id^="zone_"][id$="-label"] > div:first-child { color: #F0F0FA !important; background: #0B0B0D;
   text-shadow: none !important; padding: 2px 8px; border-radius: 6px; }

@@ -4,8 +4,29 @@
 [data-live] .fit-chip { background: #0B0B0D !important; color: #F0F0FA !important; opacity: 1 !important; }
 /* Factory: the Bottleneck tag drawn after the machine name */
 html[data-lab="factory"][data-live] .lab.bn::before { font-size: max(14px, 0.875rem); color: #F0F0FA; }
+/* Factory, wide screens: at 16px the line under the name ran under the prompt box, so it sits on its own row
+   under the name. The clock (Simulated day 1, 07:30) sat across the foot of the taller Your line panel: it moves
+   to the top right, level with the prompt, over the panel; on narrow landscape screens it stays at the foot and
+   the panel stops short of it (and scrolls) */
+@media (orientation: landscape) {
+  html[data-lab="factory"][data-live] .brand { display: grid; grid-template-columns: auto auto; justify-content: start;
+    align-items: center; column-gap: 0.8rem; row-gap: 2px; max-width: calc(50% - min(22rem, 26%) - 3rem); }
+  html[data-lab="factory"][data-live] .brand .sub { grid-column: 2; margin-left: 0; white-space: normal; line-height: 1.3; }
+}
+@media (orientation: landscape) and (min-width: 900px) {
+  html[data-lab="factory"][data-live] .clock { top: 2.4rem; bottom: auto; line-height: 1.25; }
+}
+@media (orientation: landscape) and (max-width: 899.98px) {
+  html[data-lab="factory"][data-live] .stats { max-height: calc(100% - 6.2rem - 1.9rem - 36px); overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: #8C95A0 transparent; }
+}
 /* Breach: the example-run notice under the name */
 html[data-lab="breach"][data-live] #label { font-size: 16px !important; }
+/* Breach: the severity pills are 16px now; their column is as wide as the widest (Medium, about 80px), so every
+   title starts at the same place and none runs under a pill */
+html[data-lab="breach"][data-live] .fd { grid-template-columns: minmax(84px, max-content) minmax(0, 1fr); }
+/* Breach, phones: the Before and After labels over the code (pseudo-element text, so readable.js cannot see it) */
+html[data-lab="breach"][data-live] .cols pre::before { font-size: 14px !important; color: #C9CDD3; }
 /* Build: room names on the floor plan were white with a thin outline, unreadable on the light floor */
 html[data-lab="build"][data-live] [id^="zone_"][id$="-label"] > div:first-child { color: #F0F0FA !important; background: #0B0B0D;
   text-shadow: none !important; padding: 2px 8px; border-radius: 6px; }
