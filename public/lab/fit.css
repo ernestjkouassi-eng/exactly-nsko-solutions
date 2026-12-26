@@ -1,0 +1,40 @@
+/* NSKO Lab demos: phone layout and contrast (scripts/v5_lab.py). Acts only when fit.js has set html[data-live]. */
+[data-live] .fit-credits { color: #E9EAEC !important; background: #0B0B0D !important; border-radius: 999px !important;
+  padding: 4px 12px !important; text-decoration: underline !important; text-underline-offset: 3px; opacity: 1 !important; }
+[data-live] .fit-chip { background: #0B0B0D !important; color: #F0F0FA !important; opacity: 1 !important; }
+/* Factory: the Bottleneck tag drawn after the machine name */
+html[data-lab="factory"][data-live] .lab.bn::before { font-size: max(14px, 0.875rem); color: #F0F0FA; }
+/* Breach: the example-run notice under the name */
+html[data-lab="breach"][data-live] #label { font-size: 16px !important; }
+/* Build: room names on the floor plan were white with a thin outline, unreadable on the light floor */
+html[data-lab="build"][data-live] [id^="zone_"][id$="-label"] > div:first-child { color: #F0F0FA !important; background: #0B0B0D;
+  text-shadow: none !important; padding: 2px 8px; border-radius: 6px; }
+/* Factory, narrow phones: the two buttons wrap instead of running off the edge */
+@media (max-width: 380px) {
+  html[data-lab="factory"][data-live] .cta { flex-wrap: wrap; justify-content: center; }
+  html[data-lab="factory"][data-live] .cta .btn { white-space: normal; }
+}
+/* Parts, phones: the page keeps to the screen width (the header row pushed it 26px wider at 360) */
+@media (max-width: 820px), (max-aspect-ratio: 3/4) {
+  html[data-lab="parts"][data-live] .app { grid-template-columns: minmax(0, 1fr); }
+  html[data-lab="parts"][data-live] main, html[data-lab="parts"][data-live] aside { min-width: 0; }
+}
+@media (max-width: 400px) {
+  html[data-lab="parts"][data-live] header { padding: 0 10px; gap: 6px; }
+  html[data-lab="parts"][data-live] header .fit-credits { padding: 4px 8px !important; }
+}
+/* Orbit: the mission log sat straight on the light moon surface; each line gets a solid backing */
+html[data-lab="orbit"][data-live] .log .ln { grid-template-columns: auto 1fr; justify-self: start; width: fit-content; max-width: 100%;
+  padding: 4px 10px; border-radius: 8px; background: rgba(11, 11, 13, 0.92); }
+html[data-lab="orbit"][data-live] .log .ln b { color: #C9CDD3; }
+/* Pulse: room for 14px chart labels; on phones the panel scrolls rather than squashing the charts */
+html[data-lab="pulse"][data-live] #cTrend { min-height: 84px; }
+@media (orientation: portrait) { html[data-lab="pulse"][data-live] .panel > * { flex-shrink: 0; } }
+/* Land in a narrow panel (inside Vigie, or a phone): before and after tags each keep to their own half */
+@media (max-width: 600px) {
+  html[data-lab="land"][data-live] .tagb, html[data-lab="land"][data-live] .taga { max-width: calc(50% - 22px); white-space: normal;
+    line-height: 1.3; border-radius: 12px; background: rgba(11, 11, 13, 0.9); }
+  html[data-lab="land"][data-live] .scale { background: rgba(11, 11, 13, 0.9); }
+  html[data-lab="land"][data-live] .prov { white-space: normal; max-width: 100%; }
+  html[data-lab="land"][data-live] body.embed .warn { font-size: 16px; }
+}

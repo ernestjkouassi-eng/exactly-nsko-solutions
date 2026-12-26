@@ -82,7 +82,7 @@
 
   /* ---------------------------------------------------------- charts */
   // chart text follows the page's type scale, so it reads at 1440x900 and at 1080x1920
-  const fpx = () => Math.max(10, Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.66))
+  const fpx = () => Math.max(/[?&]record=1/.test(location.search) ? 10 : 14, Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.66))
   const COL = { line: '#E9EAEC', dim: 'rgba(233,234,236,0.22)', steel: '#8C95A0', grid: 'rgba(240,240,250,0.08)', text: '#8C95A0', hi: '#F0F0FA' }
   function prep(id) {
     const c = $(id), dpr = Math.min(2, devicePixelRatio || 1)
