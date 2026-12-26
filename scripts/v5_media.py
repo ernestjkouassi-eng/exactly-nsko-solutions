@@ -2,6 +2,7 @@
 """Pictures for the v5 home page: product stills, the ten Lab bays, the logo files and the share image.
 
   python3 scripts/v5_media.py          # re-runnable; picks the best picture that exists for each slot
+  python3 scripts/v5_media.py --icons  # only favicon.svg, favicon.ico, apple-touch-icon.png and icon-512.png
 
 Everything goes to public/media/v5/ as WebP (JPEG for the share image), small enough for phones.
 Sources live outside the repo (renders under /var/tmp/nskofilms, concepts and logo under nsko-solutions/films).
@@ -35,6 +36,18 @@ def webp(src, dst, widths, q=74):
         x.save(name, 'WEBP', quality=q, method=5)
         made.append((name, x.size))
     return made
+
+
+def icons():
+    """Site-wide favicon (rule 9: every tab shows the NSKO N): the purple tile, traced, never redrawn.
+    favicon.svg for modern browsers, favicon.ico (32 and 48 px) as the fallback that /favicon.ico requests find,
+    apple-touch-icon.png (180 px) for phones, icon-512.png for the web manifest."""
+    shutil.copy2(LOGO / 'nsko-tile-purple.svg', R / 'public/favicon.svg')
+    t = Image.open(LOGO / 'nsko-tile-purple.png').convert('RGBA')
+    t.resize((180, 180), Image.LANCZOS).save(R / 'public/apple-touch-icon.png', optimize=True)
+    t.resize((48, 48), Image.LANCZOS).save(R / 'public/favicon.ico', format='ICO', sizes=[(32, 32), (48, 48)])
+    (OUT / 'logo').mkdir(parents=True, exist_ok=True)
+    t.resize((512, 512), Image.LANCZOS).save(OUT / 'logo/icon-512.png', optimize=True)
 
 
 def main():
@@ -83,10 +96,7 @@ def main():
     (OUT / 'logo').mkdir(parents=True, exist_ok=True)
     for f in ['nsko-lockup-white.svg', 'nsko-lockup-black.svg', 'nsko-n.svg', 'nsko-n-black.svg', 'nsko-tile-purple.svg', 'nsko-tile-dark.svg', 'nsko-wordmark-white.svg', 'README.md']:
         shutil.copy2(LOGO / f, OUT / 'logo' / f)
-    shutil.copy2(LOGO / 'nsko-tile-purple.svg', R / 'public/favicon.svg')
-    t = Image.open(LOGO / 'nsko-tile-purple.png').convert('RGBA')
-    t.resize((180, 180), Image.LANCZOS).save(R / 'public/apple-touch-icon.png', optimize=True)
-    t.resize((512, 512), Image.LANCZOS).save(OUT / 'logo/icon-512.png', optimize=True)
+    icons()
 
     # share image: a warehouse frame (the door) with the white lockup on a dark band
     frame = first(NF / 'frames/warehouse/walk_h/f_0040.png', NF / 'review/warehouse/ext_door_half_still.png', NF / 'ref/warehouse_street.png')
@@ -114,4 +124,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    icons() if '--icons' in sys.argv else main()   # --icons: only the favicon files (fast; no pictures re-made)

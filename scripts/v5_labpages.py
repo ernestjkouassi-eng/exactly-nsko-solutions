@@ -25,7 +25,7 @@ def bay(d, g, h='h3'):
             if pv else '')
     chip = '<span class="chip">Concept</span>' if concept else ''
     tags = ''.join(f'<li>{e(x)}</li>' for x in d['tags'])
-    return (f'<li data-lab="{key}"><div class="pic">{pic}{clip}{chip}</div><div class="bay-t"><{h} class="din">{e(name)}</{h}>'
+    return (f'<li data-lab="{key}"><div class="pic">{pic}{clip}{chip}</div><div class="bay-t"><{h} class="din pname">{e(name)}</{h}>'
             f'<p>{e(d["one"])}</p><ul class="tags" aria-label="Labels">{tags}</ul>'
             f'<a class="btn o open" href="/lab/{key}/">Open<span class="vh"> {e(name)}</span></a></div></li>')
 
@@ -62,7 +62,7 @@ def demo_page(g, i, d):
     prv, nxt = LABJ[i - 1], LABJ[(i + 1) % len(LABJ)]
     inner = f'''<div class="page-in">
 <p class="crumb"><a href="/lab/"><span aria-hidden="true">←</span> Back to the Lab hall</a></p>
-<p class="k">The NSKO Lab · {i + 1:02d} of {len(LABJ)}</p><h1 class="t s">{e(name)}</h1>
+<p class="k">The NSKO Lab · {i + 1:02d} of {len(LABJ)}</p><h1 class="t s pname">{e(name)}</h1>
 <p class="lede">{e(d["line"])} {e(d["one"])}</p>
 <ul class="tags big" aria-label="Labels">{tags}</ul></div>
 <div class="demo"><iframe src="{frame}" title="{e(d.get('frame_title', name + ' demo'))}" allow="fullscreen"></iframe></div>

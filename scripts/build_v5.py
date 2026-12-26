@@ -79,8 +79,8 @@ LAB = [('robotics', 'NSKO Robotics', 'Type where to go and a robot dog walks the
        ('orbit', 'NSKO Orbit', 'Run a team of rovers on an icy moon from one mission control screen.')]
 
 STOPS = [('door', 'The door', 'NSKO Solutions'), ('floor', 'The floor', 'Complex made real.'),
-         ('vigie', 'Bay one', 'One live view of the world.'), ('lagune', 'Bay two', 'It cleans. It learns.'),
-         ('nightjar', 'Bay three', 'Built for the dark.'), ('build', 'The lab bench', 'What we build'),
+         ('vigie', 'Bay one', 'NSKO Vigie'), ('lagune', 'Bay two', 'NSKO Lagune'),   # rule 9: the plan names the products
+         ('nightjar', 'Bay three', 'NSKO Nightjar'), ('build', 'The lab bench', 'What we build'),
          ('lab', 'The Lab hall', 'The NSKO Lab'), ('start', 'The table', 'Start a project')]
 
 # ---------- shared pieces ----------
@@ -93,7 +93,7 @@ def head(title, desc, path, extra=''):
 <meta property="og:type" content="website"><meta property="og:site_name" content="NSKO Solutions"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/media/v5/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A black steel warehouse at night in the rain, its big door lit, with the NSKO Solutions logo">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{SITE}/media/v5/og.jpg">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/v5/Inter-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/v5/D-DIN-Bold.woff2" as="font" type="font/woff2" crossorigin>
 {extra}<link rel="stylesheet" href="{CSS}">{ts}</head>'''
 
@@ -125,7 +125,8 @@ def plan_svg():
 <line class="f" x1="50" y1="{y[0]}" x2="50" y2="{y[7]}" stroke-dasharray="1 3"/>{dots}</svg>'''
 
 def plan():
-    items = ''.join(f'<li style="--y:{PLAN_Y[i]}"><a href="#{sid}"><b>{e(label)}</b><span>{e(words)}</span></a></li>' for i, (sid, label, words) in enumerate(STOPS))
+    # product names ("NSKO <Name>") get the one product-name style (.pname: D-DIN 700 wide caps)
+    items = ''.join(f'<li style="--y:{PLAN_Y[i]}"><a href="#{sid}"><b>{e(label)}</b><span{" class=" + chr(34) + "pname" + chr(34) if words.startswith("NSKO ") and words != "NSKO Solutions" else ""}>{e(words)}</span></a></li>' for i, (sid, label, words) in enumerate(STOPS))
     return f'''<div id="plan" class="plan" role="dialog" aria-modal="true" aria-labelledby="plan-title" hidden><div class="plan-in">
 <div class="plan-head"><h2 id="plan-title" class="din">The plan</h2><button class="plan-close" type="button">Close</button></div>
 <p class="note" style="margin:0 0 18px">Jump to any stop. Scrolling walks you through; scrolling back walks you back.</p>
@@ -177,8 +178,8 @@ def home():
 <p class="k">01 · The door</p><h1 class="t" id="t-door">NSKO Solutions</h1><p class="hint">Scroll to walk in</p></div></div></section>'''
     s2 = f'''<section class="stop hold" id="floor" data-stop="2" aria-labelledby="t-floor"><div class="cap"><div class="panel">
 <p class="k">02 · The floor</p><h2 class="t" id="t-floor">Complex made real.</h2></div></div></section>'''
-    s3 = f'''<section class="stop hold" id="vigie" data-stop="3" style="--h:190vh" aria-labelledby="t-vigie"><div class="cap"><div class="bay">
-<div class="panel"><p class="k">03 · Bay one · NSKO Vigie</p><h2 class="t s" id="t-vigie">One live view of the world.</h2></div>
+    s3 = f'''<section class="stop hold" id="vigie" data-stop="3" style="--h:190vh" aria-labelledby="p-vigie t-vigie"><div class="cap"><div class="bay">
+<div class="panel"><p class="k">03 · Bay one</p><p class="pname big" id="p-vigie">NSKO Vigie</p><h2 class="t s" id="t-vigie">One live view of the world.</h2></div>
 <div class="screen" data-vigie="/vigie/?embed=1">{img('vigie', 'The NSKO Vigie globe', '(min-width: 900px) 640px, 100vw')}
 <span class="chip">Simulated data</span><p class="credit">Imagery: NASA Blue Marble · Airports: OurAirports</p></div>
 <div class="prod-row"><button class="btn turn" type="button" aria-pressed="false">Turn the globe</button></div></div></div></section>'''
@@ -188,11 +189,11 @@ def home():
                   else 'NSKO Lagune, a white water-cleaning robot with a slim mast, floating on calm dark water')
     alt_nightjar = ('NSKO Nightjar, a white four-rotor drone, hovering over its landing pad' if 'frames/nightjar/s04' in src_of('nightjar')
                     else 'NSKO Nightjar, a white four-rotor drone with ringed rotors, ready on a dark floor')
-    s4 = f'''<section class="stop hold" id="lagune" data-stop="4" aria-labelledby="t-lagune"><div class="cap"><div class="bay">
-<div class="panel"><p class="k">04 · Bay two · NSKO Lagune</p><h2 class="t s" id="t-lagune">It cleans. It learns.</h2></div>
+    s4 = f'''<section class="stop hold" id="lagune" data-stop="4" aria-labelledby="p-lagune t-lagune"><div class="cap"><div class="bay">
+<div class="panel"><p class="k">04 · Bay two</p><p class="pname big" id="p-lagune">NSKO Lagune</p><h2 class="t s" id="t-lagune">It cleans. It learns.</h2></div>
 <div class="prod">{img('lagune', alt_lagune, '(min-width: 900px) 640px, 100vw')}<span class="chip">Concept</span></div></div></div></section>'''
-    s5 = f'''<section class="stop hold" id="nightjar" data-stop="5" style="--h:190vh" aria-labelledby="t-nightjar"><div class="cap"><div class="bay">
-<div class="panel"><p class="k">05 · Bay three · NSKO Nightjar</p><h2 class="t s" id="t-nightjar">Built for the dark.</h2>
+    s5 = f'''<section class="stop hold" id="nightjar" data-stop="5" style="--h:190vh" aria-labelledby="p-nightjar t-nightjar"><div class="cap"><div class="bay">
+<div class="panel"><p class="k">05 · Bay three</p><p class="pname big" id="p-nightjar">NSKO Nightjar</p><h2 class="t s" id="t-nightjar">Built for the dark.</h2>
 <div class="prod-row"><button class="btn" type="button" data-apart aria-controls="nj" aria-pressed="false">Tap to break it apart</button></div></div>
 <div class="prod" id="nj">{img('nightjar', alt_nightjar, '(min-width: 900px) 640px, 100vw', 'whole')}{img('nightjar-apart', 'NSKO Nightjar broken apart into its parts', '(min-width: 900px) 640px, 100vw', 'apart')}<span class="chip">Concept</span></div></div></div></section>'''
     cards = ''.join(f'<li><h3 class="din">{e(n)}</h3><p>{e(line)}</p><p class="from">Consultation from {gbp(consult_from(n))} <span>· 60 minutes</span></p></li>' for n, line in FOUR)
@@ -305,6 +306,42 @@ for r, h in PAGES.items():
     out = PUB / r / 'index.html' if r else PUB / 'index.html'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(h)
+
+# ---------- private client demos: a small "Demo by NSKO Solutions" credit (rule 9) ----------
+# The client's product keeps its own name; only the credit is ours, with the traced N (films/logo/nsko-n.svg, never redrawn).
+# These demos have no build script in this repo, so the credit is (re)inserted here, between markers, on every build.
+N_PATH = re.search(r'<path[^>]*\sd="([^"]+)"', (PUB / 'media/v5/logo/nsko-n.svg').read_text()).group(1)
+CREDIT_CSS = {
+    # TSB: an app that fills the window. Wide (768px+, the app's own break point): the phone sits in a dark showcase,
+    # so the credit is a pill in the empty bottom-left corner. Narrow: a thin strip under the app, in normal flow, so it
+    # never covers the app's own buttons (the app gets the rest of the height).
+    'tsb-efee2628': ('#nsko-credit{position:fixed;left:16px;bottom:16px}'
+                     '@media (max-width:767px){body{display:flex;flex-direction:column}#root{flex:1 1 auto;min-height:0;height:auto}'
+                     '#nsko-credit{position:static;flex:0 0 auto;justify-content:center;border-radius:0;box-shadow:none;'
+                     'border-top:1px solid rgba(240,240,250,.16);padding:6px 12px calc(6px + env(safe-area-inset-bottom))}}'),
+    # EERA: a scrolling website. Bottom right, under its menu sheet (z 120) and dialogs (z 150).
+    'eera-f2cb7c32': '#nsko-credit{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}',
+}
+def demo_credit(slug):
+    css = ('#nsko-credit{z-index:100;display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;border-radius:999px;'
+           'background:rgba(11,11,13,.92);color:#F0F0FA;font:500 14px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;'
+           'letter-spacing:.01em;text-decoration:none;box-shadow:0 0 0 1px rgba(240,240,250,.18)}'
+           '#nsko-credit:hover{text-decoration:underline;text-underline-offset:3px}'
+           '#nsko-credit:focus-visible{outline:2px solid #F0F0FA;outline-offset:2px}'
+           '#nsko-credit svg{width:13px;height:14.5px;flex:0 0 auto}' + CREDIT_CSS[slug])
+    return ('<!-- nsko-credit (scripts/build_v5.py) -->'
+            f'<style id="nsko-credit-css">{css}</style>'
+            '<a id="nsko-credit" href="/" target="_blank" rel="noopener">'
+            f'<svg viewBox="0 0 894 1000" aria-hidden="true" focusable="false"><path fill="#FFFFFF" d="{N_PATH}"/></svg>'
+            'Demo by NSKO Solutions<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"> (opens in a new tab)</span></a>'
+            '<!-- /nsko-credit -->')
+for slug in CREDIT_CSS:
+    f = PUB / 'demo' / slug / 'index.html'
+    if not f.exists():
+        print('WARNING: client demo missing:', f); continue
+    t = re.sub(r'<!-- nsko-credit \(scripts/build_v5\.py\) -->.*?<!-- /nsko-credit -->\n?', '', f.read_text(), flags=re.S)
+    t = t.replace('</body>', demo_credit(slug) + '\n</body>', 1)
+    f.write_text(t)
 
 # old v4.2 pages: the Worker redirects these URLs now (src/worker.js), so the copies go
 for old in ['capabilities', 'projects', 'impact']:   # not 'lab' or 'start': v5 pages live there now

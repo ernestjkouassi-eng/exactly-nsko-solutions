@@ -34,6 +34,10 @@ button{font:inherit;color:inherit}
 .k{font-family:var(--din);font-weight:400;text-transform:uppercase;letter-spacing:.1em;font-size:16px;line-height:1.4;color:var(--mute);margin:0 0 10px}
 .t{font-family:var(--din);font-weight:700;text-transform:uppercase;letter-spacing:.06em;line-height:1.04;margin:0;font-size:clamp(34px,9.6vw,76px);text-wrap:balance}
 .t.s{font-size:clamp(30px,8vw,56px)}
+/* product names, one style everywhere (rule 9: "NSKO <Name>" in D-DIN wide caps): Lab cards, Lab page h1, home bays, plan */
+.pname,.lab h3.pname,.lab h2.pname,.t.pname,.plan-map a span.pname{font-family:var(--din);font-weight:700;text-transform:uppercase;letter-spacing:.2em;color:var(--sp)}
+.pname.big{font-size:clamp(22px,6.4vw,30px);line-height:1.15;margin:0 0 10px;overflow-wrap:break-word}
+.plan-map a span.pname{font-size:16px;line-height:1.35}
 .lede{font-size:18px;line-height:1.55;color:var(--sh);margin:14px 0 0;max-width:36em}
 .note{font-size:16px;line-height:1.55;color:var(--mute)}
 .chip{display:inline-block;font:500 16px/1.1 var(--sans);letter-spacing:.02em;color:var(--sp);border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:rgba(11,11,13,.9)}

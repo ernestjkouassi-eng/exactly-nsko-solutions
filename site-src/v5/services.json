@@ -106,49 +106,49 @@
         "includes": "Monitoring, fixes and model updates."
       },
       {
-        "name": "Lab Robotics: robot cell simulation",
+        "name": "NSKO Robotics: robot cell simulation",
         "price_from_gbp": 4950,
         "unit": "per study",
         "includes": "One robot, one cell: cycle time, reach and collisions. Simulation model, video and report."
       },
       {
-        "name": "Lab Robotics: fleet or drone navigation simulation",
+        "name": "NSKO Robotics: fleet or drone navigation simulation",
         "price_from_gbp": 9500,
         "unit": "per study",
         "includes": "Quoted after discovery."
       },
       {
-        "name": "Lab Factory: bottleneck study",
+        "name": "NSKO Factory: bottleneck study",
         "price_from_gbp": 5500,
         "unit": "per study",
         "includes": "Simulation of one line plus 3 what-if scenarios, over 2 to 3 weeks."
       },
       {
-        "name": "Lab Land: change report",
+        "name": "NSKO Land: change report",
         "price_from_gbp": 1500,
         "unit": "per report",
         "includes": "One site, two dates, using free Sentinel satellite imagery. A mapped report."
       },
       {
-        "name": "Lab Land: quarterly monitoring",
+        "name": "NSKO Land: quarterly monitoring",
         "price_from_gbp": 3950,
         "unit": "per year",
         "includes": "Four reports a year for one site."
       },
       {
-        "name": "Lab Land: high-resolution imagery",
+        "name": "NSKO Land: high-resolution imagery",
         "price_from_gbp": null,
         "unit": "at cost",
         "includes": "Passed on at cost (market about £6 to £36 per km²)."
       },
       {
-        "name": "Lab Pulse: predictive maintenance pilot",
+        "name": "NSKO Pulse: predictive maintenance pilot",
         "price_from_gbp": 6500,
         "unit": "per pilot",
         "includes": "Software-only pilot on existing machine data: 1 asset line, 6 to 8 weeks, an early-warning model and a payback case."
       },
       {
-        "name": "Lab Pulse: sensors",
+        "name": "NSKO Pulse: sensors",
         "price_from_gbp": null,
         "unit": "at cost plus fitting",
         "includes": "Only if needed (market about £150 to £450 each)."
@@ -250,49 +250,49 @@
         "includes": "Requirements, concept CAD, part list and 3 renders. A concept design, not flight-certified or proven."
       },
       {
-        "name": "Lab Parts: simple parametric part",
+        "name": "NSKO Parts: simple parametric part",
         "price_from_gbp": 120,
         "unit": "per part",
         "includes": "STEP, STL and one drawing, with editable dimensions."
       },
       {
-        "name": "Lab Parts: assembly or enclosure",
+        "name": "NSKO Parts: assembly or enclosure",
         "price_from_gbp": 350,
         "unit": "per assembly",
         "includes": "Quoted on size and tolerances."
       },
       {
-        "name": "Lab Build: CGI still",
+        "name": "NSKO Build: CGI still",
         "price_from_gbp": 450,
         "unit": "per image",
         "includes": "Exterior or interior architectural image."
       },
       {
-        "name": "Lab Build: walk-through film",
+        "name": "NSKO Build: walk-through film",
         "price_from_gbp": 3250,
         "unit": "per 30-second film",
         "includes": "Fly-through or walk-through. Building the 3D model costs extra if needed."
       },
       {
-        "name": "Lab Scan: scan analysis",
+        "name": "NSKO Scan: scan analysis",
         "price_from_gbp": 1250,
         "unit": "per report",
         "includes": "Your point cloud: measurements plus a change or clash report."
       },
       {
-        "name": "Lab Scan: scan to twin",
+        "name": "NSKO Scan: scan to twin",
         "price_from_gbp": 3500,
         "unit": "per project",
         "includes": "Partner scan, analysis and a simple digital twin of one machine or a small area."
       },
       {
-        "name": "Lab Circuit: PCB design review",
+        "name": "NSKO Circuit: PCB design review",
         "price_from_gbp": 395,
         "unit": "per review",
         "includes": "Schematic, layout and manufacturability check, with a written report."
       },
       {
-        "name": "Lab Circuit: 2-layer PCB design",
+        "name": "NSKO Circuit: 2-layer PCB design",
         "price_from_gbp": 1650,
         "unit": "per board",
         "includes": "Ready for a board maker. Quoted after a review."
@@ -328,13 +328,13 @@
         "includes": "Code, cloud or settings review."
       },
       {
-        "name": "Lab Breach: website or web app pen test",
+        "name": "NSKO Breach: website or web app pen test",
         "price_from_gbp": 3400,
         "unit": "per test (4 tester days)",
         "includes": "Manual test, a report ranked by risk and one retest. Only on systems you own, with signed written permission."
       },
       {
-        "name": "Lab Breach: API or mobile app pen test",
+        "name": "NSKO Breach: API or mobile app pen test",
         "price_from_gbp": 2550,
         "unit": "per test (3 tester days)",
         "includes": "Only on systems you own, with signed written permission."
@@ -466,7 +466,7 @@
         "includes": "Custom live map or 3D globe of assets, people or events. Price is NSKO's own judgement."
       },
       {
-        "name": "Lab Orbit: mission-control dashboard",
+        "name": "NSKO Orbit: mission-control dashboard",
         "price_from_gbp": 20000,
         "unit": "per build",
         "includes": "Live operations screen with alerts, maps and an incident timeline. Price is NSKO's own judgement."
