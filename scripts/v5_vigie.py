@@ -17,6 +17,8 @@ The Vigie build expects to sit at the site root (/assets, /textures, /fonts, /br
     credit on a solid Obsidian strip at the bottom at 16px (fit.js keeps the buttons and the Land panel above it),
     Credits in Shell, the Land panel fitted to a phone, and on phones the two button rows wrap onto more lines
     (centred) instead of running off the edge, so every view and layer is on screen;
+  - light (Ernest, 26 Dec 2026): the day look is the default (the Earth's day side on a pearl backdrop), every word on
+    a white pill or strip, the Obsidian N beside the name, the Credits dialog white;
   - brand (Ernest's item 9): the tab and the wordmark say 'NSKO Vigie' (shown in capitals by the CSS), and the tab
     icon is the site's /favicon.svg;
   - the licence notices live in the Credits dialog: in the embed (bay one) the Credits button stays visible, alone,
@@ -51,53 +53,76 @@ PAUSE_JS = """// Lets the NSKO home page pause this globe when bay one is off sc
 })();
 """
 
-EMBED_CSS = """/* NSKO site: readable text when the globe is embedded in bay one (?embed=1). Never smaller than 14px. */
-body.embed #brand { top: 8px; left: 8px; transform: none; gap: 8px; padding: 6px 10px; border-radius: 8px;
-  background: rgba(11, 11, 13, 0.92); border: 1px solid rgba(140, 149, 160, 0.35); }
+EMBED_CSS = """/* NSKO site: readable text when the globe is embedded in bay one (?embed=1). Never smaller than 14px. Light. */
+body.embed #brand { top: 8px; left: 8px; transform: none; gap: 8px; padding: 6px 12px 6px 9px; border-radius: 999px; }
 body.embed #logo { height: 16px; }
-body.embed .wordmark { font-size: 14px; letter-spacing: 0.18em; text-shadow: none; }
-body.embed #status { top: 8px; right: 8px; left: auto; transform: none; font-size: 14px; line-height: 1.2; padding: 6px 10px;
-  background: rgba(11, 11, 13, 0.92); color: #F0F0FA; border-color: rgba(140, 149, 160, 0.6); }
-body.embed #credit { left: 0; right: 0; bottom: 0; top: auto; transform: none; padding: 6px 10px; text-align: left;
-  font-size: 16px; line-height: 1.4; letter-spacing: 0; white-space: normal; color: #E9EAEC; background: #0B0B0D;
-  border-top: 1px solid rgba(140, 149, 160, 0.35); text-shadow: none; opacity: 1 !important; }
+body.embed .wordmark { font-size: 14px; letter-spacing: 0.18em; }
+body.embed #status { top: 8px; right: 8px; left: auto; transform: none; font-size: 14px; line-height: 1.2; padding: 6px 10px; }
+body.embed #credit { left: 0; right: 0; bottom: 0; top: auto; transform: none; padding: 6px 12px; text-align: left;
+  font-size: 16px; line-height: 1.4; letter-spacing: 0; white-space: normal; }
 body.embed #credit:empty { display: none; }
 body.embed #word, body.embed #sub, body.embed #ending { display: none; }
 /* the licence notices are in Credits: in the embed only the Credits button shows, bottom right above the credit strip */
 body.embed #ui { display: flex; left: auto; right: 8px; bottom: calc(var(--credit-h, 0px) + 8px); align-items: flex-end; gap: 0; }
 body.embed #views, body.embed #layers { display: none; }
-body.embed #ui button.link { font-size: 14px; line-height: 1.2; min-height: 32px; padding: 6px 12px; color: #E9EAEC;
-  background: #0B0B0D; border: 1px solid rgba(140, 149, 160, 0.5); border-radius: 8px; }
+body.embed #ui button.link { font-size: 14px; line-height: 1.2; min-height: 32px; padding: 6px 12px; border-radius: 999px; }
 @media (max-width: 420px) { body.embed .wordmark { letter-spacing: 0.12em; } }
 """
 
 
-READ_CSS = """/* NSKO site: readable Vigie everywhere (Ernest's rule 8d). body.record (film capture) is left as designed. */
-body:not(.record) .wordmark { font-size: 16px; letter-spacing: 0.24em; }
-body:not(.record) #status { font-size: 16px; line-height: 1.2; padding: 7px 14px; color: #F0F0FA;
-  background: rgba(11, 11, 13, 0.92); border-color: rgba(140, 149, 160, 0.6); }
+READ_CSS = """/* NSKO site: readable Vigie everywhere (Ernest's rule 8d), light (Ernest, 26 Dec 2026: "not dark ... the apple
+   website feel"). The globe shows its day side on a pearl backdrop (look=day, the default on the site); every word sits
+   on a white pill or strip in Obsidian or Graphite. body.record (film capture) is left as designed. */
+body:not(.record) { background: #ECEDF1; color: #1A1C20; }
+body:not(.record) #scrim { display: none; }
+body:not(.record) #brand { padding: 7px 14px 7px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(11, 11, 13, 0.12); box-shadow: 0 4px 14px rgba(11, 11, 13, 0.08); }
+body:not(.record) .wordmark { font-size: 16px; letter-spacing: 0.24em; color: #0B0B0D; text-shadow: none; }
+body:not(.record) #status { font-size: 16px; line-height: 1.2; padding: 7px 14px; color: #1A1C20;
+  background: rgba(255, 255, 255, 0.94); border-color: rgba(11, 11, 13, 0.14); box-shadow: 0 4px 14px rgba(11, 11, 13, 0.08); }
 body:not(.record) #credit { left: 0; right: 0; bottom: 0; top: auto; transform: none; z-index: 5; padding: 8px 16px;
-  text-align: center; font-size: 16px; line-height: 1.4; letter-spacing: 0; white-space: normal; color: #E9EAEC;
-  background: #0B0B0D; border-top: 1px solid rgba(140, 149, 160, 0.35); text-shadow: none; opacity: 1 !important; }
+  text-align: center; font-size: 16px; line-height: 1.4; letter-spacing: 0; white-space: normal; color: #1A1C20;
+  background: #FFFFFF; border-top: 1px solid rgba(11, 11, 13, 0.12); text-shadow: none; opacity: 1 !important; }
 body:not(.record) #credit:empty { display: none; }
 body:not(.record) #ui { bottom: calc(var(--credit-h, 0px) + 12px); gap: 10px; }
 body:not(.record) #ui .row { gap: 8px; }
 body:not(.record) #layers { opacity: 1; }
 body:not(.record) #ui button, body:not(.record) #land-open { font: 500 16px/1.2 Inter, system-ui, sans-serif; padding: 9px 15px;
-  min-height: 40px; color: #F0F0FA; background: rgba(26, 28, 32, 0.92); border-color: rgba(140, 149, 160, 0.5); }
-body:not(.record) #ui button[aria-pressed=true] { background: #3A3D44; border-color: #F0F0FA; }
-body:not(.record) #ui button.link { color: #E9EAEC; background: rgba(11, 11, 13, 0.92); border: 0; border-radius: 8px;
-  min-height: 0; padding: 6px 12px; text-decoration: underline; }
-body:not(.record) #land-panel { bottom: max(136px, var(--land-bottom, 136px)); }
-body:not(.record) #land-panel .land-chip { font-size: 14px; color: #E9EAEC; padding: 4px 10px; white-space: nowrap; }
+  min-height: 40px; color: #1A1C20; background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(11, 11, 13, 0.16);
+  box-shadow: 0 2px 8px rgba(11, 11, 13, 0.06); }
+body:not(.record) #ui button:hover, body:not(.record) #land-open:hover { border-color: #0B0B0D; }
+body:not(.record) #ui button[aria-pressed=true] { background: #0B0B0D; border-color: #0B0B0D; color: #FFFFFF; }
+/* layers are switches, several on at once: on = white with an Obsidian ring and a tick (one black pill, the view) */
+body:not(.record) #layers button[aria-pressed=true] { background: #FFFFFF; color: #0B0B0D; border-color: #0B0B0D;
+  box-shadow: inset 0 0 0 1px #0B0B0D, 0 2px 8px rgba(11, 11, 13, 0.06); }
+body:not(.record) #layers button[aria-pressed=true]::before { content: "\\2713\\00a0"; }
+body:not(.record) #ui button:focus-visible, body:not(.record) #credits button:focus-visible,
+body:not(.record) #land-open:focus-visible { outline: 2px solid #0B0B0D; outline-offset: 2px; }
+body:not(.record) #ui button.link { color: #1A1C20; background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(11, 11, 13, 0.16);
+  border-radius: 999px; min-height: 0; padding: 6px 12px; text-decoration: underline; }
+body:not(.record) #land-panel { bottom: max(136px, var(--land-bottom, 136px)); background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(11, 11, 13, 0.12); box-shadow: 0 12px 32px rgba(11, 11, 13, 0.12); }
+body:not(.record) #land-panel .land-head { border-bottom-color: rgba(11, 11, 13, 0.1); }
+body:not(.record) #land-panel .land-chip { font-size: 14px; color: #4F5660; border-color: rgba(11, 11, 13, 0.18); padding: 4px 10px; white-space: nowrap; }
 body:not(.record) #land-panel .land-head .wordmark { font-size: 16px; letter-spacing: 0.2em; white-space: nowrap; }
-body:not(.record) #land-panel .land-close { color: #E9EAEC; font-size: 26px; min-width: 40px; min-height: 40px; }
-body:not(.record) #credits .panel { font-size: 16px; line-height: 1.55; max-width: min(820px, 100%); }
-body:not(.record) #credits h2 { font-size: 16px; }
-body:not(.record) #credits h3 { font-size: 16px; }
-body:not(.record) #credits pre { font-size: 16px; line-height: 1.5; color: #C9CDD3; white-space: pre-wrap; overflow-wrap: anywhere; }
-body:not(.record) #credits button { font-size: 16px; padding: 10px 20px; }
+body:not(.record) #land-panel .land-close { color: #1A1C20; font-size: 26px; min-width: 40px; min-height: 40px; }
+body:not(.record) #credits { background: rgba(236, 237, 241, 0.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+body:not(.record) #credits .panel { font-size: 16px; line-height: 1.55; max-width: min(820px, 100%); background: #FFFFFF; color: #1A1C20;
+  border: 1px solid rgba(11, 11, 13, 0.12); border-radius: 22px; box-shadow: 0 12px 32px rgba(11, 11, 13, 0.12); }
+body:not(.record) #credits h2 { font-size: 16px; color: #0B0B0D; }
+body:not(.record) #credits h3 { font-size: 16px; color: #0B0B0D; }
+body:not(.record) #credits li { color: #1A1C20; }
+body:not(.record) #credits a { color: #0B0B0D; }
+body:not(.record) #credits pre { font-size: 16px; line-height: 1.5; color: #1A1C20; background: #F0F0FA; white-space: pre-wrap; overflow-wrap: anywhere; }
+body:not(.record) #credits button { font-size: 16px; padding: 10px 20px; color: #FFFFFF; background: #0B0B0D; }
 @media (max-width: 760px) {
+  /* the name and the Simulated data chip side by side at the top (stacked in the middle they touched once on pills) */
+  body:not(.record):not(.embed) #brand { left: 10px; right: auto; top: calc(12px + env(safe-area-inset-top)); transform: none;
+    gap: 8px; padding: 6px 12px 6px 9px; }
+  body:not(.record):not(.embed) #logo { height: 16px; }
+  body:not(.record):not(.embed) .wordmark { font-size: 14px; letter-spacing: 0.16em; }
+  body:not(.record):not(.embed) #status { left: auto; right: 10px; top: calc(12px + env(safe-area-inset-top)); transform: none;
+    font-size: 14px; padding: 7px 11px; }
   body:not(.record) #ui { gap: 8px; }
   /* phones: both button rows wrap onto as many lines as they need, centred, so every view and layer is on screen
      (a sideways-scrolling row hid City, Cockpit, Your company, Film and Land with no sign that it scrolled) */
@@ -178,11 +203,35 @@ def main():
     (OUT / 'pause.js').write_text(PAUSE_JS)
     (OUT / 'brand').mkdir(exist_ok=True)
     shutil.copy2(LOGO, OUT / 'brand/nsko-n.svg')
+    # the wordmark pill is white now: the Obsidian N beside the name (films/logo, never redrawn)
+    shutil.copy2(LOGO.with_name('nsko-n-black.svg'), OUT / 'brand/nsko-n-black.svg')
+    html = (OUT / 'index.html').read_text()
+    html2 = html.replace('<img id="logo" src="/vigie/brand/nsko-n.svg"', '<img id="logo" src="/vigie/brand/nsko-n-black.svg"', 1)
+    assert html2 != html, 'vigie: logo img'
+    (OUT / 'index.html').write_text(html2)
     for f in ['earth-day.jpg', 'earth-night.jpg']:
         p = OUT / 'textures' / f
         im = Image.open(p).convert('RGB')
         if im.width > 2048:
             im.resize((2048, 1024), Image.LANCZOS).save(p, 'JPEG', quality=82, optimize=True, progressive=True)
+    # light site (Ernest, 26 Dec 2026): the day look (?look=day: day side of the Earth on a pearl backdrop) is the
+    # default on the site; ?look=night still shows the night globe
+    n = 0
+    for p in (OUT / 'assets').glob('*.js'):
+        t = p.read_text()
+        m = re.search(r'([\w$]+)=([\w$]+)\.get\(`look`\)===`day`', t)
+        if not m:
+            continue
+        day = m.group(1)
+        t2 = t.replace(m.group(0), f'{day}=({m.group(2)}.get(`look`)||`day`)===`day`', 1)
+        # the film applies the day look (director.js dayLook) only on its own timeline; the interactive globe gets it
+        # here, at the top of applyState: the globe's day side faces you on the pearl backdrop
+        rx = re.compile(r'function ([\w$]+)\(e,t\)\{([\w$]+)\.fov=e\.fov;')
+        assert len(rx.findall(t2)) == 1, 'vigie: applyState not found'
+        t2 = rx.sub(lambda a: a.group(0) + f'{day}&&(e.mode===`global`||e.mode===`hall`)&&(e.dayFace=!0,e.earth={{...e.earth,'
+                    'day:e.earth.op>0?Math.max(e.earth.day,1):0,night:0,atmo:e.earth.atmo});', t2, count=1)
+        p.write_text(t2); n += 1
+    assert n == 1, f'vigie: look=day switch not found ({n}); rebuild nsko-solutions/vigie (npm run build)'
     left = [l for l in (OUT / 'assets').glob('*.js') if re.search(r'[`\'"]/(textures|brand|fonts|assets)/', l.read_text())]
     size = sum(p.stat().st_size for p in OUT.rglob('*') if p.is_file())
     print(f'vigie -> {OUT} ({size / 1e6:.1f} MB); unrewritten root paths: {left or "none"}')

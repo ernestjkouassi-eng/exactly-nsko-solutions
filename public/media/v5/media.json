@@ -17,7 +17,7 @@
  "vigie": [
   "media/v5/prod/vigie-640.webp",
   "media/v5/prod/vigie-960.webp",
-  "source: /var/tmp/nskofilms/review/site/vigie_poster.png"
+  "source: /var/tmp/nskofilms/review/site/vigie_poster_light.png"
  ],
  "lab/robotics": [
   "media/v5/lab/robotics-480.webp",
@@ -69,5 +69,6 @@
   "media/v5/lab/orbit-800.webp",
   "source: 3D Lab model still"
  ],
- "og": "media/v5/og.jpg from /var/tmp/nskofilms/review/warehouse/ext_door_half_still.png"
+ "og": "media/v5/og.jpg from /var/tmp/nskofilms/frames/warehouse/walk_h/f_0040.png",
+ "og_light": false
 }

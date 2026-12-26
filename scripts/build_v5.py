@@ -44,10 +44,13 @@ def svg_inline(path, label, cls=''):
     s = re.sub(r'\sid="[^"]*"', '', s)   # inlined twice per page (header, footer): no duplicate ids
     return s.replace('<svg ', f'<svg role="img" aria-label="{label}" focusable="false"{" class=" + chr(34) + cls + chr(34) if cls else ""} ', 1)
 
-LOCKUP = svg_inline(PUB / 'media/v5/logo/nsko-lockup-white.svg', 'NSKO Solutions')
+LOCKUP = svg_inline(PUB / 'media/v5/logo/nsko-lockup-black.svg', 'NSKO Solutions')   # light site (Ernest, 26 Dec 2026)
 SERVICES = json.loads((SRC / 'services.json').read_text())
 MEDIA = json.loads((PUB / 'media/v5/media.json').read_text())
 MANIFEST = json.loads((PUB / 'media/v5/walk.json').read_text())
+# the share image's words follow the picture v5_media.py made (the pearl-white walk, or the night one before it)
+OG_ALT = ('The NSKO Solutions warehouse in pearl-white light, with the NSKO Solutions logo' if MEDIA.get('og_light')
+          else 'A black steel warehouse at night in the rain, its big door lit, with the NSKO Solutions logo')
 # /media/* is cached for a week under fixed names: the manifest URL and the frame files carry a content key
 _q = lambda k: ('?v=' + MANIFEST['sets'][k]['v']) if MANIFEST['sets'][k].get('v') else ''
 POSTER_H = MANIFEST['sets']['h']['dir'] + MANIFEST['sets']['h']['files'][0] + _q('h')
@@ -92,16 +95,16 @@ def head(title, desc, path, extra=''):
     return f'''<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{SITE}{path}">
-<meta name="theme-color" content="#0B0B0D"><meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#FFFFFF"><meta name="color-scheme" content="light">
 <meta property="og:type" content="website"><meta property="og:site_name" content="NSKO Solutions"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/media/v5/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A black steel warehouse at night in the rain, its big door lit, with the NSKO Solutions logo">
+<meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}/media/v5/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{OG_ALT}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{SITE}/media/v5/og.jpg">
 <link rel="icon" href="/favicon.ico" sizes="32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/v5/Inter-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/v5/D-DIN-Bold.woff2" as="font" type="font/woff2" crossorigin>
 {extra}<link rel="stylesheet" href="{CSS}">{ts}</head>'''
 
 def top(home, cta=True):
-    plan = '<button class="planbtn" type="button" aria-expanded="false" aria-controls="plan"><span class="dash" aria-hidden="true"></span><span class="num" aria-hidden="true">01 / 08</span><span>Plan</span></button>' if home else ('<a class="btn o" href="/start/">Start a project</a>' if cta else '')
+    plan = '<button class="planbtn" type="button" aria-expanded="false" aria-controls="plan"><span class="dash" aria-hidden="true"></span><span class="num" aria-hidden="true">01 / 08</span><span>Plan</span></button>' if home else ('<a class="btn p" href="/start/">Start a project</a>' if cta else '')   # the one purple thing on plain pages
     return f'<header class="top"><a class="brand" href="/" aria-label="NSKO Solutions, home">{LOCKUP}</a>{plan}</header>'
 
 FOOT = f'''<footer class="foot"><div class="foot-in">
@@ -185,7 +188,7 @@ def home():
 <div class="panel"><p class="k">03 · Bay one</p><p class="pname big" id="p-vigie">NSKO Vigie</p><h2 class="t s" id="t-vigie">One live view of the world.</h2></div>
 <div class="screen" data-vigie="/vigie/?embed=1">{img('vigie', 'The NSKO Vigie globe', '(min-width: 900px) 640px, 100vw')}
 <span class="chip">Simulated data</span><p class="credit">Imagery: NASA Blue Marble · Airports: OurAirports</p></div>
-<div class="prod-row"><button class="btn turn" type="button" aria-pressed="false">Turn the globe</button></div></div></div></section>'''
+<div class="prod-row"><button class="btn o turn" type="button" aria-pressed="false">Turn the globe</button></div></div></div></section>'''
     # alt text follows the picture v5_media.py chose (film shot in the warehouse, or the studio stand-in)
     src_of = lambda k: next((x for x in MEDIA.get(k, []) if x.startswith('source:')), '')
     alt_lagune = ('NSKO Lagune, a white water-cleaning robot, in its glass water tank in the warehouse' if 'nightjar/' in src_of('lagune')
@@ -327,27 +330,28 @@ for r, h in PAGES.items():
 # These demos have no build script in this repo, so the credit is (re)inserted here, between markers, on every build.
 N_PATH = re.search(r'<path[^>]*\sd="([^"]+)"', (PUB / 'media/v5/logo/nsko-n.svg').read_text()).group(1)
 CREDIT_CSS = {
+    # Light theme (26 Dec 2026): the credit is a white pill with the Obsidian N; the client's app keeps its own colours.
     # TSB: an app that fills the window. Wide (768px+, the app's own break point): the phone sits in a dark showcase,
     # so the credit is a pill in the empty bottom-left corner. Narrow: a thin strip under the app, in normal flow, so it
     # never covers the app's own buttons (the app gets the rest of the height).
     'tsb-efee2628': ('#nsko-credit{position:fixed;left:16px;bottom:16px}'
                      '@media (max-width:767px){body{display:flex;flex-direction:column}#root{flex:1 1 auto;min-height:0;height:auto}'
                      '#nsko-credit{position:static;flex:0 0 auto;justify-content:center;border-radius:0;box-shadow:none;'
-                     'border-top:1px solid rgba(240,240,250,.16);padding:6px 12px calc(6px + env(safe-area-inset-bottom))}}'),
+                     'border-top:1px solid rgba(11,11,13,.12);padding:6px 12px calc(6px + env(safe-area-inset-bottom))}}'),
     # EERA: a scrolling website. Bottom right, under its menu sheet (z 120) and dialogs (z 150).
     'eera-f2cb7c32': '#nsko-credit{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}',
 }
 def demo_credit(slug):
     css = ('#nsko-credit{z-index:100;display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;border-radius:999px;'
-           'background:rgba(11,11,13,.92);color:#F0F0FA;font:500 14px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;'
-           'letter-spacing:.01em;text-decoration:none;box-shadow:0 0 0 1px rgba(240,240,250,.18)}'
+           'background:rgba(255,255,255,.96);color:#0B0B0D;font:500 14px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;'
+           'letter-spacing:.01em;text-decoration:none;box-shadow:0 0 0 1px rgba(11,11,13,.14),0 4px 14px rgba(11,11,13,.12)}'
            '#nsko-credit:hover{text-decoration:underline;text-underline-offset:3px}'
-           '#nsko-credit:focus-visible{outline:2px solid #F0F0FA;outline-offset:2px}'
+           '#nsko-credit:focus-visible{outline:2px solid #0B0B0D;outline-offset:2px}'
            '#nsko-credit svg{width:13px;height:14.5px;flex:0 0 auto}' + CREDIT_CSS[slug])
     return ('<!-- nsko-credit (scripts/build_v5.py) -->'
             f'<style id="nsko-credit-css">{css}</style>'
             '<a id="nsko-credit" href="/" target="_blank" rel="noopener">'
-            f'<svg viewBox="0 0 894 1000" aria-hidden="true" focusable="false"><path fill="#FFFFFF" d="{N_PATH}"/></svg>'
+            f'<svg viewBox="0 0 894 1000" aria-hidden="true" focusable="false"><path fill="#0B0B0D" d="{N_PATH}"/></svg>'
             'Demo by NSKO Solutions<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"> (opens in a new tab)</span></a>'
             '<!-- /nsko-credit -->')
 for slug in CREDIT_CSS:
@@ -364,7 +368,7 @@ for old in ['capabilities', 'projects', 'impact']:   # not 'lab' or 'start': v5 
 
 sm = ['/', '/start/', '/services/', '/trust/', '/privacy/', '/security/']
 (PUB / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{SITE}{u}</loc></url>\n' for u in sm) + '</urlset>\n')
-(PUB / 'manifest.webmanifest').write_text(json.dumps({'name': 'NSKO Solutions', 'short_name': 'NSKO', 'theme_color': '#0B0B0D', 'background_color': '#0B0B0D', 'display': 'browser',
+(PUB / 'manifest.webmanifest').write_text(json.dumps({'name': 'NSKO Solutions', 'short_name': 'NSKO', 'theme_color': '#FFFFFF', 'background_color': '#FFFFFF', 'display': 'browser',
     'icons': [{'src': '/favicon.svg', 'sizes': 'any', 'type': 'image/svg+xml'}, {'src': '/media/v5/logo/icon-512.png', 'sizes': '512x512', 'type': 'image/png'}]}))
 print('built', len(PAGES), 'pages:', ', '.join('/' + p for p in PAGES), '| css', CSS, '| js', JS)
 

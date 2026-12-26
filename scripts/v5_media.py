@@ -67,8 +67,9 @@ def main():
         'lagune': film_frame('s12', 1080, 2048) or wide(first(NF / 'review/lagune/water_still.png')) or wide(first(NF / 'ref/lagune_ref.png')),
         'nightjar': film_frame('s04', 260) or wide(first(NF / 'ref/nightjar_ref.png')) or wide(first(NF / 'review/nightjar/hero_still.png')),
         'nightjar-apart': first(NF / 'review/nightjar/exploded_still.png'),
-        # poster for bay one until the live globe loads: a screenshot of /vigie/?embed=1 (Playwright, 960x720)
-        'vigie': first(NF / 'review/site/vigie_poster.png'),
+        # poster for bay one until the live globe loads: a screenshot of /vigie/?embed=1 (Playwright, 960x720); the light
+        # site's day look first (Ernest, 26 Dec 2026), the older night poster as the fallback
+        'vigie': first(NF / 'review/site/vigie_poster_light.png', NF / 'review/site/vigie_poster.png'),
     }
     # crop boxes (fractions of the frame) so the subject fills the bay picture
     CROP = {'lagune': (0.265, 0.0, 0.89, 0.70)}
@@ -98,25 +99,28 @@ def main():
         shutil.copy2(LOGO / f, OUT / 'logo' / f)
     icons()
 
-    # share image: a warehouse frame (the door) with the white lockup on a dark band
+    # share image: a warehouse frame (the door) with the lockup on a band that matches the frame: the pearl-white walk
+    # gets a white band and the black lockup, a dark frame a dark band and the white lockup
     frame = first(NF / 'frames/warehouse/walk_h/f_0040.png', NF / 'review/warehouse/ext_door_half_still.png', NF / 'ref/warehouse_street.png')
     og = Image.open(frame).convert('RGB')
     s = max(1200 / og.width, 630 / og.height)
     og = og.resize((round(og.width * s), round(og.height * s)), Image.LANCZOS)
     og = og.crop(((og.width - 1200) // 2, (og.height - 630) // 2, (og.width - 1200) // 2 + 1200, (og.height - 630) // 2 + 630))
+    from PIL import ImageDraw, ImageStat
+    light = ImageStat.Stat(og.convert('L')).mean[0] > 120
     band = Image.new('RGBA', (1200, 630), (0, 0, 0, 0))
-    from PIL import ImageDraw
     dr = ImageDraw.Draw(band)
     for y in range(630):                                   # strong scrim at the bottom for the logo
         a = int(235 * max(0, (y - 300) / 330) ** 1.2)
-        dr.line([(0, y), (1200, y)], fill=(11, 11, 13, a))
+        dr.line([(0, y), (1200, y)], fill=(255, 255, 255, a) if light else (11, 11, 13, a))
     og = Image.alpha_composite(og.convert('RGBA'), band)
-    lock = Image.open(LOGO / 'nsko-lockup-white.png').convert('RGBA')
+    lock = Image.open(LOGO / ('nsko-lockup-black.png' if light else 'nsko-lockup-white.png')).convert('RGBA')
     lw = 560
     lock = lock.resize((lw, round(lock.height * lw / lock.width)), Image.LANCZOS)
     og.alpha_composite(lock, (64, 630 - 64 - lock.height))
     og.convert('RGB').save(OUT / 'og.jpg', 'JPEG', quality=84, optimize=True, progressive=True)
     report['og'] = 'media/v5/og.jpg from ' + str(frame)
+    report['og_light'] = light   # build_v5.py words the share image's alt text from this
 
     (OUT / 'media.json').write_text(json.dumps(report, indent=1))
     for k, v in report.items():

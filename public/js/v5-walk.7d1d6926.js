@@ -133,7 +133,7 @@
     const [a, b, t, za, zb] = fileOf(f);
     const A = ready(a) || nearestLoaded(f);
     if (!A) return false;
-    ctx.fillStyle = '#0B0B0D'; ctx.fillRect(0, 0, cw, ch);
+    ctx.fillStyle = '#F0F0FA'; ctx.fillRect(0, 0, cw, ch);
     cover(A, 1, ready(a) ? za : 1);
     const B = b >= 0 && ready(b);
     if (B && t > 0) cover(B, t, zb);
