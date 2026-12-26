@@ -103,7 +103,9 @@
   }
   // Orbit: the rover letters (A, B, C) drive across the map, and during a run they sat on the target names and the
   // shared hazard. A letter that would cover another label (or a panel) moves just beside what is in its way, nearest
-  // side first; only when no side is free does it hide until one is. Checked every frame (a few rectangles).
+  // side first; only when no side is free does it hide until one is. Checked every frame (a few rectangles), and
+  // again straight after the app moves a label (a MutationObserver runs before the frame is painted), so a letter
+  // never sits on a name or a card for even one frame; a 4px margin covers how far a rover drives in a frame.
   const roverAt = new WeakMap();
   function rovers() {
     const layer = document.getElementById('labels');
@@ -124,13 +126,13 @@
       const at = (x, y) => ({ left: bx + x, right: bx + x + w, top: by + y, bottom: by + y + h });
       const moved = st.dx || st.dy || st.hide;
       let { dx, dy, hide } = st;
-      const inWay = hit(at(0, 0), moved ? 6 : 2);
+      const inWay = hit(at(0, 0), moved ? 8 : 4);
       if (!inWay) { dx = 0; dy = 0; hide = false; }                 // the drawn place is (clearly) free again
       else if (hide || hit(at(dx, dy), 2)) {                         // where it sits is taken: find the nearest free side
         const q = inWay;
-        const sides = [[q.left - 4 - (bx + w), 0], [q.right + 4 - bx, 0], [0, q.top - 4 - (by + h)], [0, q.bottom + 4 - by]]
+        const sides = [[q.left - 7 - (bx + w), 0], [q.right + 7 - bx, 0], [0, q.top - 7 - (by + h)], [0, q.bottom + 7 - by]]
           .sort((a, b) => Math.abs(a[0]) + Math.abs(a[1]) - Math.abs(b[0]) - Math.abs(b[1]));
-        const ok = sides.find(([x, y]) => { const c = at(x, y); return !hit(c, 3) && c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight; });
+        const ok = sides.find(([x, y]) => { const c = at(x, y); return !hit(c, 5) && c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight; });
         if (ok) { [dx, dy] = ok.map(Math.round); hide = false; } else hide = true;
       }
       if (dx !== st.dx || dy !== st.dy || hide !== st.hide) {
@@ -163,6 +165,8 @@
       setInterval(liftMap, 300);   // the map labels move with the camera, not the DOM (cheap once kept)
       const tick = () => { if (!document.hidden) rovers(); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
+      const layer = document.getElementById('labels');
+      if (layer) new MutationObserver(rovers).observe(layer, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
     }
     new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-rd'] });
     if ('ResizeObserver' in window) {

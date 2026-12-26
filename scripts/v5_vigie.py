@@ -10,11 +10,11 @@ The Vigie build expects to sit at the site root (/assets, /textures, /fonts, /br
   - adds pause.js, so the home page can stop the globe drawing when bay one is off screen
     (the page posts {vigie: 'pause'} / {vigie: 'play'}; same origin only);
   - adds embed.css: in embed mode (?embed=1, bay one) text no longer shrinks with the frame. The imagery and data
-    credit sits on a solid strip at 14px (a condition of using the data), the wordmark sits on a solid panel, the
+    credit sits on a solid strip at 16px (a condition of using the data; a full sentence, so body size), the wordmark sits on a solid panel, the
     Simulated data chip is 14px, and the film-only words and logo ending are hidden (the page has its own heading);
   - adds readable text everywhere else too (the full-screen globe and /vigie/?layer=land inside /lab/land/), film
     capture (?record=1) left exactly as designed: buttons and notices 16px, short labels 14px or more, the imagery
-    credit on a solid Obsidian strip at the bottom at 14px (fit.js keeps the buttons and the Land panel above it),
+    credit on a solid Obsidian strip at the bottom at 16px (fit.js keeps the buttons and the Land panel above it),
     Credits in Shell, the Land panel fitted to a phone, and on phones the two button rows scroll sideways
     instead of running off the edge;
   - brand (Ernest's item 9): the tab and the wordmark say 'NSKO Vigie' (shown in capitals by the CSS), and the tab
@@ -59,7 +59,7 @@ body.embed .wordmark { font-size: 14px; letter-spacing: 0.18em; text-shadow: non
 body.embed #status { top: 8px; right: 8px; left: auto; transform: none; font-size: 14px; line-height: 1.2; padding: 6px 10px;
   background: rgba(11, 11, 13, 0.92); color: #F0F0FA; border-color: rgba(140, 149, 160, 0.6); }
 body.embed #credit { left: 0; right: 0; bottom: 0; top: auto; transform: none; padding: 6px 10px; text-align: left;
-  font-size: 14px; line-height: 1.4; letter-spacing: 0; white-space: normal; color: #E9EAEC; background: #0B0B0D;
+  font-size: 16px; line-height: 1.4; letter-spacing: 0; white-space: normal; color: #E9EAEC; background: #0B0B0D;
   border-top: 1px solid rgba(140, 149, 160, 0.35); text-shadow: none; opacity: 1 !important; }
 body.embed #credit:empty { display: none; }
 body.embed #word, body.embed #sub, body.embed #ending { display: none; }
@@ -77,7 +77,7 @@ body:not(.record) .wordmark { font-size: 16px; letter-spacing: 0.24em; }
 body:not(.record) #status { font-size: 16px; line-height: 1.2; padding: 7px 14px; color: #F0F0FA;
   background: rgba(11, 11, 13, 0.92); border-color: rgba(140, 149, 160, 0.6); }
 body:not(.record) #credit { left: 0; right: 0; bottom: 0; top: auto; transform: none; z-index: 5; padding: 8px 16px;
-  text-align: center; font-size: 14px; line-height: 1.4; letter-spacing: 0; white-space: normal; color: #E9EAEC;
+  text-align: center; font-size: 16px; line-height: 1.4; letter-spacing: 0; white-space: normal; color: #E9EAEC;
   background: #0B0B0D; border-top: 1px solid rgba(140, 149, 160, 0.35); text-shadow: none; opacity: 1 !important; }
 body:not(.record) #credit:empty { display: none; }
 body:not(.record) #ui { bottom: calc(var(--credit-h, 0px) + 12px); gap: 10px; }
@@ -95,7 +95,7 @@ body:not(.record) #land-panel .land-close { color: #E9EAEC; font-size: 26px; min
 body:not(.record) #credits .panel { font-size: 16px; line-height: 1.55; max-width: min(820px, 100%); }
 body:not(.record) #credits h2 { font-size: 16px; }
 body:not(.record) #credits h3 { font-size: 16px; }
-body:not(.record) #credits pre { font-size: 14px; color: #C9CDD3; }
+body:not(.record) #credits pre { font-size: 16px; line-height: 1.5; color: #C9CDD3; white-space: pre-wrap; overflow-wrap: anywhere; }
 body:not(.record) #credits button { font-size: 16px; padding: 10px 20px; }
 @media (max-width: 760px) {
   body:not(.record) #ui { gap: 8px; }

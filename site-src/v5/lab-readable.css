@@ -10,8 +10,13 @@ input[data-rd="16"],select[data-rd="16"],textarea[data-rd="16"],button[data-rd="
 
 /* Phone layouts, now that the text is larger (html[data-lab] is set by scripts/v5_lab.py) */
 @media (max-width: 560px) {
-  /* the name sits in the page header around the demo; here it collided with the labels at the top right */
-  html[data-lab="factory"] .brand .name, html[data-lab="scan"] .brand .name { display: none; }
+  /* Factory and Scan: the N and 'NSKO <Name>' have the top row to themselves (opened full screen there is no page
+     header around the demo, so the name must show); Simulated data and Credits move to a row under it, and the
+     prompt moves down by that row, so nothing collides at the top right */
+  html[data-lab="factory"] .brand, html[data-lab="scan"] .brand { top: 1rem; max-width: calc(100% - 2.4rem); }
+  html[data-lab="factory"] .brand .name, html[data-lab="scan"] .brand .name { white-space: nowrap; letter-spacing: 0.24em; }
+  html[data-lab="factory"] .foot, html[data-lab="scan"] .foot { top: 3.1rem; }
+  html[data-lab="factory"] .prompt, html[data-lab="scan"] .prompt { top: calc(3.1rem + 38px); }
   html[data-lab="robotics"] .foot { top: 12.6rem; flex-wrap: wrap; row-gap: 6px; right: 1.2rem; }
   html[data-lab="pulse"] .foot, html[data-lab="circuit"] .foot, html[data-lab="orbit"] .foot, html[data-lab="build"] .foot { flex-wrap: wrap; row-gap: 8px; column-gap: 8px; padding: 0; justify-content: center; }
   /* the safety and research notices sit above the two-row footer, on a solid backing */

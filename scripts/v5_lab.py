@@ -141,7 +141,19 @@ def copy_demo(key):
             if t2 != t:
                 f.write_text(t2, encoding='utf-8')
     if key == 'build':
+        # Credits: the licence notices file is a link a visitor can open (as in Orbit), not plain text. The source
+        # (app-src/src/main.tsx) has the link too; this patches a bundle built before that change.
+        rx = re.compile(r'([\w$]+)\.jsx\(`dd`,\{children:`([^`]*?)Every notice is in vendor/THIRD-PARTY-LICENSES\.md\.`\}\)')
+        for f in (dst / 'assets').glob('index-*.js'):
+            t = f.read_text(encoding='utf-8')
+            t2 = rx.sub(lambda m: f"{m.group(1)}.jsxs(`dd`,{{children:[`{m.group(2)}Every notice is in `,"
+                        f"{m.group(1)}.jsx(`a`,{{href:`vendor/THIRD-PARTY-LICENSES.md`,target:`_blank`,rel:`noopener`,"
+                        f"children:`vendor/THIRD-PARTY-LICENSES.md`}}),`.`]}})", t)
+            if t2 != t:
+                f.write_text(t2, encoding='utf-8')
         js = ''.join(f.read_text(encoding='utf-8', errors='ignore') for f in dst.rglob('*.js'))
+        assert 'href:`vendor/THIRD-PARTY-LICENSES.md`' in js or 'href:"vendor/THIRD-PARTY-LICENSES.md"' in js, \
+            'build: Credits must link vendor/THIRD-PARTY-LICENSES.md'
         assert 'Burnt orange' not in js and 'b25a2c' not in js.lower(), 'build: orange paint preset left in'
         left = [w for w in ('label:`Terracotta`', 'label:`Clay`', 'label:`Ochre`', 'label:`Peach`', 'label:`Tomato`', 'painted clay')
                 if w in js] + [h for h in BUILD_HEX if h in js.lower()]
@@ -411,7 +423,9 @@ FIT_JS = r"""// NSKO Lab demos: phone layout and contrast, on top of /lab/readab
   }
   // Orbit: the rover letters (A, B, C) drive across the map, and during a run they sat on the target names and the
   // shared hazard. A letter that would cover another label (or a panel) moves just beside what is in its way, nearest
-  // side first; only when no side is free does it hide until one is. Checked every frame (a few rectangles).
+  // side first; only when no side is free does it hide until one is. Checked every frame (a few rectangles), and
+  // again straight after the app moves a label (a MutationObserver runs before the frame is painted), so a letter
+  // never sits on a name or a card for even one frame; a 4px margin covers how far a rover drives in a frame.
   const roverAt = new WeakMap();
   function rovers() {
     const layer = document.getElementById('labels');
@@ -432,13 +446,13 @@ FIT_JS = r"""// NSKO Lab demos: phone layout and contrast, on top of /lab/readab
       const at = (x, y) => ({ left: bx + x, right: bx + x + w, top: by + y, bottom: by + y + h });
       const moved = st.dx || st.dy || st.hide;
       let { dx, dy, hide } = st;
-      const inWay = hit(at(0, 0), moved ? 6 : 2);
+      const inWay = hit(at(0, 0), moved ? 8 : 4);
       if (!inWay) { dx = 0; dy = 0; hide = false; }                 // the drawn place is (clearly) free again
       else if (hide || hit(at(dx, dy), 2)) {                         // where it sits is taken: find the nearest free side
         const q = inWay;
-        const sides = [[q.left - 4 - (bx + w), 0], [q.right + 4 - bx, 0], [0, q.top - 4 - (by + h)], [0, q.bottom + 4 - by]]
+        const sides = [[q.left - 7 - (bx + w), 0], [q.right + 7 - bx, 0], [0, q.top - 7 - (by + h)], [0, q.bottom + 7 - by]]
           .sort((a, b) => Math.abs(a[0]) + Math.abs(a[1]) - Math.abs(b[0]) - Math.abs(b[1]));
-        const ok = sides.find(([x, y]) => { const c = at(x, y); return !hit(c, 3) && c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight; });
+        const ok = sides.find(([x, y]) => { const c = at(x, y); return !hit(c, 5) && c.left >= 0 && c.right <= innerWidth && c.top >= 0 && c.bottom <= innerHeight; });
         if (ok) { [dx, dy] = ok.map(Math.round); hide = false; } else hide = true;
       }
       if (dx !== st.dx || dy !== st.dy || hide !== st.hide) {
@@ -471,6 +485,8 @@ FIT_JS = r"""// NSKO Lab demos: phone layout and contrast, on top of /lab/readab
       setInterval(liftMap, 300);   // the map labels move with the camera, not the DOM (cheap once kept)
       const tick = () => { if (!document.hidden) rovers(); requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
+      const layer = document.getElementById('labels');
+      if (layer) new MutationObserver(rovers).observe(layer, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
     }
     new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-rd'] });
     if ('ResizeObserver' in window) {
@@ -487,6 +503,12 @@ FIT_CSS = """/* NSKO Lab demos: phone layout and contrast (scripts/v5_lab.py). A
 [data-live] .fit-credits { color: #E9EAEC !important; background: #0B0B0D !important; border-radius: 999px !important;
   padding: 4px 12px !important; text-decoration: underline !important; text-underline-offset: 3px; opacity: 1 !important; }
 [data-live] .fit-chip { background: #0B0B0D !important; color: #F0F0FA !important; opacity: 1 !important; }
+/* the product name in every demo's header (and loading screen) is a short label: never under 14px (it was 1.05rem,
+   13.9px on a 390px phone in Circuit and Pulse) */
+html[data-lab][data-live] .brand .name, html[data-lab][data-live] .loading .name { font-size: max(14px, 1.05rem); }
+/* Build: the licence notices file is a link in Credits (the browser's blue would fail on Graphite) */
+html[data-lab="build"][data-live] .credits dd a { color: #F0F0FA; text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: rgba(240, 240, 250, 0.6); overflow-wrap: anywhere; }
 /* Factory: the Bottleneck tag drawn after the machine name */
 html[data-lab="factory"][data-live] .lab.bn::before { font-size: max(14px, 0.875rem); color: #F0F0FA; }
 /* Factory, wide screens: at 16px the line under the name ran under the prompt box, so it sits on its own row
@@ -551,6 +573,10 @@ html[data-lab="orbit"][data-live] .card-r .nm { white-space: nowrap; }
 }
 /* Orbit: a rover letter that would cover a target name moves beside it (fit.js), or hides while nothing is free */
 html[data-lab="orbit"][data-live] .lbl.rover[data-fit-hide] { visibility: hidden; }
+/* Orbit: the rover letters (A, B, C) were Shell on a clear background, straight on the light moon or the white rover
+   body (3.3-4.1:1). Each sits on a solid Obsidian pill now, in Spectral, like Scan's rack labels */
+html[data-lab="orbit"][data-live] .lbl.rover { background-color: #0B0B0D !important; color: #F0F0FA !important;
+  padding: 1px 6px; border-radius: 6px; border: 1px solid rgba(240, 240, 250, 0.35); line-height: 1.3; }
 /* Scan: the rack names (R1-R5) and the other scene labels sat in Steel straight on the grey point cloud (2.0-2.8:1).
    Each label sits on a solid Obsidian pill now, its name in Spectral, the line under it in Shell grey */
 html[data-lab="scan"][data-live] .lab { background-color: #0B0B0D !important; color: #C9CDD3 !important; padding: 3px 10px;
