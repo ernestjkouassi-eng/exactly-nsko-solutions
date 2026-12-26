@@ -2,42 +2,55 @@
 """Warehouse walk frames for the v5 home page (the scroll film).
 
 Turns whatever walk frames the Blender queue has rendered so far into the web set, and writes a manifest
-the page reads. Safe to re-run at any time: when all 480 frames exist, run it again and the site uses them all.
+the page reads. Safe to re-run at any time: when the whole walk exists, run it again and the site uses it all.
 
   python3 scripts/v5_frames.py              # convert new frames, refresh the manifest
   python3 scripts/v5_frames.py --force      # re-encode everything
 
 In:   /var/tmp/nskofilms/frames/warehouse/walk_h/f_0001.png ... (1280x720, desktop)
-      /var/tmp/nskofilms/frames/warehouse/walk_v/f_0001.png ... (720x1280, phone)
+      /var/tmp/nskofilms/frames/warehouse/walk_v/f_0001.png ... (720x1280, phone: its own portrait camera)
       /var/tmp/nskofilms/review/warehouse/*.png (one still per stop, used only while a stop is not rendered yet)
-      the stop timing from films/blender/warehouse/walk_plan.json (copied into the manifest)
+      the stop timing from films/blender/warehouse/walk_plan.json (copied into the manifest; today 1200 frames,
+      rendered on twos after frame 96, so the even frames are blends of their two neighbours)
 Out:  public/media/v5/walk_h/*.webp  (about 1280 wide, quality 72)
-      public/media/v5/walk_v/*.webp  (about 720 wide; until real portrait frames exist, a centre crop of the desktop frame)
+      public/media/v5/walk_v/*.webp  (about 720 wide)
       public/media/v5/walk.json      (the manifest)
 
-Missing frames are filled so the site always works:
-  - a rendered frame is used as is;
-  - a stop that has no rendered frame yet holds its review still over its whole arrive..leave range;
-  - every other missing frame cross-fades between the nearest source before it and the nearest after it
-    (the manifest stores [a, b, t]: draw file a, then file b on top at opacity t).
-Files no longer referenced are deleted, so the web set never carries stale placeholders.
+Rules, so the site always works and never shows a black screen:
+  - a rendered frame is used as is, unless it is near-black (mean brightness under 3 of 255: a frame that was
+    killed mid-render or a camera inside a wall); near-black frames count as not rendered;
+  - a stop whose hold (arrive..leave) is not at least 90 % covered by usable frames shows its review still over
+    the whole hold, so a half-rendered stop never flickers between a still and frames;
+  - every other missing frame cross-fades between the nearest source before it and the nearest after it;
+  - while a stop is a still, the page pushes in slowly over the hold and walks "through" the still into the next
+    stop (the manifest stores a zoom per layer), so scrolling still moves you forward. Real frames get no zoom.
+  - phone: a real portrait frame where one exists; else a portrait review still of that stop if there is one
+    sharper than a crop; else a centre crop of the desktop source (soft: the manifest says how many are crops).
+Manifest frame entry: an int (file index) or [a, b, t, za, zb]: draw file a at zoom za, then file b at zoom zb
+on top at opacity t (b = -1 for none). Files no longer referenced are deleted.
 """
-import argparse, json, os, pathlib, sys
-from PIL import Image
+import argparse, json, os, pathlib, re, sys
+from PIL import Image, ImageStat
 
 R = pathlib.Path(__file__).resolve().parent.parent
-SRC = pathlib.Path('/var/tmp/nskofilms/frames/warehouse')
+SRC = pathlib.Path(os.environ.get('WALK_SRC', '/var/tmp/nskofilms/frames/warehouse'))   # WALK_SRC: for tests only
 STILLS = pathlib.Path('/var/tmp/nskofilms/review/warehouse')
 PLAN = pathlib.Path('/home/user/nsko/nsko-solutions/films/blender/warehouse/walk_plan.json')
 OUT = R / 'public/media/v5'
-# a placeholder still per stop (the sharper 1280 version where one exists)
-STOP_STILL = {1: 'stop_1_door.png', 2: 'hall_half_lights_still.png', 3: 'stop_3_vigie_still.png', 4: 'stop_4_lagune.png',
-              5: 'stop_5_nightjar.png', 6: 'stop_6_lab_bench.png', 7: 'stop_7_lab_hall.png', 8: 'stop_8_table.png'}
-DEFAULT_PLAN = {'total_frames': 480, 'stops': [
-    {'n': 1, 'arrive_frame': 1, 'leave_frame': 61}, {'n': 2, 'arrive_frame': 103, 'leave_frame': 131},
-    {'n': 3, 'arrive_frame': 152, 'leave_frame': 170}, {'n': 4, 'arrive_frame': 194, 'leave_frame': 212},
-    {'n': 5, 'arrive_frame': 233, 'leave_frame': 252}, {'n': 6, 'arrive_frame': 278, 'leave_frame': 299},
-    {'n': 7, 'arrive_frame': 345, 'leave_frame': 368}, {'n': 8, 'arrive_frame': 446, 'leave_frame': 480}]}
+CACHE = pathlib.Path('/var/tmp/nskofilms/site_cache/walk_luma.json')   # brightness per source frame (path -> [mtime, mean])
+DARK = 3.0                               # mean brightness (0..255) under which a frame counts as unrendered
+# placeholder still per stop, best first (the sharper 1280 still where one exists)
+STOP_STILL = {1: ['ext_door_half_still.png', 'stop_1_door.png'], 2: ['hall_half_lights_still.png', 'stop_2_floor.png'],
+              3: ['stop_3_vigie_still.png', 'stop_3_vigie.png'], 4: ['stop_4_lagune_still.png', 'stop_4_lagune.png'],
+              5: ['stop_5_nightjar_still.png', 'stop_5_nightjar.png'], 6: ['stop_6_lab_bench_still.png', 'stop_6_lab_bench.png'],
+              7: ['stop_7_lab_hall_still.png', 'stop_7_lab_hall.png'], 8: ['stop_8_table_still.png', 'stop_8_table.png']}
+PUSH = 0.06        # slow push-in over a still hold
+THROUGH = 0.30     # extra zoom while walking through a still into the next stop
+DEFAULT_PLAN = {'total_frames': 1200, 'stops': [
+    {'n': 1, 'arrive_frame': 1, 'leave_frame': 130}, {'n': 2, 'arrive_frame': 245, 'leave_frame': 322},
+    {'n': 3, 'arrive_frame': 369, 'leave_frame': 429}, {'n': 4, 'arrive_frame': 484, 'leave_frame': 544},
+    {'n': 5, 'arrive_frame': 590, 'leave_frame': 650}, {'n': 6, 'arrive_frame': 710, 'leave_frame': 775},
+    {'n': 7, 'arrive_frame': 876, 'leave_frame': 945}, {'n': 8, 'arrive_frame': 1122, 'leave_frame': 1200}]}
 
 
 def smooth(x):
@@ -46,17 +59,73 @@ def smooth(x):
     return x * x * (3 - 2 * x)
 
 
+def still_path(n):
+    for name in STOP_STILL.get(n, []):
+        if (STILLS / name).is_file():
+            return STILLS / name
+    return None
+
+
+def luma_cache():
+    try:
+        return json.loads(CACHE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def usable_frames(d, cache):
+    """Rendered frames in d that are not near-black."""
+    if not d.is_dir():
+        return set(), []
+    ok, dark = set(), []
+    for p in sorted(d.glob('f_[0-9][0-9][0-9][0-9].png')):
+        if p.stat().st_size < 1000:
+            continue
+        key, mt = str(p), p.stat().st_mtime
+        if key not in cache or cache[key][0] != mt:
+            try:
+                im = Image.open(p); im.draft('L', (im.width // 8, im.height // 8))
+                cache[key] = [mt, round(ImageStat.Stat(im.convert('L').reduce(4)).mean[0], 2)]
+            except OSError:
+                continue
+        f = int(p.stem[2:])
+        (dark.append(f) if cache[key][1] < DARK else ok.add(f))
+    return ok, dark
+
+
+def covered(real, a, b):
+    """Share of the hold a..b within one frame of a usable frame (frames on twos count as covered)."""
+    n = sum(1 for f in range(a, b + 1) if f in real or (f - 1 in real and f + 1 in real))
+    return n / max(1, b - a + 1)
+
+
 def plan_sources(total, stops, real):
-    """Frame number -> source key, for the frames that have a source of their own."""
+    """Frame number -> source key ('f', frame) or ('s', stop) for frames that have a source of their own."""
     src = {f: ('f', f) for f in real if 1 <= f <= total}
+    still_stops = []
     for s in stops:
         a, b, n = s['arrive_frame'], s['leave_frame'], s['n']
-        if any(a <= f <= b for f in src if src[f][0] == 'f'):
-            continue                                   # the stop is (at least partly) rendered: no placeholder
-        if (STILLS / STOP_STILL.get(n, '')).is_file():
-            for f in range(a, b + 1):
-                src.setdefault(f, ('s', n))
-    return src
+        if covered(real, a, b) >= 0.9 or not still_path(n):
+            continue
+        still_stops.append(n)
+        for f in range(a, b + 1):
+            src[f] = ('s', n)                          # the whole hold, so it never flickers
+    return src, still_stops
+
+
+def zoom_of(key, f, stops):
+    """Zoom for a still layer at frame f: a slow push-in over its hold, then walking through it."""
+    if key[0] != 's':
+        return 1.0
+    i = next(k for k, s in enumerate(stops) if s['n'] == key[1])
+    a, b = stops[i]['arrive_frame'], stops[i]['leave_frame']
+    if f <= a:
+        return 1.0
+    if f <= b:
+        return round(1 + PUSH * (f - a) / max(1, b - a), 4)
+    nxt = stops[i + 1]['arrive_frame'] if i + 1 < len(stops) else b + 1
+    x = min(1.0, (f - b) / max(1, nxt - b))
+    return round(1 + PUSH + THROUGH * x * x, 4)
 
 
 def spec_for(total, src):
@@ -64,8 +133,7 @@ def spec_for(total, src):
     have = sorted(src)
     if not have:
         return None
-    out = []
-    j = 0
+    out, j = [], 0
     for f in range(1, total + 1):
         if f in src:
             out.append((src[f], None, 0.0)); continue
@@ -78,8 +146,10 @@ def spec_for(total, src):
         elif after is None:
             out.append((src[before], None, 0.0))
         else:
-            t = round(smooth((f - before) / (after - before)), 3)
             ka, kb = src[before], src[after]
+            gap = after - before
+            # neighbouring rendered frames (on twos): a plain 50/50 blend; long gaps: hold, then dissolve
+            t = 0.5 if gap == 2 else round(smooth((f - before) / gap), 3)
             if ka == kb or t <= 0:
                 out.append((ka, None, 0.0))
             elif t >= 1:
@@ -94,7 +164,7 @@ def name_of(key):
 
 
 def open_src(key, set_dir):
-    p = set_dir / f'f_{key[1]:04d}.png' if key[0] == 'f' else STILLS / STOP_STILL[key[1]]
+    p = set_dir / f'f_{key[1]:04d}.png' if key[0] == 'f' else still_path(key[1])
     return p, Image.open(p).convert('RGB')
 
 
@@ -103,6 +173,19 @@ def centre_crop_portrait(im):
     cw = round(h * 9 / 16)
     x = (w - cw) // 2
     return im.crop((x, 0, x + cw, h))
+
+
+def portrait_still(n, stops):
+    """A portrait review still of stop n (walk_v_f####.png inside its hold), if there is one."""
+    s = next(s for s in stops if s['n'] == n)
+    best = None
+    for p in STILLS.glob('walk_v_f[0-9][0-9][0-9][0-9].png'):
+        f = int(p.stem[-4:])
+        if s['arrive_frame'] <= f <= s['leave_frame']:
+            w = Image.open(p).width
+            if not best or w > best[0]:
+                best = (w, p)
+    return best[1] if best else None
 
 
 def encode(dst, im, width, quality, force, src_path):
@@ -121,23 +204,31 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--qh', type=int, default=72)
-    ap.add_argument('--qv', type=int, default=70)
+    ap.add_argument('--qv', type=int, default=72)
     a = ap.parse_args()
 
     plan = json.loads(PLAN.read_text()) if PLAN.is_file() else DEFAULT_PLAN
-    total, stops = plan['total_frames'], plan['stops']
+    total, stops = plan['total_frames'], sorted(plan['stops'], key=lambda s: s['n'])
 
-    def real_frames(d):
-        return {int(p.stem[2:]) for p in d.glob('f_[0-9][0-9][0-9][0-9].png')} if d.is_dir() else set()
+    cache = luma_cache()
+    real_h, dark_h = usable_frames(SRC / 'walk_h', cache)
+    real_v, dark_v = usable_frames(SRC / 'walk_v', cache)
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    CACHE.write_text(json.dumps(cache))
 
-    real_h, real_v = real_frames(SRC / 'walk_h'), real_frames(SRC / 'walk_v')
-    src_h = plan_sources(total, stops, real_h)
+    src_h, still_h = plan_sources(total, stops, real_h)
     spec_h = spec_for(total, src_h)
     if spec_h is None:
         sys.exit('no walk frames and no stop stills found: nothing to build')
 
-    manifest = {'total': total, 'fps': plan.get('fps', 24), 'stops': [{'n': s['n'], 'arrive': s['arrive_frame'], 'leave': s['leave_frame']} for s in stops], 'sets': {}}
+    manifest = {'total': total, 'fps': plan.get('fps', 24),
+                'stops': [{'n': s['n'], 'arrive': s['arrive_frame'], 'leave': s['leave_frame']} for s in stops], 'sets': {}}
     made = 0
+
+    def entry(ia, ib, t, za, zb):
+        if ib < 0 and za == 1.0:
+            return ia
+        return [ia, ib, t, za, zb]
 
     # desktop set
     files_h, idx_h, frames_h = [], {}, []
@@ -148,32 +239,52 @@ def main():
             made += encode(OUT / 'walk_h' / name_of(key), im, 1280, a.qh, a.force, p)
             idx_h[key] = len(files_h); files_h.append(name_of(key))
         return idx_h[key]
-    for ka, kb, t in spec_h:
-        frames_h.append(use_h(ka) if kb is None else [use_h(ka), use_h(kb), t])
-    manifest['sets']['h'] = {'dir': '/media/v5/walk_h/', 'aspect': 16 / 9, 'files': files_h, 'frames': frames_h, 'rendered': len(real_h), 'placeholder_stops': sorted({k[1] for k in idx_h if k[0] == 's'})}
+    for f, (ka, kb, t) in enumerate(spec_h, start=1):
+        frames_h.append(entry(use_h(ka), use_h(kb) if kb else -1, t, zoom_of(ka, f, stops), zoom_of(kb, f, stops) if kb else 1.0))
+    manifest['sets']['h'] = {'dir': '/media/v5/walk_h/', 'aspect': 16 / 9, 'files': files_h, 'frames': frames_h,
+                             'rendered': len(real_h), 'dark_ignored': len(dark_h), 'placeholder_stops': still_h}
 
-    # phone set: a real portrait frame where one exists, else a centre crop of the desktop source
+    # phone set (same timeline): real portrait frame > portrait still of that stop > centre crop of the desktop source
+    src_v, still_v = plan_sources(total, stops, real_v)
+    spec_v = spec_for(total, src_v) if real_v else None
     files_v, idx_v, frames_v = [], {}, []
-    def use_v(key, real):
+    crops = set()
+    def use_v(key):
         nonlocal made
-        k2 = ('v',) + key[1:] if real else ('c',) + key
-        if k2 not in idx_v:
-            if real:
-                p = SRC / 'walk_v' / f'f_{key[1]:04d}.png'; im = Image.open(p).convert('RGB'); nm = f'f{key[1]:04d}.webp'
+        if key[0] == 'f' and key[1] in real_v:
+            k2, p = ('v', key[1]), SRC / 'walk_v' / f'f_{key[1]:04d}.png'; nm = f'f{key[1]:04d}.webp'
+            im = None
+        elif key[0] == 's' and portrait_still(key[1], stops):
+            p = portrait_still(key[1], stops)
+            sp = still_path(key[1]); crop_w = round(Image.open(sp).height * 9 / 16)
+            if Image.open(p).width > crop_w:
+                k2, nm, im = ('ps', key[1]), f'pstop{key[1]}.webp', None
             else:
-                p, im = open_src(key, SRC / 'walk_h'); im = centre_crop_portrait(im); nm = 'c' + name_of(key)
+                p = None
+        else:
+            p = None
+        if p is None:
+            k2 = ('c',) + key; nm = 'c' + name_of(key)
+        if k2 not in idx_v:
+            if k2[0] == 'c':
+                p, im = open_src(key, SRC / 'walk_h'); im = centre_crop_portrait(im); crops.add(nm)
                 if im.height < 720:                     # small placeholder stills: bring up to the crop size
                     im = im.resize((round(720 * im.width / im.height), 720), Image.LANCZOS)
+            else:
+                im = Image.open(p).convert('RGB')
             made += encode(OUT / 'walk_v' / nm, im, 720, a.qv, a.force, p)
             idx_v[k2] = len(files_v); files_v.append(nm)
         return idx_v[k2]
-    for f, (ka, kb, t) in enumerate(spec_h, start=1):
-        if f in real_v:
-            frames_v.append(use_v(('f', f), True))
-        else:
-            frames_v.append(use_v(ka, False) if kb is None else [use_v(ka, False), use_v(kb, False), t])
-    manifest['sets']['v'] = {'dir': '/media/v5/walk_v/', 'aspect': 9 / 16, 'files': files_v, 'frames': frames_v, 'rendered': len(real_v),
-                             'note': 'real portrait frames' if len(real_v) >= total else f'{len(real_v)} real portrait frames; the rest are centre crops of the desktop walk'}
+    for f in range(1, total + 1):
+        ka, kb, t = (spec_v or spec_h)[f - 1]
+        if spec_v is None and f in real_v:
+            ka, kb, t = ('f', f), None, 0.0
+        frames_v.append(entry(use_v(ka), use_v(kb) if kb else -1, t, zoom_of(ka, f, stops), zoom_of(kb, f, stops) if kb else 1.0))
+    manifest['sets']['v'] = {'dir': '/media/v5/walk_v/', 'aspect': 9 / 16, 'files': files_v, 'frames': frames_v,
+                             'rendered': len(real_v), 'dark_ignored': len(dark_v), 'crops': len(crops),
+                             'placeholder_stops': still_v if spec_v else still_h,
+                             'note': 'real portrait frames' if len(real_v) >= total * 0.5 and not crops
+                             else f'{len(real_v)} real portrait frames; {len(crops)} files are centre crops of the desktop walk (soft)'}
 
     # drop files that are no longer referenced (old placeholders, old crops)
     removed = 0
@@ -184,8 +295,8 @@ def main():
 
     (OUT / 'walk.json').write_text(json.dumps(manifest, separators=(',', ':')))
     size = lambda sub: sum(p.stat().st_size for p in (OUT / sub).glob('*.webp'))
-    print(f"walk_h: {len(real_h)}/{total} rendered, {len(files_h)} files, {size('walk_h') / 1e6:.1f} MB; placeholder stops {manifest['sets']['h']['placeholder_stops']}")
-    print(f"walk_v: {len(real_v)}/{total} rendered, {len(files_v)} files, {size('walk_v') / 1e6:.1f} MB")
+    print(f"walk_h: {len(real_h)}/{total} usable ({len(dark_h)} near-black ignored), {len(files_h)} files, {size('walk_h') / 1e6:.1f} MB; still stops {still_h}")
+    print(f"walk_v: {len(real_v)}/{total} usable ({len(dark_v)} near-black ignored), {len(files_v)} files ({len(crops)} crops), {size('walk_v') / 1e6:.1f} MB")
     print(f'encoded {made}, removed {removed}; manifest {OUT / "walk.json"}')
 
 

@@ -180,14 +180,15 @@ def home():
     s3 = f'''<section class="stop hold" id="vigie" data-stop="3" style="--h:190vh" aria-labelledby="t-vigie"><div class="cap"><div class="bay">
 <div class="panel"><p class="k">03 · Bay one · NSKO Vigie</p><h2 class="t s" id="t-vigie">One live view of the world.</h2></div>
 <div class="screen" data-vigie="/vigie/?embed=1">{img('vigie', 'The NSKO Vigie globe', '(min-width: 900px) 640px, 100vw')}
-<span class="chip">Simulated data</span><button class="btn turn" type="button" aria-pressed="false">Drag to turn it</button></div></div></div></section>'''
+<span class="chip">Simulated data</span><p class="credit">Imagery: NASA Blue Marble · Airports: OurAirports</p></div>
+<div class="prod-row"><button class="btn turn" type="button" aria-pressed="false">Turn the globe</button></div></div></div></section>'''
     s4 = f'''<section class="stop hold" id="lagune" data-stop="4" aria-labelledby="t-lagune"><div class="cap"><div class="bay">
 <div class="panel"><p class="k">04 · Bay two · NSKO Lagune</p><h2 class="t s" id="t-lagune">It cleans. It learns.</h2></div>
-<div class="prod">{img('lagune', 'NSKO Lagune, a white water-cleaning robot, floating on dark water', '(min-width: 900px) 640px, 100vw')}<span class="chip">Concept</span></div></div></div></section>'''
+<div class="prod">{img('lagune', 'NSKO Lagune, a white water-cleaning robot, in its glass water tank in the warehouse', '(min-width: 900px) 640px, 100vw')}<span class="chip">Concept</span></div></div></div></section>'''
     s5 = f'''<section class="stop hold" id="nightjar" data-stop="5" style="--h:190vh" aria-labelledby="t-nightjar"><div class="cap"><div class="bay">
 <div class="panel"><p class="k">05 · Bay three · NSKO Nightjar</p><h2 class="t s" id="t-nightjar">Built for the dark.</h2>
 <div class="prod-row"><button class="btn" type="button" data-apart aria-controls="nj" aria-pressed="false">Tap to break it apart</button></div></div>
-<div class="prod" id="nj">{img('nightjar', 'NSKO Nightjar, a white four-rotor drone, hovering', '(min-width: 900px) 640px, 100vw', 'whole')}{img('nightjar-apart', 'NSKO Nightjar broken apart into its parts', '(min-width: 900px) 640px, 100vw', 'apart')}<span class="chip">Concept</span></div></div></div></section>'''
+<div class="prod" id="nj">{img('nightjar', 'NSKO Nightjar, a white four-rotor drone, hovering over its landing pad', '(min-width: 900px) 640px, 100vw', 'whole')}{img('nightjar-apart', 'NSKO Nightjar broken apart into its parts', '(min-width: 900px) 640px, 100vw', 'apart')}<span class="chip">Concept</span></div></div></div></section>'''
     cards = ''.join(f'<li><h3 class="din">{e(n)}</h3><p>{e(line)}</p><p class="from">Consultation from {gbp(consult_from(n))} <span>· 60 minutes</span></p></li>' for n, line in FOUR)
     s6 = f'''<section class="stop room" id="build" data-stop="6" aria-labelledby="t-build"><div class="room-in"><div class="panel">
 <p class="k">06 · The lab bench</p><h2 class="t s" id="t-build">What we build</h2>

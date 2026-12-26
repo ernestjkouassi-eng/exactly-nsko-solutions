@@ -39,17 +39,31 @@ def webp(src, dst, widths, q=74):
 
 def main():
     report = {}
-    # products (stops 4 and 5)
+    # products (stops 4 and 5). BRIEF s10: "Lagune in a glass water tank", "Nightjar hovers". Use the film shots that
+    # show exactly that, in the warehouse: Nightjar s12 (Lagune inside its tank, crop to the tank) and Nightjar s04
+    # (hovering over its pad). The full-size film frame is used once the queue has rendered it, else the review shot.
+    def film_frame(shot, f):
+        return first(NF / f'frames/nightjar/{shot}_h/f_{f:04d}.png', NF / f'review/nightjar/shots/{shot}_h_f{f:04d}.png')
     prod = {
-        'lagune': first(NF / 'review/lagune/water_still.png', NF / 'ref/lagune_ref.png'),
-        'nightjar': first(NF / 'review/nightjar/hero_still.png', NF / 'ref/nightjar_ref.png'),
+        'lagune': film_frame('s12', 1080) or first(NF / 'review/lagune/water_still.png', NF / 'ref/lagune_ref.png'),
+        'nightjar': film_frame('s04', 260) or first(NF / 'review/nightjar/hero_still.png', NF / 'ref/nightjar_ref.png'),
         'nightjar-apart': first(NF / 'review/nightjar/exploded_still.png'),
         # poster for bay one until the live globe loads: a screenshot of /vigie/?embed=1 (Playwright, 960x720)
         'vigie': first(NF / 'review/site/vigie_poster.png'),
     }
+    # crop boxes (fractions of the frame) so the subject fills the bay picture
+    CROP = {'lagune': (0.265, 0.0, 0.89, 0.70)}
     for k, p in prod.items():
         if p:
-            report[k] = [str(n.relative_to(R / 'public')) for n, _ in webp(p, OUT / 'prod' / k, (640, 960) if k == 'vigie' else (640, 1280))]
+            src = p
+            if k in CROP and 'nightjar' in str(p):
+                im = Image.open(p).convert('RGB'); W, H = im.size; c = CROP[k]
+                src = OUT / 'prod' / f'_{k}_crop.png'; src.parent.mkdir(parents=True, exist_ok=True)
+                im.crop((round(c[0] * W), round(c[1] * H), round(c[2] * W), round(c[3] * H))).save(src)
+            report[k] = [str(n.relative_to(R / 'public')) for n, _ in webp(src, OUT / 'prod' / k, (640, 960) if k == 'vigie' else (640, 1280))]
+            report[k].append('source: ' + str(p))
+            if src != p:
+                src.unlink()
 
     # the ten Lab bays: the 3D Lab model still if rendered, else the concept picture
     for n in LAB:

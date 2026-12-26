@@ -9,6 +9,9 @@ The Vigie build expects to sit at the site root (/assets, /textures, /fonts, /br
   - adds the NSKO N the build looks for at /brand/nsko-n.svg (missing from dist/brand);
   - adds pause.js, so the home page can stop the globe drawing when bay one is off screen
     (the page posts {vigie: 'pause'} / {vigie: 'play'}; same origin only);
+  - adds embed.css: in embed mode (?embed=1, bay one) text no longer shrinks with the frame. The imagery and data
+    credit sits on a solid strip at 14px (a condition of using the data), the wordmark sits on a solid panel, the
+    Simulated data chip is 14px, and the film-only words and logo ending are hidden (the page has its own heading);
   - leaves out Land (dist/land, 5 MB of satellite pictures): /vigie/?layer=land opens NSKO Land from
     /lab/land/app/ instead (published, with WebP pictures, by scripts/v5_lab.py). The embed hides the controls.
 """
@@ -38,6 +41,21 @@ PAUSE_JS = """// Lets the NSKO home page pause this globe when bay one is off sc
 })();
 """
 
+EMBED_CSS = """/* NSKO site: readable text when the globe is embedded in bay one (?embed=1). Never smaller than 14px. */
+body.embed #brand { top: 8px; left: 8px; transform: none; gap: 8px; padding: 6px 10px; border-radius: 8px;
+  background: rgba(11, 11, 13, 0.92); border: 1px solid rgba(140, 149, 160, 0.35); }
+body.embed #logo { height: 16px; }
+body.embed .wordmark { font-size: 14px; letter-spacing: 0.18em; text-shadow: none; }
+body.embed #status { top: 8px; right: 8px; left: auto; transform: none; font-size: 14px; line-height: 1.2; padding: 6px 10px;
+  background: rgba(11, 11, 13, 0.92); color: #F0F0FA; border-color: rgba(140, 149, 160, 0.6); }
+body.embed #credit { left: 0; right: 0; bottom: 0; top: auto; transform: none; padding: 6px 10px; text-align: left;
+  font-size: 14px; line-height: 1.4; letter-spacing: 0; white-space: normal; color: #E9EAEC; background: #0B0B0D;
+  border-top: 1px solid rgba(140, 149, 160, 0.35); text-shadow: none; opacity: 1 !important; }
+body.embed #credit:empty { display: none; }
+body.embed #word, body.embed #sub, body.embed #ending { display: none; }
+@media (max-width: 420px) { body.embed .wordmark { letter-spacing: 0.12em; } }
+"""
+
 
 def main():
     if OUT.exists():
@@ -52,6 +70,10 @@ def main():
     html = (OUT / 'index.html').read_text()
     html = html.replace('<script type="module"', f'<script src="{BASE}/pause.js"></script>\n    <script type="module"', 1)
     (OUT / 'index.html').write_text(html)
+    html = (OUT / 'index.html').read_text()
+    html = html.replace('</head>', f'<link rel="stylesheet" href="{BASE}/embed.css">\n  </head>', 1)
+    (OUT / 'index.html').write_text(html)
+    (OUT / 'embed.css').write_text(EMBED_CSS)
     (OUT / 'pause.js').write_text(PAUSE_JS)
     (OUT / 'brand').mkdir(exist_ok=True)
     shutil.copy2(LOGO, OUT / 'brand/nsko-n.svg')

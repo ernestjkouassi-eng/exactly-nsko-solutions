@@ -1,19 +1,23 @@
 {
  "lagune": [
   "media/v5/prod/lagune-640.webp",
-  "media/v5/prod/lagune-1280.webp"
+  "media/v5/prod/lagune-1280.webp",
+  "source: /var/tmp/nskofilms/review/nightjar/shots/s12_h_f1080.png"
  ],
  "nightjar": [
   "media/v5/prod/nightjar-640.webp",
-  "media/v5/prod/nightjar-1280.webp"
+  "media/v5/prod/nightjar-1280.webp",
+  "source: /var/tmp/nskofilms/review/nightjar/shots/s04_h_f0260.png"
  ],
  "nightjar-apart": [
   "media/v5/prod/nightjar-apart-640.webp",
-  "media/v5/prod/nightjar-apart-1280.webp"
+  "media/v5/prod/nightjar-apart-1280.webp",
+  "source: /var/tmp/nskofilms/review/nightjar/exploded_still.png"
  ],
  "vigie": [
   "media/v5/prod/vigie-640.webp",
-  "media/v5/prod/vigie-960.webp"
+  "media/v5/prod/vigie-960.webp",
+  "source: /var/tmp/nskofilms/review/site/vigie_poster.png"
  ],
  "lab/robotics": [
   "media/v5/lab/robotics-480.webp",
@@ -65,5 +69,5 @@
   "media/v5/lab/orbit-800.webp",
   "source: 3D Lab model still"
  ],
- "og": "media/v5/og.jpg from /var/tmp/nskofilms/frames/warehouse/walk_h/f_0040.png"
+ "og": "media/v5/og.jpg from /var/tmp/nskofilms/review/warehouse/ext_door_half_still.png"
 }

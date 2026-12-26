@@ -44,7 +44,8 @@
   // ---------- frames ----------
   // file state: undefined = not wanted yet, 'q' = queued, 'l' = loading, Image = ready
   const imgs = new Map(); let queue = [], inflight = 0, progressive = false;
-  const fileOf = (f) => { const e = set.frames[clamp(Math.round(f), 1, total) - 1]; return Array.isArray(e) ? e : [e, -1, 0]; };
+  // a frame is a file index, or [a, b, t, za, zb]: file a at zoom za, file b on top at opacity t and zoom zb (stills push in)
+  const fileOf = (f) => { const e = set.frames[clamp(Math.round(f), 1, total) - 1]; return Array.isArray(e) ? [e[0], e[1], e[2], e[3] || 1, e[4] || 1] : [e, -1, 0, 1, 1]; };
   const ready = (i) => { const v = imgs.get(i); return v && typeof v === 'object' ? v : null; };
   function want(i) { if (i >= 0 && !imgs.has(i)) { imgs.set(i, 'q'); queue.push(i); pump(); } }
   function pump() {
@@ -83,19 +84,19 @@
     cw = Math.round(innerWidth * dpr); ch = Math.round(innerHeight * dpr);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; dirty = true; }
   }
-  function cover(im, alpha) {
-    const sw = im.naturalWidth, sh = im.naturalHeight, s = Math.max(cw / sw, ch / sh);
+  function cover(im, alpha, z = 1) {
+    const sw = im.naturalWidth, sh = im.naturalHeight, s = Math.max(cw / sw, ch / sh) * (reduced ? 1 : z);
     const dw = sw * s, dh = sh * s;
     ctx.globalAlpha = alpha; ctx.drawImage(im, (cw - dw) / 2, (ch - dh) / 2, dw, dh); ctx.globalAlpha = 1;
   }
   function draw(f) {
-    const [a, b, t] = fileOf(f);
+    const [a, b, t, za, zb] = fileOf(f);
     const A = ready(a) || nearestLoaded(f);
     if (!A) return false;
     ctx.fillStyle = '#0B0B0D'; ctx.fillRect(0, 0, cw, ch);
-    cover(A, 1);
+    cover(A, 1, ready(a) ? za : 1);
     const B = b >= 0 && ready(b);
-    if (B && t > 0) cover(B, t);
+    if (B && t > 0) cover(B, t, zb);
     if (!film.classList.contains('ready')) film.classList.add('ready');
     return !!ready(a) && (b < 0 || !!B);
   }
@@ -127,7 +128,7 @@
     let target = frameAtY(y);
     if (reduced) { const s = M.stops[k] || M.stops[0]; target = s.arrive; }
     const d = target - cur;
-    if (reduced || Math.abs(d) > 60) cur = target;
+    if (reduced || Math.abs(d) > total / 8) cur = target;
     else cur += d * (1 - Math.pow(1 - 0.16, dt * 60));
     if (Math.abs(target - cur) < 0.02) cur = target;
     const f = Math.round(cur);
@@ -140,12 +141,15 @@
     requestAnimationFrame(tick);
   }
 
-  // ---------- bay one: the live Vigie globe (loaded when you get close, paused when you leave) ----------
+  // ---------- bay one: the live Vigie globe ----------
+  // Big screens load it when you get close; phones show the poster until you tap (it is a 1.3 MB app), and it is
+  // paused whenever bay one is off screen. "Turn the globe" lets the globe take your finger; "Done" gives scrolling back.
   const screen = $('.screen[data-vigie]');
   if (screen) {
-    const btn = $('.turn', screen), i3 = stops.findIndex((s) => s.contains(screen));
+    const btn = $('.turn', screen.parentNode) || $('.turn', screen), i3 = stops.findIndex((s) => s.contains(screen));
     let frame = null, playing = false, live = false;
     const saveData = navigator.connection && navigator.connection.saveData;
+    const autoload = () => innerWidth >= 900 && !saveData;
     const load = () => {
       if (frame) return;
       frame = document.createElement('iframe');
@@ -157,33 +161,37 @@
     const post = (m) => { try { frame && frame.contentWindow && frame.contentWindow.postMessage({vigie: m}, location.origin); } catch (e) {} };
     const setLive = (on) => {
       live = on; screen.classList.toggle('live', on);
-      btn.textContent = on ? 'Done turning' : 'Drag to turn it';
+      btn.textContent = on ? 'Done' : 'Turn the globe';
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (frame) frame.tabIndex = on ? 0 : -1;
     };
-    btn.addEventListener('click', () => { load(); setLive(!live); });
+    const toggle = () => { load(); if (!playing && frame) { post('play'); playing = true; } setLive(!live); };
+    btn.addEventListener('click', toggle);
+    screen.addEventListener('click', (e) => { if (!live && e.target !== btn) toggle(); });   // tap the picture too
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && live) { setLive(false); btn.focus(); } });
     globe = {
       near(y) {
         const r = stopRange[i3]; if (!r) return;
         const close = y > r[0] - vh * 1.2 && y < r[1] + vh * 0.6;
-        if (close && !saveData) load();
+        if (close && autoload()) load();
         if (!frame) return;
-        if (close && !playing) { post('play'); playing = true; }
+        if (close && !playing && (live || autoload())) { post('play'); playing = true; }
         if (!close && playing) { post('pause'); playing = false; if (live) setLive(false); }
       },
     };
   }
 
-  // ---------- bay three: tap Nightjar and it breaks apart ----------
+  // ---------- bay three: tap Nightjar (the button or the picture) and it breaks apart ----------
   $$('[data-apart]').forEach((b) => {
     const box = document.getElementById(b.getAttribute('aria-controls'));
-    b.addEventListener('click', () => {
+    const flip = () => {
       const on = !box.classList.contains('is-apart');
       box.classList.toggle('is-apart', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.textContent = on ? 'Put it back together' : 'Tap to break it apart';
-    });
+    };
+    b.addEventListener('click', flip);
+    box.addEventListener('click', flip);   // the picture is a pointer target too; the button stays the keyboard control
   });
 
   // ---------- the plan (menu) ----------

@@ -115,7 +115,7 @@ function wire() {
     if (!(await upd('portfolio_requests', 'id', p.id, {state: 'approved', decided_at: new Date().toISOString()}))) return;
     if (!DEMO) sb.rpc('log_event', {p_action: 'send_pack_approved', p_detail: {id: p.id}});
     p.state = 'approved'; room('portfolio'); openOffice(D);
-    location.href = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent('NSKO Prototype Lab portfolio pack')}&body=${encodeURIComponent(`Hello ${p.name},\n\nThank you for asking about the NSKO Prototype Lab. Here is the portfolio pack:\nhttps://nskosolutions.co.uk/media/v42/nsko-portfolio-pack.pdf\n\nBuilt by NSKO.`)}`; });
+    location.href = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent('NSKO Prototype Lab portfolio pack')}&body=${encodeURIComponent(`Hello ${p.name},\n\nThank you for asking about the NSKO Prototype Lab. We will send you the portfolio pack by reply.\n\nBuilt by NSKO.`)}`; });
   $$('[data-file]', b).forEach(x => x.onclick = async () => { const {data, error} = await sb.storage.from('briefs').createSignedUrl(x.dataset.file, 300); if (error) return alert(error.message); window.open(data.signedUrl, '_blank', 'noopener'); });
 }
 function demoData() { // local layout preview only (localhost + ?preview). Placeholder rows, never shipped as real data.

@@ -48,8 +48,9 @@ async function timed(fn) {
 
 async function health(req, env, url) {
   const live = 'https://nskosolutions.co.uk';
-  const liveChecks = [['Home page', '/'], ['Main stylesheet', '/css/site.css'], ['Main script', '/js/main.js'], ['Inter font', '/fonts/Inter.woff2'], ['robots.txt', '/robots.txt']];
-  const localChecks = [['Home page', '/'], ['Main stylesheet', '/css/site.css'], ['Inter font', '/fonts/Inter.woff2']];
+  // v5 files (the warehouse walk). Hashed CSS/JS names change on every build, so check the fixed ones.
+  const liveChecks = [['Home page', '/'], ['Walk manifest', '/media/v5/walk.json'], ['Services page', '/services/'], ['Inter font', '/fonts/v5/Inter-400.woff2'], ['robots.txt', '/robots.txt']];
+  const localChecks = [['Home page', '/'], ['Walk manifest', '/media/v5/walk.json'], ['Inter font', '/fonts/v5/Inter-400.woff2']];
   const [liveRes, localRes] = await Promise.all([
     Promise.all(liveChecks.map(([name, path]) => timed(() => fetch(live + path, {signal: AbortSignal.timeout(8000), headers: {'user-agent': 'NSKO-HQ-health-check'}})).then(r => ({name, url: live + path, ...r})))),
     Promise.all(localChecks.map(([name, path]) => timed(() => env.ASSETS.fetch(new Request(url.origin + path))).then(r => ({name, url: path, ...r})))),

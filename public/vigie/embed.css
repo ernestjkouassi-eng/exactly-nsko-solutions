@@ -1,0 +1,13 @@
+/* NSKO site: readable text when the globe is embedded in bay one (?embed=1). Never smaller than 14px. */
+body.embed #brand { top: 8px; left: 8px; transform: none; gap: 8px; padding: 6px 10px; border-radius: 8px;
+  background: rgba(11, 11, 13, 0.92); border: 1px solid rgba(140, 149, 160, 0.35); }
+body.embed #logo { height: 16px; }
+body.embed .wordmark { font-size: 14px; letter-spacing: 0.18em; text-shadow: none; }
+body.embed #status { top: 8px; right: 8px; left: auto; transform: none; font-size: 14px; line-height: 1.2; padding: 6px 10px;
+  background: rgba(11, 11, 13, 0.92); color: #F0F0FA; border-color: rgba(140, 149, 160, 0.6); }
+body.embed #credit { left: 0; right: 0; bottom: 0; top: auto; transform: none; padding: 6px 10px; text-align: left;
+  font-size: 14px; line-height: 1.4; letter-spacing: 0; white-space: normal; color: #E9EAEC; background: #0B0B0D;
+  border-top: 1px solid rgba(140, 149, 160, 0.35); text-shadow: none; opacity: 1 !important; }
+body.embed #credit:empty { display: none; }
+body.embed #word, body.embed #sub, body.embed #ending { display: none; }
+@media (max-width: 420px) { body.embed .wordmark { letter-spacing: 0.12em; } }

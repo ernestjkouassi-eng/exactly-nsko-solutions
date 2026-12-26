@@ -45,5 +45,8 @@ Obsidian; the board's purple tile was a screenshot purple (#6840D0-ish), replace
 - One purple thing on screen at a time. Purple is never used for words on black.
 - Logo ending for every film: `blender/logo/ending.py` (3 s), words added by `edit/logo_text.py`
   (wordmark, "Complex made real.", nskosolutions.co.uk). 8 s reveal reel: `blender/logo/reveal8.py`.
+- Finished clips (ProRes 422 HQ): `/var/tmp/nskofilms/out/logo_end_h.mov` (1920x1080), `logo_end_v.mov`
+  (1080x1920), `logo_reveal8_v.mov` (1080x1920, 8 s). `edit/logo_after_queue.sh` waits for the render queue and
+  makes them; to redo by hand: `python3 edit/logo_text.py end_h` (or `end_v`, `reveal8_v`).
 - The logo shots use the Khronos PBR Neutral view (`blender/logo/logolook.py`), not AgX: under AgX the dash
   cannot come out as brand purple. Measured on renders: dash RGB(123-126, 58-59, 239-240), target #7B3FF0.

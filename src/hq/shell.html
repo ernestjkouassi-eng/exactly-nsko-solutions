@@ -14,7 +14,7 @@
 @font-face{font-family:'JetBrains Mono';src:url(/fonts/JetBrainsMono-500.woff2) format('woff2');font-weight:500;font-display:swap}
 @font-face{font-family:'JetBrains Mono';src:url(/fonts/JetBrainsMono-600.woff2) format('woff2');font-weight:600;font-display:swap}
 :root{
-  --obsidian:#0A0A0B;--graphite:#1C1D21;--steel:#8A8F98;--mist:#E7E8EA;--paper:#F5F5F2;--white:#FFFFFF;--orange:#E8541A;--live:#E5241B;
+  --obsidian:#0A0A0B;--graphite:#1C1D21;--steel:#8A8F98;--mist:#E7E8EA;--paper:#F5F5F2;--white:#FFFFFF;--orange:#7B3FF0;--live:#E5241B;
   --bg:var(--paper);--surface:var(--white);--surface-2:#FAFAF8;--ink:var(--obsidian);--muted:#5C6068;--rule:var(--mist);--rule-2:#D6D8DB;
   --btn:var(--obsidian);--btn-ink:var(--white);--chip:#EFEFEC;
   --floor:#ECECE8;--floor-line:#DCDDD9;--wall:#E2E3E0;--desk-t:#FFFFFF;--desk-l:#D9DADB;--desk-r:#C4C6C9;--mon:#1C1D21;--scr-idle:#3A3C42;--scr-done:#8A8F98;--scr-queued:#5C6068;--label:#0A0A0B;
@@ -262,7 +262,7 @@ main{padding:32px 40px 64px;min-width:0;max-width:1240px}
 </style>
 </head>
 <body data-mode="__MODE__">
-<svg width="0" height="0" class="sr" aria-hidden="true"><defs><symbol id="nsym" viewBox="0 0 100 100"><rect fill="currentColor" x="0" y="0" width="22" height="100"/><polygon fill="#E8541A" points="26,0 56,0 58.88,16 28.88,16"/><polygon fill="currentColor" points="29.96,22 59.96,22 74,100 44,100"/><rect fill="currentColor" x="78" y="0" width="22" height="100"/></symbol></defs></svg>
+<svg width="0" height="0" class="sr" aria-hidden="true"><defs><symbol id="nsym" viewBox="0 0 100 100"><rect fill="currentColor" x="0" y="0" width="22" height="100"/><polygon fill="currentColor" points="26,0 56,0 58.88,16 28.88,16"/><polygon fill="currentColor" points="29.96,22 59.96,22 74,100 44,100"/><rect fill="currentColor" x="78" y="0" width="22" height="100"/></symbol></defs></svg>
 
 <!-- SETUP: shown when HQ_PASSWORD is not set yet -->
 <div class="gate m-setup">
@@ -676,7 +676,7 @@ main{padding:32px 40px 64px;min-width:0;max-width:1240px}
   }
   function renderTeam() {
     var el = clear($('p-team'));
-    add(el, head('Team', 'The office', 'Ten AI agents, one desk each. Orange screens are working now. Choose a desk to see what it is doing.' + (S.teamUpdated ? ' Last updated ' + fmtDay(S.teamUpdated) + '.' : '')));
+    add(el, head('Team', 'The office', 'Ten AI agents, one desk each. Purple screens are working now. Choose a desk to see what it is doing.' + (S.teamUpdated ? ' Last updated ' + fmtDay(S.teamUpdated) + '.' : '')));
     if (!S.team) { add(el, h('div', {class: 'skel'})); return; }
     if (!S.team.length) { add(el, emptyCard('No agents listed', 'The team list lives in hq/status.json. Add agents there and redeploy.')); return; }
     if (!S.desk) S.desk = (S.team.filter(function (a) { return a.status === 'Working'; })[0] || S.team[0]).id;
