@@ -50,7 +50,7 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
     if (isPreview(p)) return previewGate(req, env, url);                  // private, invite-only demo
-    if (isKairos(p)) return kairosGate(req, env, url);                    // House of Kairos, private until its owner opens it
+    if (isKairos(p, url.hostname)) return kairosGate(req, env, url);                    // House of Kairos, private until its owner opens it
     if (p === '/api/contact') return contact(req, env);
     if (p === '/api/brief') return intake(req, env, 'brief');
     if (p === '/api/portfolio') return intake(req, env, 'portfolio');

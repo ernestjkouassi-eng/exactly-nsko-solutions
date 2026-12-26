@@ -4,6 +4,8 @@
 // Old versions stay in git history, so anyone who has had a code can always open what was pushed while it was in use. A new code (new folder, run
 // lock.mjs again) protects later versions only. Safety rests on the code being 16 or more random characters; the limit on tries is only a courtesy.
 const PREFIX = '/preview/kairos-e14fc46751';
+// On its own domain the house stands at the top of the address; on nskosolutions.co.uk it stays under PREFIX. The files are the same.
+const HOST = 'houseofkairoslondon.com', own = h => h === HOST || h === 'www.' + HOST;
 const COOKIE = 'hok_pass', MAX_TRIES = 10, DAYS = 30;
 const OPEN = { 'k.svg': 'image/svg+xml', 'text.woff2': 'font/woff2', 'display.woff2': 'font/woff2', 'icon.png': 'image/png' };
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', glb: 'model/gltf-binary', bin: 'application/octet-stream' };
@@ -29,8 +31,8 @@ async function keys(env, url, code) {
   return seen = { code, files, names };
 }
 
-function page(msg, status) {
-  const o = PREFIX + '/open/';
+function page(msg, status, B) {
+  const o = B + '/open/';
   return new Response(`<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#181818"><title>House of Kairos</title><link rel="icon" href="${o}icon.png">
 <style>
 @font-face{font-family:D;src:url(${o}display.woff2) format("woff2");font-display:swap}@font-face{font-family:T;src:url(${o}text.woff2) format("woff2");font-display:swap}
@@ -43,38 +45,40 @@ button{width:100%;height:52px;margin-top:14px;border:0;border-radius:0;backgroun
 input:focus-visible,button:focus-visible{outline:2px solid #EFE6D8;outline-offset:3px}button:active{background:#B8955B}
 .err{color:#F0A48F;font-size:15px;margin:14px 0 0;min-height:22px}
 </style></head><body><main><img src="${o}k.svg" alt=""><h1>House of Kairos</h1><p>The house is closed for now.</p>
-<form method="post" action="${PREFIX}/_enter" autocomplete="off"><label for="c">Your code</label><input id="c" name="code" required autofocus autocapitalize="characters" autocorrect="off" spellcheck="false"><button>Open the door</button><div class="err" role="alert">${msg}</div></form></main></body></html>`, { status, headers: head({ 'content-type': 'text/html; charset=utf-8', 'content-security-policy': PAGE_CSP }) });
+<form method="post" action="${B}/_enter" autocomplete="off"><label for="c">Your code</label><input id="c" name="code" required autofocus autocapitalize="characters" autocorrect="off" spellcheck="false"><button>Open the door</button><div class="err" role="alert">${msg}</div></form></main></body></html>`, { status, headers: head({ 'content-type': 'text/html; charset=utf-8', 'content-security-policy': PAGE_CSP }) });
 }
 
-export const isKairos = p => p === PREFIX || p.startsWith(PREFIX + '/');
+export const isKairos = (p, h) => own(h) || p === PREFIX || p.startsWith(PREFIX + '/');
 
 // a hiccup in the file store is not a wrong code: say so, count nothing, and let the browser try again
 export async function kairosGate(req, env, url) {
-  try { return await gate(req, env, url); } catch { return req.method === 'POST' ? page('Please try again in a moment.', 503) : new Response('Please try again in a moment.', { status: 503, headers: head({ 'content-type': 'text/plain; charset=utf-8', 'retry-after': '5' }) }); }
+  if (url.hostname === 'www.' + HOST) return Response.redirect('https://' + HOST + url.pathname + url.search, 301);
+  const B = own(url.hostname) ? '' : PREFIX;
+  try { return await gate(req, env, url, B); } catch { return req.method === 'POST' ? page('Please try again in a moment.', 503, B) : new Response('Please try again in a moment.', { status: 503, headers: head({ 'content-type': 'text/plain; charset=utf-8', 'retry-after': '5' }) }); }
 }
 
-async function gate(req, env, url) {
-  const go = (to, status, cookie) => { const h = head({ location: to }); if (cookie) h.append('set-cookie', cookie); if (to === PREFIX + '/' && cookie && cookie.includes('Max-Age=0')) h.set('clear-site-data', '"cache"'); return new Response(null, { status, headers: h }); };
-  const set = (v, age) => `${COOKIE}=${v}; Path=${PREFIX}; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`, plain = (t, status) => new Response(t, { status, headers: head({ 'content-type': 'text/plain; charset=utf-8' }) });
-  if (url.pathname === PREFIX) return go(PREFIX + '/', 302);
-  let p; try { p = decodeURIComponent(url.pathname.slice(PREFIX.length + 1)); } catch { return plain('Not found', 404); }
-  if (p === '_leave') return go(PREFIX + '/', 302, set('', 0));
+async function gate(req, env, url, B) {
+  const go = (to, status, cookie) => { const h = head({ location: to }); if (cookie) h.append('set-cookie', cookie); if (to === B + '/' && cookie && cookie.includes('Max-Age=0')) h.set('clear-site-data', '"cache"'); return new Response(null, { status, headers: h }); };
+  const set = (v, age) => `${COOKIE}=${v}; Path=${B || '/'}; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`, plain = (t, status) => new Response(t, { status, headers: head({ 'content-type': 'text/plain; charset=utf-8' }) });
+  if (B && url.pathname === B) return go(B + '/', 302);
+  let p; try { p = decodeURIComponent(url.pathname.slice(B.length + 1)); } catch { return plain('Not found', 404); }
+  if (p === '_leave') return go(B + '/', 302, set('', 0));
   if (p.startsWith('open/')) {
     const f = p.slice(5); if (!Object.hasOwn(OPEN, f)) return plain('Not found', 404);
     const b = await raw(env, url, '/open/' + f); return b ? new Response(b, { headers: head({ 'content-type': OPEN[f], 'cache-control': 'public, max-age=86400' }) }) : plain('Not found', 404);
   }
   if (p === '_enter') {
-    if (req.method !== 'POST') return go(PREFIX + '/', 302);
+    if (req.method !== 'POST') return go(B + '/', 302);
     const kv = env.HQ || env.BRIEFS, k = 'hok:' + (req.headers.get('cf-connecting-ip') || 'x'); let n = 0;
-    if (kv) { try { n = +(await kv.get(k) || 0); } catch {} if (n >= MAX_TRIES) return page('Too many tries. Please wait an hour.', 429); }
+    if (kv) { try { n = +(await kv.get(k) || 0); } catch {} if (n >= MAX_TRIES) return page('Too many tries. Please wait an hour.', 429, B); }
     let code = ''; try { code = clean((await req.formData()).get('code')); } catch {}
-    if (await keys(env, url, code)) return go(PREFIX + '/', 303, set(code, 86400 * DAYS));
+    if (await keys(env, url, code)) return go(B + '/', 303, set(code, 86400 * DAYS));
     if (kv) { try { await kv.put(k, String(n + 1), { expirationTtl: 3600 }); } catch {} }
-    return page('That code does not open the door.', 401);
+    return page('That code does not open the door.', 401, B);
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return plain('Not allowed', 405);
   const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)hok_pass=([A-Z0-9]{16,64})(?:;|$)/), k = m && await keys(env, url, m[1]);
-  if (!k) return (req.headers.get('accept') || '').includes('text/html') ? page('', 401) : plain('Private', 401);
+  if (!k) return (req.headers.get('accept') || '').includes('text/html') ? page('', 401, B) : plain('Private', 401);
   const rel = p || 'index.html', name = [...new Uint8Array(await sub.sign('HMAC', k.names, te.encode('name\0' + rel)))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
   const b = await raw(env, url, `/f/${name}.bin`); if (!b) return plain('Not found', 404);
   let body; try { body = await sub.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: te.encode(rel) }, k.files, b.subarray(12)); } catch { return plain('Could not be opened', 500); }
