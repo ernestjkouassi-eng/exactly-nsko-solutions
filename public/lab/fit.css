@@ -15,6 +15,10 @@ html[data-lab="factory"][data-live] .lab.bn::before { font-size: max(14px, 0.875
 }
 @media (orientation: landscape) and (min-width: 900px) {
   html[data-lab="factory"][data-live] .clock { top: 2.4rem; bottom: auto; line-height: 1.25; }
+  /* on shorter laptop screens (1024x768) the Your line panel ran off the bottom of the demo: it stops 1.5rem short
+     and scrolls instead (at 1440x900 it still fits whole) */
+  html[data-lab="factory"][data-live] .stats { max-height: calc(100% - 6.2rem - 1.5rem); overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: #8C95A0 transparent; }
 }
 @media (orientation: landscape) and (max-width: 899.98px) {
   html[data-lab="factory"][data-live] .stats { max-height: calc(100% - 6.2rem - 1.9rem - 36px); overflow-y: auto;
