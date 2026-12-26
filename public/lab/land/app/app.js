@@ -17,7 +17,11 @@
   if (RECORD) document.body.classList.add('record');
   if (EMBED) document.body.classList.add('embed');
   const tall = () => innerHeight > innerWidth * 1.2;
-  const fit = () => document.body.classList.toggle('tall', RECORD && tall());
+  // ?band=1: the tall film take laid out inside the phone's safe band only (1080x1280, placed at y 220 of a 1080x1920
+  // frame by the film kit), so nothing important sits under Instagram's top bar or caption
+  const BAND = RECORD && Q.get('band') === '1';
+  if (BAND) document.body.classList.add('band');
+  const fit = () => document.body.classList.toggle('tall', RECORD && !BAND && tall());
   fit();
   addEventListener('resize', fit);
 

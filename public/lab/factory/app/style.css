@@ -51,7 +51,7 @@ button, input { font: inherit; color: inherit; }
 .kpi .k { font-size: 0.7rem; color: var(--steel); margin-top: 0.15rem; }
 .bn { padding: 0.9rem 0 0.8rem; border-bottom: 1px solid var(--line); }
 .bn .row { display: flex; align-items: center; gap: 0.55rem; margin-top: 0.35rem; }
-.bn .dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--purple); flex: none; }
+.bn .dot { width: 0.62rem; height: 0.62rem; border-radius: 2px; border: 1.5px solid var(--spectral); flex: none; }
 .bn .name { font-size: 1.1rem; font-weight: 500; }
 .bn .why { font-size: 0.74rem; color: var(--steel); margin-top: 0.3rem; }
 .bn .moved { font-size: 0.74rem; color: var(--spectral); margin-top: 0.3rem; opacity: 0; transition: opacity .4s; }
@@ -78,9 +78,10 @@ button, input { font: inherit; color: inherit; }
 .clock { position: absolute; right: 2rem; bottom: 1.9rem; font-size: 0.72rem; color: var(--steel); font-variant-numeric: tabular-nums; }
 
 .labels { position: fixed; inset: 0; pointer-events: none; }
-.lab { position: absolute; transform: translate(-50%, 0); font-size: 0.68rem; color: var(--steel); white-space: nowrap; text-align: center; transition: opacity .4s; }
-.lab b { display: block; font-weight: 500; color: var(--spectral); font-size: 0.74rem; }
-.lab.bn b::before { content: ''; display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--purple); margin-right: 0.35rem; vertical-align: 0.05em; }
+.lab { position: absolute; left: 0; top: 0; display: flex; align-items: baseline; gap: 0.4rem; font-size: 0.66rem; color: var(--steel); white-space: nowrap; padding: 0.28rem 0.55rem; border-radius: 0.45rem; background: rgba(11,11,13,0.82); border: 1px solid var(--line); transition: opacity .4s; will-change: transform; }
+.lab b { font-weight: 500; color: var(--spectral); font-size: 0.72rem; }
+.lab.bn { border-color: rgba(240,240,250,0.7); }
+.lab.bn::before { content: 'Bottleneck'; order: 3; font-size: 0.62rem; color: var(--spectral); padding-left: 0.4rem; border-left: 1px solid var(--line); }
 .pop { position: absolute; transform: translate(-50%, -100%); font-size: 0.8rem; font-weight: 500; background: var(--shell); color: var(--obsidian); border-radius: 99px; padding: 0.3rem 0.75rem; opacity: 0; transition: opacity .3s; white-space: nowrap; }
 .pop.on { opacity: 1; }
 
@@ -92,6 +93,9 @@ button, input { font: inherit; color: inherit; }
 .credits dl { display: grid; grid-template-columns: 9rem 1fr; gap: 0.7rem 1rem; font-size: 0.8rem; }
 .credits dt { color: var(--steel); }
 .credits dd { color: var(--spectral); line-height: 1.45; }
+.credits dd small { display: block; color: var(--steel); margin-top: 0.2rem; }
+.credits a { color: var(--spectral); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(140,149,160,0.6); }
+@media (orientation: portrait) { .credits { padding: 1rem; align-items: flex-start; } .credits .card { padding: 1.4rem; max-height: calc(100vh - 2rem); } .credits dl { grid-template-columns: 1fr; gap: 0.2rem; } .credits dd { margin-bottom: 0.7rem; } }
 .credits .close { margin-top: 1.5rem; }
 
 .loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--steel); font-size: 0.85rem; transition: opacity .5s; pointer-events: none; }
@@ -103,7 +107,10 @@ button, input { font: inherit; color: inherit; }
   .brand { left: 1.2rem; top: 1.3rem; }
   .brand .sub { display: none; }
   .prompt { top: 4.2rem; width: calc(100% - 2.4rem); }
-  .chips { display: none; }
+  .chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin-top: 0.5rem; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; }
+  .notes { display: none; }
   .stats { left: 1.2rem; right: 1.2rem; top: auto; bottom: 6.4rem; width: auto; padding: 0.9rem 1rem; }
   .stats .title, .stats h3.t, .list, .legend { display: none; }
   .kpis { grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
@@ -112,7 +119,7 @@ button, input { font: inherit; color: inherit; }
   .cta { bottom: 1.6rem; width: calc(100% - 2.4rem); }
   .cta .btn { flex: 1; }
   .foot { left: 1.2rem; bottom: auto; top: 1.45rem; left: auto; right: 1.2rem; }
-  .foot .link { display: none; }
+  .foot { gap: 0.6rem; }
   .clock { display: none; }
   .lab:not(.bn) { opacity: 0; }
 }
@@ -121,3 +128,8 @@ body.record .prompt input { display: none; }
 
 body.record *, body.record *::before { transition: none !important; }
 body.record #reset { display: none; }
+
+/* film takes (record mode): the honest label large enough to read in a 1280-wide embed or on a phone */
+@media (orientation: landscape) { body.record .foot { font-size: 1.05rem; } body.record .tag { border-color: var(--steel); } }
+body.record.band .foot { font-size: 1rem; top: 1.25rem; }
+body.record.band .tag { padding: 0.3rem 0.8rem; border-color: var(--steel); }

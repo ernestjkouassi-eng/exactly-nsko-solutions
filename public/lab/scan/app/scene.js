@@ -147,6 +147,13 @@
     this.grow.push(pivot)
     return grp
   }
+  // Other spots that also fit: a plain steel outline on the floor (purple stays on the best one only).
+  View.prototype.showOther = function (a) {
+    const pts = [[a.x_min, a.y_min], [a.x_max, a.y_min], [a.x_max, a.y_max], [a.x_min, a.y_max], [a.x_min, a.y_min]].map(([x, z]) => new T.Vector3(x, 0.04, z))
+    const l = new T.Line(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: SHELL, transparent: true, opacity: 0.55 }))
+    this.overlay.add(l)
+    return l
+  }
   View.prototype.showRejected = function (a, element) {
     const grp = new T.Group()
     grp.add(dashedRect(a.x_min, a.y_min, a.x_max, a.y_max, 0.04, STEEL))

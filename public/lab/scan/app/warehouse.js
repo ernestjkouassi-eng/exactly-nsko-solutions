@@ -93,8 +93,10 @@
     }
 
     // Keep-clear floor markings (read from the scan): dock lanes and the cross aisle.
-    const keepClear = doors.filter((d) => d.kind === 'dock').map((d) => ({ id: 'K' + d.id, label: 'Lane at ' + d.id, x: [d.center[0] - d.width / 2, d.center[0] + d.width / 2], y: [0, 4.5] }))
-    keepClear.push({ id: 'KX', label: 'Cross aisle', x: [1, 47], y: [10.6, 12.6] })
+    // Each dock lane runs from its door all the way to the cross aisle, so nothing is ever placed across a dock's route in.
+    const CROSS_Y = 10.6
+    const keepClear = doors.filter((d) => d.kind === 'dock').map((d) => ({ id: 'K' + d.id, label: 'Lane at ' + d.id, x: [d.center[0] - d.width / 2, d.center[0] + d.width / 2], y: [0, CROSS_Y] }))
+    keepClear.push({ id: 'KX', label: 'Cross aisle', x: [1, 47], y: [CROSS_Y, CROSS_Y + 2] })
 
     // Floor grid: occupancy, top of objects (dm) and lowest overhead underside (cm).
     const nx = Math.round(L / CELL), ny = Math.round(Wd / CELL)

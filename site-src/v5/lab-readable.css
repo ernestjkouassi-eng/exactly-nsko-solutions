@@ -1,0 +1,21 @@
+/* NSKO Lab demos: readable text (see lab-readable.js, which marks the elements). Static file: the demos' CSP blocks inline styles. */
+[data-rd="16"]{font-size:16px!important}
+[data-rd="14"]{font-size:14px!important}
+[data-rd-lh]{line-height:1.45!important}
+[data-rd-w]{font-weight:400!important}
+[data-rd-c]{color:#E9EAEC!important}
+[data-rd-bg]{background-color:rgba(11,11,13,.9)!important;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+[data-rd-bg]:not([data-rd-pad]){padding:2px 6px}
+input[data-rd="16"],select[data-rd="16"],textarea[data-rd="16"],button[data-rd="16"]{min-height:36px}
+
+/* Phone layouts, now that the text is larger (html[data-lab] is set by scripts/v5_lab.py) */
+@media (max-width: 560px) {
+  /* the name sits in the page header around the demo; here it collided with the labels at the top right */
+  html[data-lab="factory"] .brand .name, html[data-lab="scan"] .brand .name { display: none; }
+  html[data-lab="robotics"] .foot { top: 12.6rem; flex-wrap: wrap; row-gap: 6px; right: 1.2rem; }
+  html[data-lab="pulse"] .foot, html[data-lab="circuit"] .foot, html[data-lab="orbit"] .foot { flex-wrap: wrap; row-gap: 4px; column-gap: 0.8rem; padding: 0 0.8rem; justify-content: center; }
+  /* the safety and research notices sit above the two-row footer, on a solid backing */
+  html[data-lab="pulse"] .notice { top: 3.6rem; bottom: auto; border-radius: 14px; background: rgba(11,11,13,0.92); }
+  html[data-lab="circuit"] .notice { bottom: 4.6rem; border-radius: 14px; background: rgba(11,11,13,0.92); }
+  html[data-lab="land"] header .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

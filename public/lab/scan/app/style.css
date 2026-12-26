@@ -103,7 +103,9 @@ button, input { font: inherit; color: inherit; }
   .brand { left: 1.2rem; top: 1.3rem; }
   .brand .sub { display: none; }
   .prompt { top: 4.2rem; width: calc(100% - 2.4rem); }
-  .chips { display: none; }
+  .chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin-left: -1.2rem; margin-right: -1.2rem; padding: 0 1.2rem; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; }
   .stats { left: 1.2rem; right: 1.2rem; top: auto; bottom: 6.4rem; width: auto; padding: 0.9rem 1rem; }
   .stats .title, .stats h3.t, .list, .legend { display: none; }
   .kpis { grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
@@ -112,7 +114,8 @@ button, input { font: inherit; color: inherit; }
   .cta { bottom: 1.6rem; width: calc(100% - 2.4rem); }
   .cta .btn { flex: 1; }
   .foot { left: 1.2rem; bottom: auto; top: 1.45rem; left: auto; right: 1.2rem; }
-  .foot .link { display: none; }
+  .foot { gap: 0.5rem; }
+  .foot .link { background: rgba(11,11,13,0.55); border: 1px solid var(--line); border-radius: 99px; padding: 0.25rem 0.7rem; text-decoration: none; color: var(--spectral); }
   .clock { display: none; }
   .lab:not(.bn) { opacity: 0; }
 }

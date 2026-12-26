@@ -149,7 +149,8 @@
   const clock = (tick) => { const m = Math.round(tick * 4); return 'T+' + String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') }
 
   const toastEl = $('toast')
-  function toast (text) { toastEl.textContent = text || ''; toastEl.classList.toggle('on', !!text) }
+  // On a tall screen the toast takes the log's place (one message at a time, never the same words twice).
+  function toast (text) { toastEl.textContent = text || ''; toastEl.classList.toggle('on', !!text); document.body.classList.toggle('toasting', !!text) }
 
   // Draw everything for run `run` at fractional tick `t`.
   let shownVersion = {}
@@ -168,7 +169,8 @@
       const slipping = run.slipDone && r.id === 'rover-b' && T >= EVENT_TICK && t < EVENT_TICK + 0.001 + (opts.slipHold || 0)
       const nextObj = v.assigned.map((id) => run.objectives.find((o) => o.id === id)).find((o) => doneTick(run, o) > t)
       let st = 'At base', tg = v.assigned.length ? 'Targets: ' + v.assigned.map((id) => (run.objectives.find((o) => o.id === id) || {}).short).join(', ') : 'No targets yet'
-      if (opts.started) st = p.ended ? (v.assigned.length ? 'Targets done' : 'Standing by') : (nextObj ? 'Driving to ' + nextObj.short.toLowerCase() : 'Driving')
+      if (opts.started && t <= 0) st = v.assigned.length ? 'Route planned' : 'Standing by'
+      else if (opts.started) st = p.ended ? (v.assigned.length ? 'Targets done' : 'Standing by') : (nextObj ? 'Driving to ' + nextObj.short.toLowerCase() : 'Driving')
       if (slipping) st = 'Wheel slip'
       const stt = el.querySelector('.stt'); if (stt.textContent !== st) stt.textContent = st
       stt.classList.toggle('warn', slipping)
@@ -312,8 +314,8 @@
     return { r, p1, hazardCell, changes: ch }
   }
   function recTick (t) {
-    if (t < 1.7) return 0
-    if (t < 3.3) return EVENT_TICK * ease((t - 1.7) / 1.6) * 0.999
+    if (t < 1.4) return 0
+    if (t < 3.3) return EVENT_TICK * ease((t - 1.4) / 1.9) * 0.999
     if (t < 4.4) return EVENT_TICK
     if (t < 6.8) { const u = (t - 4.4) / 2.4; return EVENT_TICK + 25 * (u < 0.15 ? (u * u) / 0.3 : u - 0.075) / 0.925 }
     return EVENT_TICK + 25
@@ -327,19 +329,20 @@
     for (const ro of M.rovers) view.versions[ro.id] = r.versions[ro.id].filter((v) => v.from === 0 || t >= 3.9)
     const reveal = (id, v) => {
       const n = v.path.length - 1 || 1
-      if (v.from === 0) return ease((t - 1.0) / 0.7)
+      if (v.from === 0) return ease((t - 0.75) / 0.6)
       const rv = ease((t - 3.9) / 0.55)
       return (v.from + (n - v.from) * rv) / n
     }
-    const started = t >= 0.9
-    goBtn.classList.toggle('pressed', t >= 0.7 && t < 0.95)
+    // Press at 0.5-0.75 s; routes draw 0.75-1.35 s while the cards say 'Route planned'; wheels turn at 1.4 s.
+    const started = t >= 0.75
+    goBtn.classList.toggle('pressed', t >= 0.5 && t < 0.75)
     goBtn.textContent = started ? 'Team on its way' : 'Send the team'
     goBtn.disabled = false
     const sel = t >= 4.2 && rec.changes.length ? rec.changes[0][0] : 'rover-b'
     if (sel !== selected) select(sel)
-    draw(view, tk, { started, reveal, slipHold: t >= 3.35 && t < 4.4 ? 1 : 0, hazardStrength: t < 3.35 ? 0 : ease((t - 3.35) / 0.5) })
+    draw(view, tk, { started, reveal, slipHold: t >= 3.35 && t < 4.4 ? 1 : 0, hazardStrength: t < 3.35 ? 0 : ease((t - 3.35) / 0.15) })
     const L = []
-    if (t >= 1.0) L.push([0, M.objectives.length + ' targets shared across ' + M.rovers.length + ' rovers'])
+    if (t >= 0.8) L.push([0, M.objectives.length + ' targets shared across ' + M.rovers.length + ' rovers'])
     if (t >= 3.35) L.push([EVENT_TICK, 'Rover B: wheel slip on soft ice'])
     if (t >= 3.95) L.push([EVENT_TICK, 'Hazard shared. ' + describeRec(rec.changes)])
     setLog(L)
@@ -347,8 +350,13 @@
     toast(msg)
     // Fades driven by t (record mode has CSS transitions off, so every frame is exact).
     const fadeIn = (a) => ease((t - a) / 0.25)
-    toastEl.style.opacity = msg ? Math.min(fadeIn(t < 4.3 ? 3.35 : 4.3), t < 4.3 ? ease((4.3 - t) / 0.2) : ease((6.4 - t) / 0.3)) : 0
-    logEl.querySelectorAll('.ln').forEach((el, i) => { const at = [1.0, 3.35, 3.95][i] || 0; el.style.opacity = fadeIn(at) })
+    const tOp = msg ? Math.min(fadeIn(t < 4.3 ? 3.35 : 4.3), t < 4.3 ? ease((4.3 - t) / 0.2) : ease((6.4 - t) / 0.3)) : 0
+    toastEl.style.opacity = tOp
+    logEl.querySelectorAll('.ln').forEach((el, i) => { const at = [0.8, 3.35, 3.95][i] || 0; el.style.opacity = fadeIn(at) })
+    // Tall film: the toast and the log share one slot, so only one of them shows at any moment.
+    // Clean hand-off: the log fades out just before the first toast and back in after the last one.
+    const logOp = t < 3.2 ? 1 : t < 3.35 ? ease((3.35 - t) / 0.15) : t < 6.4 ? 0 : ease((t - 6.4) / 0.3)
+    logEl.style.opacity = S.isPortrait() ? logOp.toFixed(3) : ''
     S.render(t, -0.06 + 0.1 * (t / 7), 0.05 * (t / 7))
   }
   function describeRec (ch) {

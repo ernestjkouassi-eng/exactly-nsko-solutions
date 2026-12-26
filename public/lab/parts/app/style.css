@@ -119,3 +119,28 @@ body.record.tall footer { font-size: 22px; padding: 0 48px; } body.record.tall .
 body.record.tall .examples, body.record.tall .note.example-note, body.record.tall .codebtn { display: none; }
 /* film: no CSS transitions, so every frame depends only on t */
 body.record .fade, body.record .btn, body.record .steps li { transition: none !important; }
+
+/* the tall film take inside the phone's safe band (?band=1, 1080x1280): one column, everything in view */
+body.record.tall.band .app { grid-template-columns: 1fr; grid-template-rows: 104px 430px 1fr 52px; height: 100%; min-height: 0; }
+body.record.tall.band header { grid-column: 1; padding: 0 44px; }
+body.record.tall.band header img { height: 46px; } body.record.tall.band header .name { font-size: 30px; }
+body.record.tall.band header .chip, body.record.tall.band .tag { font-size: 24px; padding: 10px 20px; color: var(--spectral); border-color: var(--steel); }
+body.record.tall.band main { grid-column: 1; grid-row: 2; border-bottom: 1px solid var(--line); }
+body.record.tall.band aside { grid-column: 1; grid-row: 3; border-right: 0; padding: 18px 44px 12px; gap: 12px; overflow: hidden; }
+body.record.tall.band .label { font-size: 20px; margin-bottom: 6px; }
+body.record.tall.band .prompt textarea { font-size: 30px; height: 2.7em; }
+body.record.tall.band .btn { font-size: 26px; padding: 16px 32px; }
+body.record.tall.band .steps { gap: 6px; }
+body.record.tall.band .steps li { font-size: 25px; } body.record.tall.band .steps li small { font-size: 18px; }
+body.record.tall.band .steps li i { width: 26px; height: 26px; }
+body.record.tall.band .steps li.done i::after { left: 7.5px; top: 2.5px; width: 7px; height: 14px; }
+body.record.tall.band .specs { gap: 10px; }
+body.record.tall.band .spec { padding: 10px 20px; } body.record.tall.band .spec b { font-size: 27px; } body.record.tall.band .spec span { font-size: 19px; }
+body.record.tall.band #download { padding: 14px 32px; }
+body.record.tall.band .warn { font-size: 26px; padding: 12px 22px; color: var(--spectral); }
+body.record.tall.band footer { grid-column: 1; font-size: 19px; padding: 0 44px; }
+body.record.tall.band .dims { font-size: 26px; left: 44px; bottom: 18px; } body.record.tall.band .tag { right: 44px; top: 18px; }
+
+/* the wide film take (record mode, 1920x1080): the honest labels set large enough to read in a 1280-wide embed */
+body.record:not(.tall) header .chip, body.record:not(.tall) .tag { font-size: 20px; padding: 8px 16px; color: var(--spectral); border-color: var(--steel); }
+body.record:not(.tall) .warn { font-size: 19px; color: var(--spectral); }

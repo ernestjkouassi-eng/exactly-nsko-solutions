@@ -1,13 +1,16 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-lab="breach">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Security check</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>NSKO Solutions Lab</title><!-- app.js sets the product name from config.js -->
 <link rel="preload" href="/fonts/v5/D-DIN-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/v5/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/lab/readable.css">
+<script src="/lab/readable.js" defer></script>
 </head>
 <body>
 <header class="top">
@@ -52,7 +55,7 @@
       </dl>
       <div class="code">
         <div class="ch"><span>Before</span><span>After</span></div>
-        <div class="cols"><pre id="dBefore"></pre><pre id="dAfter"></pre></div>
+        <div class="cols"><pre id="dBefore" data-label="Before"></pre><pre id="dAfter" data-label="After"></pre></div>
       </div>
       <div class="stamp" id="stamp"><b>Re-checked</b><span id="dRecheck"></span></div>
     </div>
@@ -66,7 +69,7 @@
     <h2 data-name></h2>
     <p class="lead">Built by NSKO on open source.</p>
     <dl>
-      <dt>Original project</dt><dd>Shannon by Keygraph, Inc. GNU Affero General Public Licence v3.0. github.com/KeygraphHQ/shannon, commit 3bee258 (21 Dec 2026). Kept in its own folder, unchanged.</dd>
+      <dt>Inspired by</dt><dd>Shannon by Keygraph, Inc. GNU Affero General Public Licence v3.0. github.com/KeygraphHQ/shannon, commit 3bee258 (21 Dec 2026). None of its code is in this viewer, and it was not run.</dd>
       <dt>This screen</dt><dd>An example run, simulated. The original needs a paid AI key, so it was not run. The report shows the five weaknesses we planted in our own practice app, each proven and re-checked by NSKO's own test, laid out the way the original reports them.</dd>
       <dt>Practice app</dt><dd>Written by NSKO for this demo only. Runs in a sealed network with no internet. Every name, email, address and order is fake.</dd>
       <dt>Licence</dt><dd>The original is AGPL 3.0 (gnu.org/licenses/agpl-3.0). None of its code is in this viewer. Not for sale.</dd>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-lab="circuit">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,6 +9,8 @@
 <link rel="preload" href="/fonts/v5/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="logo/nsko-n.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/lab/readable.css">
+<script src="/lab/readable.js" defer></script>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -19,10 +21,11 @@
   <aside class="panel" id="panel">
     <h3 class="t">Design check</h3>
     <div class="title">Sample sensor board</div>
-    <div class="meta">15 parts · 2 layers · 50.8 × 30 mm</div>
+    <div class="meta" id="meta"></div>
     <button class="btn" id="go">Check this board</button>
     <div class="progress" id="progress"><i id="bar"></i><span id="ptext">Reading the schematic and layout</span></div>
     <ol class="list" id="list"></ol>
+    <div class="detail" id="detail"><div class="dh"><span class="n" id="dn"></span><span id="dt"></span><span class="sev" id="dsev"></span></div><div class="ds" id="ds"></div></div>
     <div class="sum" id="sum"></div>
     <button class="link more" id="openAll" hidden>Every note from the checker</button>
   </aside>
@@ -45,12 +48,13 @@
     <h2 data-name></h2>
     <p class="lead">Built by NSKO on open source.</p>
     <dl>
-      <dt>Design checker</dt><dd>kicad-happy by Andrew Klofas and contributors. MIT licence. github.com/aklofas/kicad-happy, commit 84dd153 (19 Dec 2026). Its schematic, layout and cross-check analysers ran unchanged on our board, in a sealed container with no network. Every point on screen comes from that run.</dd>
+      <dt>Design checker</dt><dd>kicad-happy by Andrew Klofas and contributors. github.com/aklofas/kicad-happy, commit 84dd153 (19 Dec 2026). Its schematic, layout and cross-check analysers ran unchanged on our board, in a sealed container with no network. Every point on screen is a note from that run, put in our plain words. The rail point is the checker's estimate, not a verdict: it guessed a common 0.6 V reference.</dd>
+      <dt>Licence</dt><dd>MIT licence. Copyright (c) 2025 Andrew Klofas. <a href="licences/LICENSE-design-checker.txt" target="_blank" rel="noopener">Full licence text</a>.</dd>
       <dt>Sample board</dt><dd>Designed by NSKO for this demo, with mistakes put in on purpose. Simulated data, not a real product.</dd>
-      <dt>3D library</dt><dd>three.js. MIT licence.</dd>
+      <dt>3D library</dt><dd>three.js. MIT licence. Copyright (c) 2010-2026 three.js authors. <a href="licences/LICENSE-three.txt" target="_blank" rel="noopener">Full licence text</a>.</dd>
       <dt>Type</dt><dd>D-DIN and Inter. SIL Open Font Licence 1.1.</dd>
       <dt>3D models</dt><dd>Board and parts modelled in code by NSKO for this demo.</dd>
-      <dt>Please note</dt><dd>The checker finds common mistakes. It does not find them all: our board has one it misses. A person must check any design before it is made.</dd>
+      <dt>Please note</dt><dd>The checker finds common mistakes. It does not find them all: on our board the memory chip U3 has no decoupling capacitor, a mistake we put in on purpose, and the checker did not flag it. A person must check any design before it is made.</dd>
     </dl>
     <button class="btn close" data-close>Close</button>
   </div>

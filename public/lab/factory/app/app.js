@@ -18,6 +18,9 @@
   document.querySelectorAll('[data-name]').forEach((e) => (e.textContent = CFG.NAME))
   document.querySelectorAll('[data-line]').forEach((e) => (e.textContent = CFG.LINE))
   if (RECORD) document.body.classList.add('record')
+  // ?band=1: the tall film take inside the phone's safe band (720x853 at dpr 1.5 = 1080x1280, placed at y 220 of a
+  // 1080x1920 frame by the film kit): the honest label set larger so it reads on a phone
+  if (RECORD && params.get('band') === '1') document.body.classList.add('band')
 
   const canvas = $('gl')
   const view = new window.NSKOFactoryScene(canvas, { preserve: RECORD, samples: 4 })
@@ -144,16 +147,35 @@
   }
 
   const tmp = { x: 0, y: 0 }
+  // labels sit on dark plates in front of each station; plates that would
+  // overlap are pushed down so every name stays readable
   function placeLabels() {
+    const boxes = []
     for (const id in state.labels) {
       const d = state.labels[id]
       const S = view.stations[id]
       if (!S || !view.project(id, tmp)) continue
-      d.style.left = tmp.x + 'px'; d.style.top = tmp.y + 'px'
       d.querySelector('span').textContent = '×' + state.sim.st[id].servers.filter((x) => !x.retire).length
-      const shown = S.group.visible && S.group.position.y > view.slabTop - 0.3
-      d.style.opacity = shown ? '' : '0'
       d.classList.toggle('bn', id === state.bnShown)
+      const shown = S.group.visible && S.group.position.y > view.slabTop - 0.3 && tmp.inView
+      d.style.opacity = shown ? '' : '0'
+      const w = d.offsetWidth, h = d.offsetHeight
+      boxes.push({ d, x: tmp.x - w / 2, y: tmp.y, w, h, vis: shown && getComputedStyle(d).opacity !== '0' })
+    }
+    boxes.sort((a, b) => a.y - b.y)
+    const gap = 4
+    for (let i = 0; i < boxes.length; i++) {
+      const A = boxes[i]
+      if (!A.vis) continue
+      for (let pass = 0; pass < 3; pass++) for (let j = 0; j < i; j++) {
+        const B = boxes[j]
+        if (!B.vis) continue
+        if (A.x < B.x + B.w + gap && B.x < A.x + A.w + gap && A.y < B.y + B.h + gap && B.y < A.y + A.h + gap) A.y = B.y + B.h + gap
+      }
+    }
+    for (const B of boxes) {
+      B.x = Math.max(6, Math.min(view.w - B.w - 6, B.x))
+      B.d.style.transform = `translate(${Math.round(B.x)}px, ${Math.round(B.y)}px)`
     }
     const pop = $('pop')
     if (pop && pop.dataset.id && view.project(pop.dataset.id, tmp)) {
@@ -190,7 +212,7 @@
   function frameLoop() {
     let last = performance.now()
     const tick = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = Math.max(last, now)
       step(dt)
       state.drift = Math.sin(now / 1000 / 18) * 0.5 + 0.5
       if (state.plan) view.frame(state.drift * 0.6, FO)
@@ -226,9 +248,10 @@
 
   /* ---------------------------------------------------------- record */
   // The film take, 7 seconds:
-  // 0.2-1.5 the line is typed; 1.6-3.0 the floor builds; 3.3 the bottleneck lights;
-  // 4.9 a machine is added to it; 5.6 the bottleneck moves; 7.0 end.
-  const R = { typeA: 0.2, typeB: 1.45, build: 1.6, riseDur: 1.5, add: 5.05, moveAfter: 0.55 }
+  // 0.1-0.85 the line is typed; 0.95-2.45 the floor builds; 2.7 the bottleneck lights;
+  // 5.05 a machine is added to it; 5.6 the bottleneck moves; 7.0 end.
+  // (Typing sped up after QA: the floor was empty for 1.7 s of a 20 s film.)
+  const R = { typeA: 0.1, typeB: 0.85, build: 0.95, riseDur: 1.5, add: 5.05, moveAfter: 0.55 }
   let rec = null
   function recInit() {
     const text = CFG.DEFAULT_PROMPT
@@ -281,7 +304,13 @@
     $('go').classList.toggle('pressed', t >= R.build - 0.12 && t < R.build + 0.1)
     $('add').classList.toggle('pressed', t >= R.add - 0.14 && t < R.add + 0.08)
     if (state.plan) {
-      view.frame(t / 7 * 0.9, { zoom: 1.04 - t / 7 * 0.08, yaw: FO.yaw, pitch: FO.pitch })
+      // wide while the line builds and runs, then a slow push in on the
+      // bottleneck so the machines read up close, following it when it moves
+      const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x))
+      const k = 0.75 * ease((t - 4.3) / 1.4)
+      const a = view.centre(rec.fcA.bottleneck), b = view.centre(rec.fcB.bottleneck)
+      const focus = a && b ? a.clone().lerp(b, ease((t - 5.55) / 0.7)) : null
+      view.frame(t / 7 * 0.9, { zoom: 1.04 - t / 7 * 0.08, yaw: FO.yaw, pitch: FO.pitch, focus, focusK: k, focusDist: 0.34 })
       updateHud(); placeLabels()
     } else {
       // an empty floor before the line exists

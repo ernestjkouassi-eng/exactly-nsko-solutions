@@ -35,7 +35,10 @@
   }
   function placeLabels() {
     const w = innerWidth, h = innerHeight
-    for (const l of labels) { const s = view.project(l.p[0], l.p[1], l.p[2], w, h); l.el.style.left = s.x + 'px'; l.el.style.top = s.y + 'px'; l.el.style.display = s.on && l.p[0] < view.uni.uReveal.value ? '' : 'none' }
+    for (const l of labels) { const s = view.project(l.p[0], l.p[1], l.p[2], w, h); l.el.style.left = s.x + 'px'; l.el.style.top = s.y + 'px'
+      // Hide a label that would be cut by the screen edge rather than show half of it.
+      const inFrame = s.x > 70 && s.x < w - 70 && s.y > 40 && s.y < h - 50
+      l.el.style.display = s.on && inFrame && l.p[0] < view.uni.uReveal.value ? '' : 'none' }
   }
 
   /* ------------------------------------------------------------ answers */
@@ -49,6 +52,10 @@
       const b = a.best
       view.showFit(b, a.height)
       extra.push({ cls: 'fit', title: 'Fits here', sub: `${b.headroom_m} m headroom`, p: [(b.x_min + b.x_max) / 2, a.height + 0.9, (b.y_min + b.y_max) / 2] })
+      a.others.forEach((o, i) => {
+        view.showOther(o)
+        if (i === 0) extra.push({ title: 'Also fits', sub: `${o.headroom_m} m headroom`, p: [(o.x_min + o.x_max) / 2, 0.6, (o.y_min + o.y_max) / 2] })
+      })
       a.rejected.forEach((r, i) => {
         view.showRejected(r.area, r.element)
         if (i === 0) extra.push({ title: 'Too low', sub: `${r.element ? r.element.class : 'service'} at ${r.area.headroom_m} m`, p: [(r.area.x_min + r.area.x_max) / 2, r.area.headroom_m + 0.6, (r.area.y_min + r.area.y_max) / 2] })
@@ -72,6 +79,7 @@
     $('answer').textContent = a.text
     $('facts').innerHTML = a.facts.slice(0, 4).map(([k, v]) => `<div class="kpi"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('')
     $('note').textContent = a.note || ''
+    $('legend').hidden = a.kind !== 'fit'
     $('toolsUsed').innerHTML = a.tools.map((t) => `<code>${t}</code>`).join('')
     $('stats').classList.remove('hide')
     if (!opts.noFly) view.flyTo(a.kind === 'fit' ? view.vantage('area', a.best) : view.vantage('aerial'), 1.8)
@@ -119,7 +127,7 @@
     if (t >= 3.5 && current !== recAnswer) show(recAnswer, { noFly: true })
     if (t < 3.5 && current) { current = null; view.clearOverlay(); setLabels(baseLabels()); $('stats').classList.add('hide') }
     view.setGrow(ease((t - 3.5) / 0.9))
-    labels.forEach((l) => { if (l.cls === 'fit' || l.title === 'Too low') l.el.style.opacity = t < 4.1 ? '0' : '1' })
+    labels.forEach((l) => { if (l.cls === 'fit' || l.title === 'Too low' || l.title === 'Also fits') l.el.style.opacity = t < 4.1 ? '0' : '1' })
     let v = view.lerpV(recSweep, recFrom, ease(t / 3.5))
     if (t > 3.9) v = view.lerpV(recFrom, recTo, ease((t - 3.9) / 3.1))
     view.place(v)

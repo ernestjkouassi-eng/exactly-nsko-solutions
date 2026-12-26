@@ -8,6 +8,9 @@
   const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x) }
   const RECORD = new URLSearchParams(location.search).has('record')
   if (RECORD) document.body.classList.add('record')
+  // ?band=1: the tall film take inside the phone's safe band only (1080x1280, placed at y 220 of a 1080x1920 frame
+  // by the film kit): a little larger type, the four phase rows left out so the report and the fix stay in view
+  if (RECORD && new URLSearchParams(location.search).get('band') === '1') document.body.classList.add('band')
 
   // Timeline (seconds). The press lands at 0.75; the live run starts there too.
   const TL = {
@@ -109,7 +112,8 @@
     const body = document.querySelector('.dbody'), empty = document.querySelector('.dempty')
     body.style.opacity = k
     body.style.transform = `translateX(${((1 - k) * 0.8).toFixed(3)}rem)`
-    empty.style.opacity = 1 - k
+    // The placeholder is gone the moment a finding is picked, so it never ghosts over the code mid-fade.
+    empty.style.display = f ? 'none' : ''
     if (f) {
       const start = selAt + 0.45
       afterEls.forEach((el, j) => (el.style.opacity = ease((T - start - j * gap) / 0.12)))

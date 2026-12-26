@@ -3,7 +3,13 @@
  * Written by NSKO for the Lab demos. three.js (MIT) from vendor/three.bundle.js.
  *
  * Light follows the house look: one long soft light above, thin strip lights at the
- * sides, a dark floor with a real reflection, fine grain. No neon, no flares.
+ * sides, a dark floor with a real reflection, fine grain. No neon, no flares, no glow:
+ * bloom is off unless a scene asks for it (opts.bloom > 0).
+ *
+ * The purple dash: purpleDash() is an unlit material whose linear colour is chosen so
+ * that, after ACES filmic tone mapping at exposure 1.0 and the sRGB output, it lands on
+ * matt purple #7B3FF0 exactly (solved numerically against three's ACES curve). It never
+ * blooms and never turns pink, whatever the light.
  * Tone mapping, composer MSAA and the post stack follow the threejs-scene skill
  * (ACES filmic, HalfFloat target with samples, RenderPass > Bloom > OutputPass).
  */
@@ -12,6 +18,18 @@
   const T = root.THREE
 
   const C = { obsidian: 0x0b0b0d, graphite: 0x1a1c20, shell: 0xe9eaec, spectral: 0xf0f0fa, steel: 0x8c95a0, purple: 0x7b3ff0 }
+  // linear input that ACES (exposure 1.0) + sRGB output turns into #7B3FF0
+  const PURPLE_LIN = [0.1152, 0.0519, 1.5034]
+  const DASH_OFF_LIN = [0.016, 0.017, 0.02]
+  function purpleDash() {
+    const m = new T.MeshBasicMaterial({ fog: false })
+    m.color.setRGB(PURPLE_LIN[0], PURPLE_LIN[1], PURPLE_LIN[2], T.LinearSRGBColorSpace)
+    m.userData.wake = (w) => {
+      const k = Math.max(0, Math.min(1, w))
+      m.color.setRGB(...[0, 1, 2].map((i) => DASH_OFF_LIN[i] + (PURPLE_LIN[i] - DASH_OFF_LIN[i]) * k), T.LinearSRGBColorSpace)
+    }
+    return m
+  }
 
   class Mirror {
     constructor(renderer) {
@@ -135,8 +153,9 @@
       const rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: opts.samples != null ? opts.samples : 4 })
       const comp = (this.composer = new T.EffectComposer(r, rt))
       comp.addPass(new T.RenderPass(scene, this.camera))
-      this.bloom = new T.UnrealBloomPass(new T.Vector2(1, 1), opts.bloom != null ? opts.bloom : 0.35, 0.25, 1.2)
-      comp.addPass(this.bloom)
+      const bloom = opts.bloom != null ? opts.bloom : 0
+      this.bloom = null
+      if (bloom > 0) { this.bloom = new T.UnrealBloomPass(new T.Vector2(1, 1), bloom, 0.25, 1.2); comp.addPass(this.bloom) }
       comp.addPass(new T.OutputPass())
       this.grade = new T.ShaderPass(GRADE)
       comp.addPass(this.grade)
@@ -148,7 +167,7 @@
       this.renderer.setSize(w, h, false)
       this.composer.setPixelRatio(this.dpr)
       this.composer.setSize(w, h)
-      this.bloom.resolution.set(w * this.dpr, h * this.dpr)
+      if (this.bloom) this.bloom.resolution.set(w * this.dpr, h * this.dpr)
       this.grade.uniforms.res.value.set(w * this.dpr, h * this.dpr)
       this.mirror.setSize(w * this.dpr, h * this.dpr)
       this.camera.aspect = w / h
@@ -159,7 +178,16 @@
         const hf = 2 * Math.atan(Math.tan((base * Math.PI) / 360) * (16 / 9))
         this.camera.fov = Math.min(75, (2 * Math.atan(Math.tan(hf / 2) / (w / h)) * 180) / Math.PI * 0.9)
       } else this.camera.fov = base
+      // frame: where on screen the camera's aim point sits (fractions of width and height),
+      // so the subject centres in the free part of the screen beside or above the panel
+      if (this.frame) this.camera.setViewOffset(w, h, (0.5 - this.frame.cx) * w, (0.5 - this.frame.cy) * h, w, h)
+      else this.camera.clearViewOffset()
       this.camera.updateProjectionMatrix()
+    }
+
+    setFrame(cx, cy) {
+      this.frame = cx == null ? null : { cx, cy }
+      if (this.w) this.setSize(this.w, this.h)
     }
 
     render(t) {
@@ -170,5 +198,5 @@
     }
   }
 
-  root.NSKOStage = { Stage, C }
+  root.NSKOStage = { Stage, C, purpleDash }
 })(window)

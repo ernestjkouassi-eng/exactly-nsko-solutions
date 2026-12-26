@@ -17,6 +17,9 @@ $('site').textContent = C.SITE;
 if (RECORD) {
   document.body.classList.add('record');
   if (innerHeight > innerWidth) document.body.classList.add('tall');
+  // ?band=1: the tall film take laid out inside the phone's safe band only (1080x1280, placed at y 220 of a
+  // 1080x1920 frame by the film kit), so nothing important sits under Instagram's top bar or caption
+  if (q.get('band') === '1') document.body.classList.add('band');
 }
 
 // ---------------------------------------------------------------- 3D stage
@@ -253,15 +256,17 @@ const start = PARTS.find((p) => p.id === (q.get('part') || C.DEFAULT_PART)) || P
 $('prompt').value = start.prompt;
 
 // ---------------------------------------------------------------- film recording: 7 seconds, deterministic
-// t 0..1.7 the description types in; 1.75 "Make it"; then the steps tick, the part builds layer by layer,
-// the specs and the download button arrive; the camera turns slowly the whole time.
+// t 0..0.8 the description types in (fast, so the part is on screen early in the film's 7 s slot); 0.85
+// "Make it"; then the steps tick, the part builds layer by layer, the specs and the download button arrive; the
+// camera turns slowly the whole time.
+const T_TYPE = 0.8, T_MAKE = 0.85, T_GO = 1.0;
 window.__recordFrame = (t) => {
   if (!current) return;
   const full = start.prompt;
-  const n = Math.round(full.length * Math.min(1, Math.max(0, t / 1.7)));
-  $('prompt').value = t < 1.75 ? full.slice(0, n) : full;
-  $('make').classList.toggle('pressed', t >= 1.75 && t < 1.95);
-  const tl = t - 1.95;
+  const n = Math.round(full.length * Math.min(1, Math.max(0, t / T_TYPE)));
+  $('prompt').value = t < T_MAKE ? full.slice(0, n) : full;
+  $('make').classList.toggle('pressed', t >= T_MAKE && t < T_GO);
+  const tl = t - T_GO;
   applyTimeline(tl < 0 ? -0.0001 : tl);
   if (tl < 0) { group.visible = false; stepsEl.forEach((li) => li.classList.remove('done')); ['specs', 'download', 'dims'].forEach((id) => $(id).classList.add('hidden')); }
   const a = -0.55 + t * 0.11;

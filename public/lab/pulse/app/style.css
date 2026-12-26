@@ -59,6 +59,7 @@ button { font: inherit; color: inherit; }
 .labels { position: fixed; inset: 0; pointer-events: none; }
 .lab { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 0.5rem; opacity: 0; will-change: transform; }
 .lab .dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--spectral); box-shadow: 0 0 0 0.25rem rgba(240,240,250,0.15); }
+.lab.flip { flex-direction: row-reverse; }
 .lab .h { font-size: 0.82rem; font-weight: 500; background: rgba(11,11,13,0.75); border: 1px solid var(--line); padding: 0.3rem 0.6rem; border-radius: 0.45rem; white-space: nowrap; }
 .sheet { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5,5,7,0.6); opacity: 0; pointer-events: none; transition: opacity .3s; }
 .sheet.open { opacity: 1; pointer-events: auto; }
@@ -67,6 +68,7 @@ button { font: inherit; color: inherit; }
 .sheet .lead { color: var(--steel); margin: 0.4rem 0 1.1rem; font-size: 0.86rem; }
 .sheet dl { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.7rem 1rem; font-size: 0.8rem; line-height: 1.45; }
 .sheet dt { color: var(--steel); }
+.sheet a { color: var(--spectral); text-underline-offset: 0.2em; }
 .sheet .close { margin-top: 1.3rem; }
 .rows { display: grid; gap: 0.55rem; font-size: 0.78rem; line-height: 1.4; }
 .rows .r { display: grid; grid-template-columns: 4.6rem 1fr; gap: 0.6rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--line); }
@@ -79,8 +81,10 @@ button { font: inherit; color: inherit; }
   .brand { left: 1.3rem; top: 1.3rem; }
   .brand .sub { display: none; }
   .panel { left: 1rem; right: 1rem; top: auto; bottom: 5.6rem; width: auto; height: auto; max-height: 52vh; padding: 0.9rem 1.1rem; overflow-y: auto; }
-  .chart.spec { display: none; }
-  .chart canvas { height: 3.6rem; }
+  /* the raw waveform gives way to the envelope spectrum: the repeating knocks are the clever bit */
+  .chart.wave { display: none; }
+  .chart canvas { height: 4.4rem; }
+  .chart.spec canvas { height: 4.4rem; }
   .panel .meta { margin-bottom: 0.6rem; }
   .notice { bottom: 3.3rem; font-size: 0.8rem; white-space: normal; text-align: center; width: max-content; max-width: 92vw; }
   .foot { left: 0; right: 0; bottom: 0.9rem; justify-content: center; }

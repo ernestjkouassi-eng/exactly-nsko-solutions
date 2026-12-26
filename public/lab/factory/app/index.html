@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-lab="factory">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,8 @@
 <link rel="preload" href="/fonts/v5/D-DIN-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/v5/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/lab/readable.css">
+<script src="/lab/readable.js" defer></script>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -58,9 +60,9 @@
     <h2 data-name></h2>
     <p class="lead">Built by NSKO on open source.</p>
     <dl>
-      <dt>Simulation engine</dt><dd>Factory Skill by Air Supply Technologies Inc. MIT licence. github.com/AirsupHQ/factory-skill, version 9fde755 (13 Oct 2026). Used unchanged: the discrete event simulation, line sizing and bottleneck detection.</dd>
-      <dt>3D library</dt><dd>three.js r185. MIT licence.</dd>
-      <dt>Type</dt><dd>D-DIN and Inter. SIL Open Font Licence 1.1.</dd>
+      <dt>Simulation engine</dt><dd>Factory Skill by Air Supply Technologies Inc. github.com/AirsupHQ/factory-skill, version 9fde755 (13 Oct 2026). Used unchanged: the discrete event simulation, line sizing and bottleneck detection.<small>Copyright (c) 2026 Air Supply Technologies Inc. (airsup.ai). MIT licence. <a href="vendor/LICENSE-factory-engine.txt" target="_blank" rel="noopener">Read the full licence</a></small></dd>
+      <dt>3D library</dt><dd>three.js r185.<small>Copyright &copy; 2010-2026 three.js authors. MIT licence. <a href="vendor/LICENSE-three.txt" target="_blank" rel="noopener">Read the full licence</a></small></dd>
+      <dt>Type</dt><dd>D-DIN and Inter.<small>SIL Open Font Licence 1.1. <a href="fonts/D-DIN-OFL.txt" target="_blank" rel="noopener">D-DIN licence</a> &middot; <a href="fonts/Inter-OFL.txt" target="_blank" rel="noopener">Inter licence</a></small></dd>
       <dt>Data</dt><dd>Every route, cycle time, failure rate and demand figure is NSKO sample data written for this demo. Simulated data, not a real factory.</dd>
       <dt>Line planner</dt><dd>The original uses an AI model to write each line. This demo uses NSKO route templates instead, so it runs with no key and no network.</dd>
       <dt>3D models</dt><dd>Machines and floor modelled in code by NSKO for this demo.</dd>

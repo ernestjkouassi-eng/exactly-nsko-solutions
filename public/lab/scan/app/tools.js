@@ -18,6 +18,12 @@
     const ox = S.meta.grid_origin[0], oy = S.meta.grid_origin[1]
     const occ = (i, j) => G.occupied[j * nx + i]
     const byId = Object.fromEntries(S.objects.map((o) => [o.id, o]))
+    // NSKO: doors are not objects in the scene graph, but people ask about them ("How far is R1 from D1?").
+    // A door is measured as its opening in the outer wall: door width along the wall, floor to door head.
+    const doorById = Object.fromEntries(S.doors.map((d) => [d.id, { id: d.id, class: d.kind === 'dock' ? 'dock door' : 'door',
+      bbox_min: [d.center[0] - d.width / 2, d.center[1], 0], bbox_max: [d.center[0] + d.width / 2, d.center[1], d.height],
+      centroid: [d.center[0], d.center[1], d.height / 2] }]))
+    const find = (id) => byId[String(id).toUpperCase()] || doorById[String(id).toUpperCase()] || null
     const r1 = (x) => Math.round(x * 10) / 10
     const r2 = (x) => Math.round(x * 100) / 100
     const slim = (o) => ({ id: o.id, class: o.class, confidence: o.confidence, centroid_m: o.centroid, dims_m: o.dims,
@@ -57,7 +63,7 @@
       },
       get_aisles: () => ({ aisles: S.aisles }),
       get_doors: () => ({ doors: S.doors }),
-      distance_between: ({ a, b }) => { const A = byId[String(a).toUpperCase()], B = byId[String(b).toUpperCase()]; if (!A || !B) return { error: 'unknown id' }
+      distance_between: ({ a, b }) => { const A = find(a), B = find(b); if (!A || !B) return { error: 'unknown id', unknown: [a, b].filter((x) => !find(x)) }
         const c = Math.hypot(...A.centroid.map((v, k) => v - B.centroid[k]))
         return { a: A.id, b: B.id, surface_gap_m: r2(gap(A, B)), centroid_distance_m: r2(c) } },
       objects_near: ({ x, y, radius = 3 }) => ({ objects: S.objects.map((o) => {
@@ -118,10 +124,10 @@
         }
         fits.sort((p, q) => p.nearest_dock.distance_m - q.nearest_dock.distance_m)
         too_low.sort((p, q) => p.headroom_m - q.headroom_m)
-        return { requested_m: { width, depth, height }, fits: fits.length, best: fits[0] || null, others: fits.slice(1, 4), too_low: too_low.slice(0, 3), too_low_count: too_low.length }
+        return { requested_m: { width, depth, height }, fits: fits.length, best: fits[0] || null, others: fits.slice(1), too_low, too_low_count: too_low.length }
       },
     }
-    return { T, byId }
+    return { T, byId, find }
   }
 
   // Metric formatting: 4.4 -> "4.4 m"

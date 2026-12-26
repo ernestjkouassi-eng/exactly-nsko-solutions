@@ -36,9 +36,9 @@
       return {
         kind: 'fit',
         text: `It fits ${m(b.nearest_dock.distance_m)} from dock ${b.nearest_dock.id}, with ${m(b.clear_above_m)} to spare above.`,
-        facts: [['Floor', `${w} × ${d} m`], ['Headroom', m(b.headroom_m)], ['Spare above', m(b.clear_above_m)], ['Other spots', String(more)]],
-        note: low ? `${r.too_low_count} more open spots are too low: a ${lowEl ? lowEl.class : 'service'} runs at ${m(low.headroom_m)}.` : '',
-        tools: used, result: r, best: b, height: h, rejected: r.too_low.slice(0, 2).map((a) => ({ area: a, element: a.limited_by ? byId[a.limited_by] : null })),
+        facts: [['Floor', `${w} × ${d} m`], ['Headroom', m(b.headroom_m)], ['Spare above', m(b.clear_above_m)], ['Other spots that fit', String(more)]],
+        note: low ? `${r.too_low_count} other open ${r.too_low_count === 1 ? 'spot is' : 'spots are'} too low: a ${lowEl ? lowEl.class : 'service'} runs at ${m(low.headroom_m)}.` : '',
+        tools: used, result: r, best: b, height: h, others: r.others, rejected: r.too_low.map((a) => ({ area: a, element: a.limited_by ? byId[a.limited_by] : null })),
       }
     }
 
@@ -100,10 +100,15 @@
     }
 
     // 6. Distance between two things.
-    const ids = (s.toUpperCase().match(/\b[RDCPFM]\d{1,2}\b/g) || []).filter((id) => byId[id])
+    const named = s.toUpperCase().match(/\b[RDCPFMA]\d{1,2}\b/g) || []
+    const ids = named.filter((id) => tools.find(id))
+    const missing = named.filter((id) => !tools.find(id) && !/^A\d/.test(id))
+    if (missing.length && (ids.length + missing.length >= 2 || /(how far|distance|apart|gap|between)/.test(s))) {
+      return { kind: 'unknown', text: `I can't find ${missing.join(' or ')} in this scan.`, facts: [['Racks', 'R1 to R5'], ['Doors', 'D1 to D5'], ['Columns', 'C1 to C8'], ['Pallets', 'P1 to P9']], note: 'Ask about the ids shown on the scan.', tools: used }
+    }
     if (ids.length >= 2) {
       const r = call('distance_between', { a: ids[0], b: ids[1] })
-      return { kind: 'dist', text: `${r.a} and ${r.b} are ${m(r.surface_gap_m)} apart, edge to edge.`, facts: [['Edge to edge', m(r.surface_gap_m)], ['Centre to centre', m(r.centroid_distance_m)]], tools: used, result: r, pair: [byId[r.a], byId[r.b]] }
+      return { kind: 'dist', text: `${r.a} and ${r.b} are ${m(r.surface_gap_m)} apart, edge to edge.`, facts: [['Edge to edge', m(r.surface_gap_m)], ['Centre to centre', m(r.centroid_distance_m)]], tools: used, result: r, pair: [tools.find(r.a), tools.find(r.b)] }
     }
 
     // Anything else: describe the space and suggest questions.

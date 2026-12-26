@@ -26,7 +26,7 @@
   if (RECORD) document.body.classList.add('record')
 
   const S = RUN.series
-  const LAST = RUN.failure_day
+  const LAST = RUN.last_day // last day of the simulated run (no failure model, no failure day)
   const W = RUN.warn_day
   const A = RUN.rms_alarm_day
   const THR = RUN.rule.threshold
@@ -61,15 +61,16 @@
   const portrait = () => innerHeight > innerWidth
 
   function home(a = 0) {
-    if (portrait()) return { pos: new T.Vector3(1.0 + 2.2 * Math.sin(a), 4.4, 11.4), tgt: new T.Vector3(0.35, -1.75, 0) }
+    if (portrait()) return { pos: new T.Vector3(1.0 + 2.2 * Math.sin(a), 4.3, 11.0), tgt: new T.Vector3(0.35, -2.05, 0) }
     return { pos: new T.Vector3(3.4 + 9 * Math.sin(a), 4.6, 13.2), tgt: new T.Vector3(1.95, 1.35, 0) }
   }
   function near(a = 0) {
-    if (portrait()) return { pos: new T.Vector3(2.0 + Math.sin(a), 2.9, 5.4), tgt: new T.Vector3(1.05, -0.35, 0) }
+    if (portrait()) return { pos: new T.Vector3(1.6 + Math.sin(a), 3.3, 7.2), tgt: new T.Vector3(1.15, -0.55, 0) }
     return { pos: new T.Vector3(2.6 + 1.5 * Math.sin(a), 2.7, 5.2), tgt: new T.Vector3(1.75, 1.6, 0) }
   }
   const lerpV = (a, b, k) => a.clone().lerp(b, k)
-  function placeCam(v) { cam.position.copy(v.pos); cam.lookAt(v.tgt); view.camTarget = v.tgt }
+  // updateMatrixWorld here, so labels projected before the next render use this frame's camera
+  function placeCam(v) { cam.position.copy(v.pos); cam.lookAt(v.tgt); cam.updateMatrixWorld(); view.camTarget = v.tgt }
 
   const controls = new T.OrbitControls(cam, $('gl'))
   controls.enableDamping = true
@@ -80,6 +81,8 @@
   controls.enabled = false
 
   /* ---------------------------------------------------------- charts */
+  // chart text follows the page's type scale, so it reads at 1440x900 and at 1080x1920
+  const fpx = () => Math.max(10, Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.66))
   const COL = { line: '#E9EAEC', dim: 'rgba(233,234,236,0.22)', steel: '#8C95A0', grid: 'rgba(240,240,250,0.08)', text: '#8C95A0', hi: '#F0F0FA' }
   function prep(id) {
     const c = $(id), dpr = Math.min(2, devicePixelRatio || 1)
@@ -109,50 +112,64 @@
     const s = snapFor(day), n = s.env.length, maxHz = n * RUN.env_bin_hz
     // outer-race frequency and its harmonics
     g.setLineDash([3, 3]); g.strokeStyle = 'rgba(140,149,160,0.55)'; g.lineWidth = 1
-    for (let k = 1; k * BPFO < maxHz; k++) { const x = ((k * BPFO) / maxHz) * w; g.beginPath(); g.moveTo(x, 12); g.lineTo(x, h); g.stroke() }
+    for (let k = 1; k * BPFO < maxHz; k++) { const x = ((k * BPFO) / maxHz) * w; g.beginPath(); g.moveTo(x, fpx() + 4); g.lineTo(x, h); g.stroke() }
     g.setLineDash([])
-    g.fillStyle = COL.text; g.font = '500 10px Inter'; g.fillText('outer race', (BPFO / maxHz) * w + 4, 10)
+    const fs = fpx()
+    g.fillStyle = COL.text; g.font = `500 ${fs}px Inter`; g.textBaseline = 'top'
+    g.fillText('outer-race beat and its repeats', (BPFO / maxHz) * w + 5, 0)
+    g.textBaseline = 'alphabetic'
     g.fillStyle = COL.line
     const bw = Math.max(1, w / n - 0.6)
     for (let i = 0; i < n; i++) {
       const v = Math.sqrt(s.env[i] / envMax)
-      const bh = v * (h - 14)
+      const bh = v * (h - fs - 6)
       g.fillRect((i / n) * w, h - bh, bw, bh)
     }
   }
   function drawTrend(day) {
     const { g, w, h } = prep('cTrend')
     if (!w) return
-    const top = 4, bot = h - 14, Y = 3
-    const y = (r) => bot - (Math.min(r, Y) / Y) * (bot - top)
-    const x = (d) => (d / LAST) * w
-    // alarm line: both measures are drawn as a share of their own alarm level
+    const fs = fpx()
+    // log scale from a quarter of the alarm level to 20 times it: nothing is clipped
+    const LO = 0.25, HI = 20, top = fs + 6, bot = h - fs - 6
+    const y = (r) => bot - (Math.log(Math.max(LO, Math.min(HI, r)) / LO) / Math.log(HI / LO)) * (bot - top)
+    const x = (d) => (d / LAST) * (w - 2) + 1
+    // alarm line: each measure is drawn as a share of its own alarm level
     g.setLineDash([4, 4]); g.strokeStyle = 'rgba(240,240,250,0.35)'; g.lineWidth = 1
     g.beginPath(); g.moveTo(0, y(1)); g.lineTo(w, y(1)); g.stroke(); g.setLineDash([])
-    g.fillStyle = COL.text; g.font = '500 10px Inter'; g.fillText('alarm level', 2, y(1) - 4)
+    g.font = `500 ${fs}px Inter`; g.fillStyle = COL.text; g.textBaseline = 'bottom'
+    g.fillText('alarm level', 2, y(1) - 3)
+    // legend, top left
+    g.textBaseline = 'top'
+    let lx = 0
+    for (const [label, col] of [['Bearing pattern', COL.line], ['Vibration level', COL.steel]]) {
+      g.fillStyle = col; g.fillRect(lx, fs * 0.45, fs * 1.1, 2)
+      g.fillStyle = COL.text; g.fillText(label, lx + fs * 1.5, 0)
+      lx += fs * 1.5 + g.measureText(label).width + fs * 1.2
+    }
     const series = [
       { key: 'rms', div: RMS_LINE, col: COL.steel, wdt: 1.4 },
-      { key: 'env_bpfo', div: THR, col: COL.line, wdt: 1.6 },
+      { key: 'env_bpfo', div: THR, col: COL.line, wdt: 1.7 },
     ]
+    const end = Math.min(LAST, day)
     for (const s of series) {
-      for (const pass of [1]) {
-        g.strokeStyle = s.col; g.lineWidth = s.wdt
-        g.beginPath()
-        const end = Math.min(LAST, day)
-        const start = 0
-        let first = true
-        for (let d = start; d <= end + 1e-6; d += 0.5) {
-          const v = at(d, s.key) / s.div
-          first ? g.moveTo(x(d), y(v)) : g.lineTo(x(d), y(v)); first = false
-        }
-        if (pass && day > 0) { const v = at(day, s.key) / s.div; g.lineTo(x(day), y(v)) }
-        g.stroke()
+      g.strokeStyle = s.col; g.lineWidth = s.wdt
+      g.beginPath()
+      let first = true
+      for (let d = 0; d <= end + 1e-6; d += 0.5) {
+        const v = at(d, s.key) / s.div
+        first ? g.moveTo(x(d), y(v)) : g.lineTo(x(d), y(v)); first = false
       }
+      if (day > 0) g.lineTo(x(end), y(at(end, s.key) / s.div))
+      g.stroke()
     }
     // day ticks
-    g.fillStyle = COL.text; g.font = '400 10px Inter'
-    for (const d of [0, 30, 60, 90]) g.fillText(String(d), Math.min(w - 12, x(d) + (d ? -6 : 0)), h - 2)
-    // markers
+    g.fillStyle = COL.text; g.font = `400 ${fs}px Inter`; g.textBaseline = 'bottom'
+    for (const d of [0, 30, 60, 90]) {
+      const tw = g.measureText(String(d)).width
+      g.fillText(String(d), Math.max(0, Math.min(w - tw, x(d) - tw / 2)), h)
+    }
+    // the two computed days
     if (W != null && day >= W) {
       g.strokeStyle = COL.hi; g.lineWidth = 1
       g.beginPath(); g.moveTo(x(W), top); g.lineTo(x(W), bot); g.stroke()
@@ -162,6 +179,7 @@
       g.strokeStyle = COL.steel; g.lineWidth = 1
       g.beginPath(); g.moveTo(x(A), top); g.lineTo(x(A), bot); g.stroke()
     }
+    g.textBaseline = 'alphabetic'
   }
 
   /* ---------------------------------------------------------- status */
@@ -171,16 +189,16 @@
     $('day').textContent = String(d)
     const pill = $('pill'), why = $('why')
     pill.className = 'pill'
-    if (d >= LAST) { pill.textContent = 'Failure point'; pill.classList.add('alarm'); why.textContent = 'End of the simulated run' }
-    else if (A != null && d >= A) { pill.textContent = 'Level alarm'; pill.classList.add('alarm'); why.textContent = 'Overall vibration now high too' }
+    if (A != null && d >= A) { pill.textContent = 'Level alarm'; pill.classList.add('alarm'); why.textContent = 'Overall vibration now high too' }
     else if (W != null && d >= W) { pill.textContent = 'Early warning'; pill.classList.add('warn'); why.textContent = 'Bearing knock pattern found. Vibration level still normal' }
     else if (d >= RUN.fault_start) { pill.textContent = 'Normal'; why.textContent = 'No alarm yet. The fault is still tiny' }
     else { pill.textContent = 'Normal'; why.textContent = 'Healthy pump, no fault pattern' }
+    lab.querySelector('.h').textContent = A != null && d >= A ? 'Level alarm' : 'Early warning' // the 3D callout matches the pill
     let sum = ''
     if (W != null && d >= W) {
-      sum = `Warned on day ${W}, ${LAST - W} days before the simulated failure point.`
-      if (A != null && d >= A) sum += ` The vibration-level alarm only came on day ${A}.`
-      else sum += ' The vibration level has barely moved.'
+      // only the two computed facts: no failure day, no lead time
+      sum = `Warned on day ${W}.`
+      if (A != null && d >= A) sum += ` Level alarm on day ${A}.`
     }
     $('sum').textContent = sum
   }
@@ -201,7 +219,11 @@
   function placeLabel(warnK) {
     const p = view.project(view.markerAnchor)
     lab.style.opacity = warnK > 0 && !p.behind ? warnK : 0
-    lab.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-0.35rem, -50%)`
+    const flip = p.x + lab.offsetWidth > innerWidth - 12 // keep the bubble on screen
+    lab.classList.toggle('flip', flip)
+    lab.style.transform = flip
+      ? `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(calc(-100% + 0.35rem), -50%)`
+      : `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-0.35rem, -50%)`
   }
 
   /* --------------------------------------------------------- the film */
@@ -225,7 +247,11 @@
   function frameAt(t) {
     const wake = ease((t - 0.1) / 0.6)
     filmCamera(t)
-    const wk = apply(filmDay(t), t, wake)
+    const day = filmDay(t)
+    const wk = apply(day, t, wake)
+    const go = $('go')
+    go.textContent = day <= 0 ? 'Play 90 days' : day < LAST ? 'Playing' : 'Play again'
+    go.disabled = day > 0 && day < LAST
     placeLabel(wk)
     view.render(t)
   }
@@ -246,7 +272,7 @@
   })
   $('openCredits').onclick = () => $('credits').classList.add('open')
   document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => b.closest('.sheet').classList.remove('open')))
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') $('credits').classList.remove('on') })
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') $('credits').classList.remove('open') })
 
   function resize() { view.setSize(innerWidth, innerHeight) }
   addEventListener('resize', resize)

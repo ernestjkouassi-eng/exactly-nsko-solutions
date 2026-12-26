@@ -18,6 +18,9 @@
   document.querySelectorAll('[data-name]').forEach((e) => (e.textContent = CFG.NAME))
   document.querySelectorAll('[data-line]').forEach((e) => (e.textContent = CFG.LINE))
   if (RECORD) document.body.classList.add('record')
+  // ?band=1: the tall film take inside the phone's safe band (720x853 at dpr 1.5 = 1080x1280, placed at y 220 of a
+  // 1080x1920 frame by the film kit): the honest labels set larger so they read on a phone
+  if (RECORD && params.get('band') === '1') document.body.classList.add('band')
 
   const room = new window.NSKORoom($('gl'), DATA, { preserve: RECORD })
   const dog = new window.NSKODog()
@@ -58,11 +61,18 @@
       }
       p = q
     }
-    // resample every 5 cm
-    const out = [p[0]]
-    for (let i = 1; i < p.length; i++) {
-      const a = out[out.length - 1], b = p[i]
-      if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= 0.05 || i === p.length - 1) out.push(b)
+    // keep a control point every 30 cm, then a smooth curve through them, sampled every 2 cm
+    const ctl = [p[0]]
+    for (let i = 1; i < p.length - 1; i++) { const a = ctl[ctl.length - 1]; if (Math.hypot(p[i][0] - a[0], p[i][1] - a[1]) >= 0.3) ctl.push(p[i]) }
+    const last = p[p.length - 1], prev = ctl[ctl.length - 1]
+    if (ctl.length > 1 && Math.hypot(last[0] - prev[0], last[1] - prev[1]) < 0.15) ctl.pop()
+    ctl.push(last)
+    let out
+    if (ctl.length < 3) out = ctl
+    else {
+      const curve = new THREE.CatmullRomCurve3(ctl.map((q) => new THREE.Vector3(q[0], 0, q[1])), false, 'centripetal')
+      const n = Math.max(8, Math.ceil(curve.getLength() / 0.02))
+      out = curve.getSpacedPoints(n).map((v) => [v.x, v.z])
     }
     const L = out.reduce((s, q, i) => s + (i ? Math.hypot(q[0] - out[i - 1][0], q[1] - out[i - 1][1]) : 0), 0)
     return { pts: out, L }
@@ -112,12 +122,23 @@
       const sm = smooth(r.cells)
       sm.pts[0] = [S.x, S.z]
       task.path = sm; task.phase = 'plan'; task.s = 0
-      task.detail = `Route ${sm.L.toFixed(1)} m, planned in ${r.ms < 1 ? r.ms.toFixed(2) : r.ms.toFixed(1)} ms`
+      // saved routes carry the time measured when the original planner ran
+      // (sealed container); a visitor's own routes are timed here, in the port
+      const ms = r.ms < 1 ? r.ms.toFixed(2) : r.ms < 10 ? r.ms.toFixed(1) : Math.round(r.ms)
+      task.detail = r.source === 'recorded'
+        ? `Route ${sm.L.toFixed(1)} m. Saved run: the original planner took ${ms} ms`
+        : `Route ${sm.L.toFixed(1)} m. Planned here in ${ms} ms (NSKO port)`
       room.setPath(sm.pts)
       const end = sm.pts[sm.pts.length - 1]
       room.goalRing.position.set(end[0], 0.011, end[1]); room.goalRing.visible = true
     }
-    if (task.kind === 'look') { task.yaw0 = S.yaw }
+    if (task.kind === 'look') {
+      // scan the room, not the wall: centre the sweep on the way back into the room
+      task.yaw0 = S.yaw
+      const [RW, RD] = DATA.size_m
+      const c = Math.atan2(RD / 2 - S.z, RW / 2 - S.x)
+      task.centre = S.yaw + wrap(c - S.yaw)
+    }
     if (task.kind === 'turn') { task.yaw0 = S.yaw }
     renderSteps()
   }
@@ -159,12 +180,12 @@
       } else if (task.kind === 'look') {
         // turn left, then right, then back: a slow scan
         const D = S.lookDur || 4.2, f = Math.min(1, task.t / D)
-        // right first, then a long sweep left that ends facing back into the room
-        const off = f < 0.3 ? -0.9 * ease(f / 0.3) : f < 0.85 ? -0.9 + 2.3 * ease((f - 0.3) / 0.55) : 1.4
-        const ny = task.yaw0 + off
+        // turn to one side of the room, sweep across to the other, settle in the middle
+        const A = task.centre - 0.75, B = task.centre + 0.75
+        const ny = f < 0.32 ? task.yaw0 + (A - task.yaw0) * ease(f / 0.32) : f < 0.82 ? A + (B - A) * ease((f - 0.32) / 0.5) : B + (task.centre - B) * ease((f - 0.82) / 0.18)
         w = (ny - S.yaw) / Math.max(dt, 1e-6)
         S.yaw = ny
-        S.scanA = Math.sin(Math.PI * Math.min(1, f * 1.05))
+        S.scanA = f < 0.25 ? 0 : Math.sin(Math.PI * Math.min(1, (f - 0.25) / 0.75 * 1.02))
         if (f >= 1) { task.state = 'done'; S.cur = null; S.scanA = 0 }
       } else if (task.kind === 'turn') {
         const f = Math.min(1, task.t / 1.6)
@@ -182,7 +203,8 @@
     dog.speed = v * (S.scale || 1) / (S.scale || 1)
     dog.turn = Math.max(-3, Math.min(3, w))
     dog.wake = S.wake
-    dog.setPose(dt * (task && task.kind === 'go' && task.phase === 'walk' ? (S.scale || 1) : 1))
+    // a sped-up walk keeps a believable leg cadence (the route time is what is sped up)
+    dog.setPose(dt * (task && task.kind === 'go' && task.phase === 'walk' ? Math.min(S.scale || 1, 2.2) : 1))
     dog.group.position.set(S.x, 0, S.z)
     dog.group.rotation.y = -S.yaw
     room.mapOverlay.material.opacity = S.mapA * 0.85
@@ -243,13 +265,13 @@
   const ROOM = [0, DATA.size_m[0] + 0.6, 0, DATA.size_m[1]]
   let camK = 0, camX = null, camZ = null
   function camTarget() {
-    if (S.cur && S.cur.kind === 'look') return 1
+    if (S.cur && S.cur.kind === 'look') return 0.9
     const tall = window.innerWidth < window.innerHeight
-    if (S.cur && S.cur.kind === 'go') return S.cur.phase === 'plan' ? 0.0 : tall ? 0.15 : 0.5
-    return S.finished ? (tall ? 0.8 : 0.6) : 0
+    if (S.cur && S.cur.kind === 'go') return S.cur.phase === 'plan' ? 0.0 : tall ? 0.6 : 0.72
+    return S.finished ? (tall ? 0.85 : 0.75) : 0
   }
   function camBox(k, cx, cz) {
-    const hw = 1.5 + (1 - k) * 4.8, hd = 1.0 + (1 - k) * 3.1
+    const hw = 1.2 + (1 - k) * 5.1, hd = 0.9 + (1 - k) * 3.2
     const x = Math.max(ROOM[0] + hw, Math.min(ROOM[1] - hw, cx)), z = Math.max(ROOM[2] + hd, Math.min(ROOM[3] - hd, cz))
     const L = (a, b) => a + (b - a) * k
     return [L(ROOM[0], x - hw), L(ROOM[1], x + hw), L(ROOM[2], z - hd), L(ROOM[3], z + hd), L(2.4, 0.6)]
@@ -257,11 +279,22 @@
   function camUpdate(dt) {
     const a = 1 - Math.exp(-dt * 2.2)
     camK += (camTarget() - camK) * a
+    const lookOn = (S.cur && S.cur.kind === 'look') || S.finished ? 1 : 0
+    camL += (lookOn - camL) * (1 - Math.exp(-dt * 2.6))
+    room.setKerb(Math.min(1, camK * camL * 1.2))
     if (camX === null) { camX = S.x; camZ = S.z }
     camX += (S.x - camX) * (1 - Math.exp(-dt * 2.5)); camZ += (S.z - camZ) * (1 - Math.exp(-dt * 2.5))
     return camBox(camK, camX, camZ)
   }
-  function camReset() { camK = 0; camX = null; camZ = null }
+  function camReset() { camK = 0; camX = null; camZ = null; camL = 0 }
+  // look-around (and after): the camera swings to the room side of the robot,
+  // so it faces us with the doorway behind it
+  let camL = 0
+  // close-ups lower the camera a little and swing it round to the room side
+  function camOpts(box) {
+    const tall = window.innerWidth < window.innerHeight
+    return { box, pitch: -0.12 * camK, yaw: (tall ? -0.05 : -0.12) * camK + (tall ? -0.2 : -1.37) * camL }
+  }
 
   /* ---------------------------------------------------------- render */
   function resize() {
@@ -273,9 +306,9 @@
   function frameLoop() {
     let last = performance.now()
     const tick = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = Math.max(last, now)
       sim(dt)
-      room.frame(Math.sin(now / 1000 / 20) * 0.5 + 0.5, { box: camUpdate(dt), pitch: -0.14 * camK, yaw: 0.36 * camK })
+      room.frame(Math.sin(now / 1000 / 20) * 0.5 + 0.5, camOpts(camUpdate(dt)))
       drawMini(); telemetry()
       room.render(dt)
       requestAnimationFrame(tick)
@@ -303,7 +336,7 @@
   /* ---------------------------------------------------------- record */
   // 7 seconds: 0.15-1.25 the command is typed; 1.35 sent, the dash wakes;
   // 1.5-2.3 plan and route; 2.3-5.2 walk (shown at x4); 5.25-7.0 look around.
-  const R = { typeA: 0.15, typeB: 1.25, send: 1.35, walkEnd: 5.2, lookDur: 1.75 }
+  const R = { typeA: 0.15, typeB: 1.25, send: 1.35, walkEnd: 4.85, lookDur: 2.1 }
   let rec = null
   function recReset() {
     resetState()
@@ -312,6 +345,8 @@
     // time scale so the walk fills its slot
     const sm = smooth(DATA.routes.door.cells)
     rec.scale = (sm.L / 0.75 + 1.6) / (R.walkEnd - R.send - 0.95)
+    // say exactly how much the walk is sped up
+    $('speedTag').textContent = `Walk shown at ${Math.round(rec.scale)}x speed`
     $('q').hidden = true; $('typed').hidden = false
   }
   function recAdvance(t) {
@@ -336,7 +371,7 @@
     $('go').classList.toggle('pressed', t >= R.send - 0.12 && t < R.send + 0.08)
     const walking = S.cur && S.cur.kind === 'go' && S.cur.phase === 'walk'
     $('speedTag').classList.toggle('on', !!walking)
-    room.frame(t / 7, { box: rec.box || camBox(0, S.x, S.z), pitch: -0.14 * camK, yaw: 0.36 * camK })
+    room.frame(t / 7, camOpts(rec.box || camBox(0, S.x, S.z)))
     drawMini(); telemetry()
     room.render(1 / 60)
   }

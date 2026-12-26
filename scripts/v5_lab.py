@@ -62,11 +62,32 @@ def copy_demo(key):
         if p.is_file() and p.suffix in TEXT:
             rewrite(p)
     drop_importmap(dst)
+    # readable text on every screen size (Ernest's rule): site-src/v5/lab-readable.js, shared by all ten demos
+    idx = dst / 'index.html'
+    h = idx.read_text()
+    h = re.sub(r'<html(?![^>]*data-lab)([^>]*)>', lambda m: f'<html{m.group(1)} data-lab="{key}">', h, count=1)
+    if '/lab/readable.js' not in h:
+        h = h.replace('</head>', '<link rel="stylesheet" href="/lab/readable.css">\n<script src="/lab/readable.js" defer></script>\n</head>', 1)
+    idx.write_text(h)
+    if key == 'build':
+        # brand: no orange anywhere. The editor's Tailwind orange selection colours become the one purple and
+        # light neutrals; amber (zones, queued) becomes Steel. Bare hex is replaced too (the code compares hex strings).
+        swap = {'f97316': '7b3ff0', 'fed7aa': 'e9eaec', 'ffedd5': 'f0f0fa', 'c2410c': '6a2bdb', 'f59e0b': '8c95a0'}
+        rx = re.compile(r'(?<![0-9a-fA-F])(' + '|'.join(swap) + r')(?![0-9a-fA-F])', re.I)
+        for f in dst.rglob('*.js'):
+            t = f.read_text(encoding='utf-8')
+            t2 = rx.sub(lambda m: swap[m.group(1).lower()], t)
+            if t2 != t:
+                f.write_text(t2, encoding='utf-8')
     if key == 'breach':
         idx = dst / 'index.html'
         t = idx.read_text()
         t = t.replace('AGPL 3.0. Not for sale. Legal advice pending before any offer. Full text in vendor/.',
                       'The original is AGPL 3.0 (gnu.org/licenses/agpl-3.0). None of its code is in this viewer. Not for sale.')
+        # honest credits, the same as the page around it: inspired by Shannon, none of its code here
+        t = t.replace('<dt>Original project</dt>', '<dt>Inspired by</dt>')
+        t = t.replace(' Kept in its own folder, unchanged.', ' None of its code is in this viewer, and it was not run.')
+        assert 'unchanged' not in t and 'Original project' not in t, 'breach credits must say Inspired by'
         idx.write_text(t)
         assert not any('shannon' in p.read_text(errors='ignore').lower() and p.suffix == '.js' for p in dst.rglob('*.js')), 'breach viewer must not hold upstream code'
     if key == 'land':
@@ -186,6 +207,8 @@ def previews():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(R / 'site-src/v5/lab-readable.js', OUT / 'readable.js')
+    shutil.copy2(R / 'site-src/v5/lab-readable.css', OUT / 'readable.css')
     for key in KEYS:
         print(f'{key}: {copy_demo(key) / 1e6:.1f} MB')
     if '--previews' in sys.argv:

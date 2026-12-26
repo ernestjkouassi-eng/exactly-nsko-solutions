@@ -174,3 +174,43 @@ body.embed .under { width: 100%; font-size: 11px; flex-wrap: wrap; gap: 6px 12px
 body.embed .prov-inline { display: inline; }
 body.embed .examples { order: 1; margin-top: 6px; }
 body.embed .note { order: 1; margin-top: 8px; }
+
+/* ---------- the tall film take inside the phone's safe band (?band=1, 1080x1280): the full square picture and the
+   steps side by side, the answer across the bottom, every label in the band ---------- */
+body.record.band { font-size: 24px; }
+body.record.band .app { grid-template-columns: 680px 1fr; grid-template-rows: 92px auto auto 1fr auto; height: 100%; min-height: 0; }
+body.record.band header { grid-column: 1 / -1; grid-row: 1; padding: 0 36px; gap: 18px; }
+body.record.band header img { height: 44px; } body.record.band header .name { font-size: 30px; }
+body.record.band header .chip { display: inline-block; font-size: 22px; padding: 9px 18px; color: var(--spectral); border-color: var(--steel); }
+body.record.band main { grid-column: 1; grid-row: 2 / 5; padding: 22px 0 0 36px; justify-content: flex-start; align-items: flex-start; }
+body.record.band .compare { width: 644px; height: 644px; max-width: none; }
+body.record.band .under { width: 644px; font-size: 17px; margin-top: 10px; flex-wrap: wrap; gap: 6px 14px; }
+body.record.band .legend i { width: 18px; height: 18px; }
+body.record.band .tagb, body.record.band .taga, body.record.band .scale { font-size: 18px; padding: 7px 14px; top: 16px; }
+body.record.band .scale { top: auto; bottom: 16px; }
+body.record.band .handle span { width: 48px; height: 48px; left: -24px; margin-top: -24px; }
+body.record.band aside { display: contents; }
+body.record.band aside > div:first-child { grid-column: 2; grid-row: 2; padding: 22px 36px 0 22px; }
+body.record.band .steps { grid-column: 2; grid-row: 3; padding: 22px 36px 0 22px; gap: 12px; }
+body.record.band .label { font-size: 20px; }
+body.record.band .prompt { padding: 16px 20px; border-radius: 20px; }
+body.record.band .prompt textarea { font-size: 28px; min-height: 0; height: 2.6em; line-height: 1.3; }
+body.record.band .btn { font-size: 24px; padding: 12px 28px; }
+body.record.band .examples, body.record.band #msg, body.record.band .warn, body.record.band footer { display: none; }
+body.record.band .steps li { font-size: 22px; gap: 12px; line-height: 1.2; }
+body.record.band .steps li small { font-size: 15px; white-space: nowrap; }
+body.record.band .steps li i { width: 26px; height: 26px; border-width: 2.5px; }
+body.record.band .steps li.done i::after { left: 7.5px; top: 2.5px; width: 7px; height: 13px; border-width: 0 3px 3px 0; }
+body.record.band .answer { grid-column: 1 / -1; grid-row: 5; margin: 18px 36px 26px; padding: 18px 24px; border-radius: 20px; }
+body.record.band .answer .word { font-size: 64px; }
+body.record.band .answer .why { font-size: 22px; color: var(--shell); margin: 4px 0 12px; }
+body.record.band .prov { font-size: 19px; padding: 4px 14px; color: var(--spectral); border-color: var(--steel); }
+body.record.band .specs { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+body.record.band .spec { padding: 10px 14px; } body.record.band .spec b { font-size: 26px; } body.record.band .spec span { font-size: 17px; }
+
+/* the wide film take (record mode, 1920x1080): the honest labels and the satellite credit set large enough to read
+   in a 1280-wide embed or on a phone */
+body.record:not(.tall):not(.band) header .chip { font-size: 20px; padding: 8px 16px; color: var(--spectral); border-color: var(--steel); }
+body.record:not(.tall):not(.band) .under { font-size: 18px; }
+body.record:not(.tall):not(.band) .attr { color: var(--shell); }
+body.record:not(.tall):not(.band) .prov { font-size: 15px; padding: 3px 12px; color: var(--spectral); border-color: var(--steel); white-space: normal; max-width: 100%; text-align: center; }

@@ -196,13 +196,16 @@
 
   // Ribbon draped on the ground along a path of cells. SUB samples per step.
   const SUB = 6
-  function ribbon (path) {
-    const P = []
+  // Each rover drives its own lane: a fixed sideways shift per rover (same direction for every leg),
+  // so where two routes share a corridor they lie side by side instead of on top of each other.
+  const LANE = 0.15, lanes = new Map()
+  function ribbon (path, lane = 0) {
+    const P = [], o = lane * LANE
     for (let i = 0; i < path.length - 1; i++) for (let s = 0; s < SUB; s++) {
       const t = s / SUB
-      P.push([path[i][0] + (path[i + 1][0] - path[i][0]) * t, path[i][1] + (path[i + 1][1] - path[i][1]) * t])
+      P.push([path[i][0] + (path[i + 1][0] - path[i][0]) * t + o, path[i][1] + (path[i + 1][1] - path[i][1]) * t + o])
     }
-    P.push(path[path.length - 1])
+    P.push([path[path.length - 1][0] + o, path[path.length - 1][1] + o])
     const pos = [], idx = []
     const hw = 0.06
     for (let i = 0; i < P.length; i++) {
@@ -221,7 +224,7 @@
     const old = routes.get(id)
     if (old) { scene.remove(old.ahead, old.behind); old.ahead.geometry.dispose() }
     if (!path || path.length < 2) { routes.delete(id); return }
-    const { g, samples } = ribbon(path)
+    const { g, samples } = ribbon(path, lanes.get(id) || 0)
     const ahead = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: SHELL, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))
     const behind = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: SHELL, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))
     ahead.renderOrder = 2; behind.renderOrder = 1
@@ -245,6 +248,7 @@
   function setRoverPose (id, gx, gy, heading, bob = 0) {
     if (!rovers.has(id)) makeRover(id)
     const R = rovers.get(id)
+    const o = (lanes.get(id) || 0) * LANE; gx += o; gy += o // drive in its own lane, on its route
     // Sit on the ground: average height under the wheels, pitch to the slope.
     const fx = Math.cos(heading), fy = Math.sin(heading)
     const hF = groundAt(gx + fx * 0.3, gy + fy * 0.3), hB = groundAt(gx - fx * 0.3, gy - fy * 0.3)
@@ -266,8 +270,12 @@
     }
     for (const [id, r] of routes) {
       const on = id === selected
+      // The selected route is solid and drawn last, so nothing white ever blends over the purple.
       r.ahead.material.color.setHex(on ? PURPLE : SHELL)
-      r.ahead.material.opacity = on ? 0.95 : 0.7
+      r.ahead.material.opacity = on ? 1 : 0.7
+      r.ahead.renderOrder = on ? 6 : 2
+      r.behind.renderOrder = on ? 5 : 1
+      r.ahead.material.polygonOffsetFactor = r.ahead.material.polygonOffsetUnits = on ? -8 : -4
     }
   }
   function setSelected (id) { selected = id; applySelection() }
@@ -359,10 +367,11 @@
     camera.fov = portrait ? 46 : 30
     const hfov = 2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect)
     const span = portrait ? H + 1.5 : W + 3
-    camBase = { az: portrait ? -Math.PI / 2 + 0.12 : -0.16, el: portrait ? 1.0 : 0.8, dist: (span / 2) / Math.tan(hfov / 2) * (portrait ? 0.98 : 1.06) }
+    camBase = { az: portrait ? -Math.PI / 2 + 0.12 : -0.16, el: portrait ? 1.0 : 0.8, dist: (span / 2) / Math.tan(hfov / 2) * (portrait ? 1.12 : 1.06) }
     scene.fog.density = 0.42 / camBase.dist
     camera.clearViewOffset()
-    if (portrait) camera.setViewOffset(w, h, 0, h * 0.06, w, h)
+    // Tall screens: the base sits at the top end of the map, so the map is pulled down clear of the status bar.
+    if (portrait) camera.setViewOffset(w, h, 0, h * 0.022, w, h)
     else camera.setViewOffset(w, h, w * 0.075, -h * 0.01, w, h)
     camera.updateProjectionMatrix()
   }
@@ -408,7 +417,7 @@
     renderer.toneMappingExposure = 0.5
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    renderer.shadowMap.type = THREE.PCFShadowMap
     scene = new THREE.Scene()
     scene.background = new THREE.Color(OBSIDIAN)
     scene.fog = new THREE.FogExp2(OBSIDIAN, 0.028)
@@ -430,6 +439,7 @@
 
     buildTerrain()
     buildVents()
+    M.rovers.forEach((r, i) => lanes.set(r.id, i - (M.rovers.length - 1) / 2))
     for (const r of M.rovers) { makeRover(r.id); setRoverPose(r.id, r.start[0], r.start[1], 0) }
     setObjectives(M.objectives)
 

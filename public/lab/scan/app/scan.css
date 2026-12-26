@@ -6,6 +6,10 @@
 .stats .tools { margin-top: 0.8rem; padding-top: 0.75rem; border-top: 1px solid var(--line); font-size: 0.68rem; color: var(--steel); }
 .stats .tools code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.66rem; color: var(--spectral); background: rgba(240,240,250,0.06); border-radius: 0.3rem; padding: 0.1rem 0.35rem; margin-left: 0.25rem; }
 .kpi .v { font-size: 1.35rem; }
+.legend[hidden] { display: none; }
+.legend i.lg-fit { background: var(--purple); opacity: 0.8; }
+.legend i.lg-also { height: 0.5rem; border: 1px solid rgba(233,234,236,0.7); }
+.legend i.lg-low { height: 0; border-top: 1px dashed var(--steel); }
 .lab.fit b { color: var(--spectral); }
 .lab.fit b::before { content: ''; display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--purple); margin-right: 0.35rem; vertical-align: 0.05em; }
 .lab.id b { font-family: 'D-DIN'; font-weight: 400; letter-spacing: 0.08em; color: var(--steel); font-size: 0.72rem; }

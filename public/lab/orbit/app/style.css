@@ -73,7 +73,7 @@ button { font: inherit; color: inherit; }
 .lbl { position: absolute; transform: translate(-50%, -100%); font-size: 0.68rem; color: var(--spectral); white-space: nowrap; padding: 0.15rem 0.45rem; border-radius: 0.4rem; background: rgba(11,11,13,0.62); transition: opacity .3s; }
 .lbl.done { color: var(--steel); text-decoration: line-through; text-decoration-color: rgba(140,149,160,0.6); }
 .lbl.rover { font-family: 'D-DIN'; letter-spacing: 0.12em; font-size: 0.78rem; background: transparent; color: var(--shell); transform: translate(-50%, -160%); }
-.lbl.haz { border: 1px dashed rgba(233,234,236,0.6); }
+.lbl.haz { border: 1px dashed rgba(240,240,250,0.85); background: rgba(11,11,13,0.88); color: var(--spectral); font-weight: 500; font-size: 0.74rem; padding: 0.2rem 0.55rem; }
 
 .credits { position: fixed; inset: 0; background: rgba(11,11,13,0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 2rem; z-index: 10; }
 .credits.on { display: flex; }
@@ -104,7 +104,14 @@ body.record .hint, body.record .link, body.record .loading { display: none; }
   .log .ln:not(:last-child) { display: none; }
   .action { bottom: 3.6rem; }
   .foot { left: 1.2rem; right: 1.2rem; bottom: 1.1rem; justify-content: space-between; }
-  .toast { top: 10.4rem; white-space: normal; text-align: center; width: 86%; }
+  .toast { top: 8rem; left: 1.2rem; right: 1.2rem; width: auto; transform: none; white-space: normal; text-align: left; }
+  .toast.on { transform: none; }
+  body.toasting .log { opacity: 0; }
+  .log { transition: opacity .3s; }
 }
 .vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse 64% 72% at 50% 50%, rgba(11,11,13,0) 55%, rgba(11,11,13,0.5) 82%, rgba(11,11,13,0.88) 100%); }
 body.record *, body.record *::before, body.record *::after { transition: none !important; }
+/* Tall screens see further up the map: fade the far edge of the ice into Obsidian behind the header. */
+@media (orientation: portrait) {
+  .vignette { background: linear-gradient(to bottom, rgba(11,11,13,0.97) 0%, rgba(11,11,13,0.9) 9%, rgba(11,11,13,0) 19%), radial-gradient(ellipse 80% 64% at 50% 50%, rgba(11,11,13,0) 60%, rgba(11,11,13,0.5) 86%, rgba(11,11,13,0.85) 100%); }
+}

@@ -52,12 +52,42 @@
     return d
   })
 
-  // every note sheet
-  $('allLead').textContent = `${RUN.findings.length} notes from one run of the checker: ${RUN.counts.error} errors, ${RUN.counts.warning} warnings, ${RUN.counts.info} for information. Simulated data.`
+  $('meta').textContent = `${BOARD.parts.length} parts · 2 layers · ${BOARD.board.w} × ${BOARD.board.h} mm`
+
+  // every note sheet: our plain-English reading first, then the checker's own words
+  const PLAIN = {
+    'DS-001': 'No datasheets or part numbers, so the review is a consistency check only',
+    'SS-001': 'No part numbers yet, so the parts cannot be ordered',
+    'FD-001': 'No alignment marks for the placement machine',
+    'PR-001': 'A data line has no pull-up resistor',
+    'NT-001': 'A connection touches only one pin',
+    'PM-002': 'A part sits close to the board edge',
+    'PU-001': 'The reset pin has no pull-up resistor',
+    'RS-001': 'The 12 V input has no declared source',
+    'TE-001': 'No test points for checking the board after it is made',
+    'XT-001': 'Crystal load capacitors are out of spec',
+    'CC-DET': 'Narrowest track on a power connection',
+    'DC-DET': 'Decoupling capacitors found on a supply',
+    'DO-DET': 'Circuit block the checker recognised',
+    'LA-AUD': 'LED driven straight from a chip pin',
+    'LC-007': 'Part lifecycle check was not run',
+    'MI-DET': 'Memory chip found and its processor',
+    'OR-001': 'Some small parts are turned differently from the rest',
+    'PR-DET': 'Power regulator found',
+    'TB-001': 'Small part that could stand up on one end when soldered',
+    'TS-DET': 'Ground vias counted',
+    'VD-DET': 'Voltage divider found',
+    'XL-DET': 'Crystal found',
+  }
+  const sevName = { error: 'Error', warning: 'Warning', info: 'Information' }
+  $('allLead').textContent = `${RUN.findings.length} notes from one run of the checker: ${RUN.counts.error} errors, ${RUN.counts.warning} warnings, ${RUN.counts.info} for information. Each row gives our plain reading, then the checker's own words. Simulated data.`
   for (const f of RUN.findings) {
     const r = document.createElement('div'); r.className = 'r'
-    const b = document.createElement('b'); b.textContent = `${f.severity} · ${f.source}`
-    const s = document.createElement('span'); s.textContent = f.summary
+    const b = document.createElement('b'); b.textContent = `${sevName[f.severity] || f.severity} · ${f.source}`
+    const s = document.createElement('span')
+    const plain = document.createElement('span'); plain.className = 'plain'; plain.textContent = PLAIN[f.rule_id] || 'Checker note'
+    const raw = document.createElement('span'); raw.className = 'raw'; raw.textContent = `Checker's words: ${f.summary}`
+    s.append(plain, raw)
     r.append(b, s); $('allRows').appendChild(r)
   }
   const sheet = (id, on) => $(id).classList.toggle('open', on)
@@ -67,24 +97,23 @@
 
   /* ---------------------------------------------------------- camera */
   const portrait = () => innerWidth / innerHeight < 1
-  // the free part of the screen: left of the panel, or above the sheet on a phone
+  // The aim point is placed in the free part of the screen (left of the panel, or above
+  // the sheet on a phone) by a camera view offset, so targets are the real centres.
   function home(drift = 0) {
-    if (portrait()) return { pos: new T.Vector3(0.6 * Math.sin(drift), 6.7, 5.1), tgt: new T.Vector3(0, 0, 1.55) }
+    if (portrait()) return { pos: new T.Vector3(0.6 * Math.sin(drift), 7.4, 4.6), tgt: new T.Vector3(0, 0, 0.05) }
     const a = -0.32 + drift * 0.5
-    return { pos: new T.Vector3(1.05 + 9.2 * Math.sin(a), 6.2, 9.0 * Math.cos(a)), tgt: new T.Vector3(1.05, 0.0, 0.15) }
+    return { pos: new T.Vector3(9.2 * Math.sin(a), 6.2, 9.0 * Math.cos(a)), tgt: new T.Vector3(0, 0.0, 0.1) }
   }
   function near(i, drift = 0) {
     const m = view.markers[i], c = m.center
-    const d = Math.max(1.9, m.radius * 7.5)
+    const d = Math.max(1.9, m.radius * 7.5) * (portrait() ? 0.72 : 1) // tall screens see wider, so come closer
     const off = portrait() ? new T.Vector3(0.25 * d * Math.sin(drift), 0.95 * d, 0.6 * d) : new T.Vector3(0.45 * d * Math.sin(-0.25 + drift), 0.62 * d, 0.85 * d)
-    const tgt = c.clone()
-    if (portrait()) tgt.z += 0.36 * d
-    else tgt.x += 0.22 * d
-    return { pos: c.clone().add(off), tgt }
+    return { pos: c.clone().add(off), tgt: c.clone() }
   }
   const lerpV = (a, b, k) => a.clone().lerp(b, k)
   const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k))
-  function placeCam(v) { cam.position.copy(v.pos); cam.lookAt(v.tgt); view.camTarget = v.tgt }
+  // updateMatrixWorld here, so labels projected before the next render use this frame's camera
+  function placeCam(v) { cam.position.copy(v.pos); cam.lookAt(v.tgt); cam.updateMatrixWorld(); view.camTarget = v.tgt }
 
   const controls = new T.OrbitControls(cam, $('gl'))
   controls.enableDamping = true
@@ -116,6 +145,16 @@
     }
     if (t >= TL.focus) active = opts.focusIdx != null ? opts.focusIdx : 0
     if (opts.forceActive != null) active = opts.forceActive
+    $('panel').classList.toggle('started', t > TL.scan[0] - 0.1)
+    // compact detail for phones and the upright film: the point in focus, in full
+    if (active >= 0) {
+      const p = points[active]
+      $('dn').textContent = String(active + 1)
+      $('dt').textContent = p.title
+      $('dsev').textContent = sevWord[p.severity] || ''
+      $('ds').textContent = p.say
+    }
+    $('detail').classList.toggle('on', active >= 0)
     for (let i = 0; i < nP; i++) {
       const k = Math.max(0, Math.min(1, (t - (TL.first + i * TL.step)) / 0.35))
       view.markerState(i, k, i === active ? 1 : 0)
@@ -123,7 +162,7 @@
       labels[i].classList.toggle('active', i === active)
     }
     $('sum').classList.toggle('on', t > TL.first + nP * TL.step)
-    $('sum').textContent = `${RUN.counts.error} errors and ${RUN.counts.warning} warnings found. The checker misses some mistakes.`
+    $('sum').textContent = `${RUN.counts.error} errors and ${RUN.counts.warning} warnings found. It missed one we planted: the memory chip U3 has no decoupling capacitor.`
     $('openAll').hidden = !(t > TL.first + nP * TL.step) || RECORD
     $('go').disabled = t > 0 && t < TL.focus
     $('go').textContent = t > 0 && t < TL.scan[1] ? 'Checking' : t > 0 ? 'Check again' : 'Check this board'
@@ -151,7 +190,12 @@
       const p = view.project(m.anchor)
       const vis = m.k > 0 && !p.behind
       labels[i].style.opacity = vis ? Math.min(1, m.k * 2) : 0
-      labels[i].style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-0.78rem, -50%)`
+      // keep the bubble on screen: near the right edge it opens to the left of its dot
+      const flip = p.x + labels[i].offsetWidth > innerWidth - 12
+      labels[i].classList.toggle('flip', flip)
+      labels[i].style.transform = flip
+        ? `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(calc(-100% + 0.78rem), -50%)`
+        : `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) translate(-0.78rem, -50%)`
     }
   }
 
@@ -173,6 +217,11 @@
 
   function resize() {
     view.setSize(innerWidth, innerHeight)
+    if (portrait()) view.stage.setFrame(0.5, 0.33)
+    else {
+      const r = $('panel').getBoundingClientRect()
+      view.stage.setFrame(Math.max(0.3, (r.left / 2) / innerWidth), 0.52)
+    }
   }
   addEventListener('resize', resize)
   resize()

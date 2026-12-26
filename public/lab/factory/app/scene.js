@@ -15,22 +15,61 @@
     purple: 0x7b3ff0,
   }
 
+  /* ------------------------------------------------- small textures */
+  // fine noise for satin shells and brushed metal, drawn once in a canvas
+  function canvasTex(w, h, draw, repeat) {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h
+    draw(cv.getContext('2d'), w, h)
+    const t = new T.CanvasTexture(cv)
+    t.wrapS = t.wrapT = T.RepeatWrapping
+    if (repeat) t.repeat.set(repeat[0], repeat[1])
+    t.anisotropy = 4
+    return t
+  }
+  let seed = 7
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  function satinRough() {
+    return canvasTex(256, 256, (x, w, h) => {
+      const img = x.createImageData(w, h)
+      for (let i = 0; i < w * h; i++) { const v = 150 + (rnd() - 0.5) * 34; img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255 }
+      x.putImageData(img, 0, 0)
+    }, [3, 3])
+  }
+  function brushedRough() {
+    return canvasTex(512, 64, (x, w, h) => {
+      x.fillStyle = '#6a6a6a'; x.fillRect(0, 0, w, h)
+      for (let i = 0; i < 900; i++) { const y = rnd() * h, g = 80 + rnd() * 70; x.fillStyle = `rgba(${g},${g},${g},0.35)`; x.fillRect(0, y, w, 0.6 + rnd()) }
+    }, [2, 2])
+  }
+  function beltTex(along) {
+    // rubber belt with cross slats; along = 'u' (belt runs along x) or 'v' (along z)
+    return canvasTex(along === 'u' ? 64 : 8, along === 'u' ? 8 : 64, (x, w, h) => {
+      x.fillStyle = '#16171a'; x.fillRect(0, 0, w, h)
+      x.fillStyle = '#060607'
+      if (along === 'u') x.fillRect(0, 0, 6, h); else x.fillRect(0, 0, w, 6)
+    })
+  }
+
   /* ------------------------------------------------------- materials */
-  function makeMaterials(env) {
+  function makeMaterials() {
     const M = {}
-    M.shell = new T.MeshPhysicalMaterial({ color: C.shell, roughness: 0.36, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.42, sheen: 0.2, sheenRoughness: 0.6 })
-    M.glass = new T.MeshPhysicalMaterial({ color: 0x050507, roughness: 0.06, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03, reflectivity: 0.6 })
-    M.metal = new T.MeshStandardMaterial({ color: 0x2b2e33, roughness: 0.34, metalness: 0.92 })
-    M.steel = new T.MeshStandardMaterial({ color: C.steel, roughness: 0.28, metalness: 1 })
-    M.rubber = new T.MeshStandardMaterial({ color: 0x0f1012, roughness: 0.86, metalness: 0 })
-    M.graphite = new T.MeshStandardMaterial({ color: C.graphite, roughness: 0.62, metalness: 0.1 })
-    M.seam = new T.MeshStandardMaterial({ color: 0x15161a, roughness: 0.7 })
-    M.dashOff = new T.MeshStandardMaterial({ color: 0x24262b, roughness: 0.4, metalness: 0.2, emissive: 0x000000 })
-    M.dashOn = new T.MeshStandardMaterial({ color: C.purple, emissive: C.purple, emissiveIntensity: 2.6, roughness: 0.4 })
+    const sr = satinRough(), br = brushedRough()
+    M.shell = new T.MeshPhysicalMaterial({ color: C.shell, roughness: 0.48, roughnessMap: sr, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.5, sheen: 0.15, sheenRoughness: 0.7 })
+    M.glass = new T.MeshPhysicalMaterial({ color: 0x050507, roughness: 0.08, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04, reflectivity: 0.5 })
+    M.metal = new T.MeshPhysicalMaterial({ color: 0x2b2e33, roughness: 0.38, roughnessMap: br, metalness: 0.9, anisotropy: 0.6 })
+    M.steel = new T.MeshPhysicalMaterial({ color: 0x9aa1aa, roughness: 0.32, roughnessMap: br, metalness: 1, anisotropy: 0.7 })
+    M.black = new T.MeshPhysicalMaterial({ color: 0x111214, roughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.5 })
+    M.rubber = new T.MeshStandardMaterial({ color: 0x0f1012, roughness: 0.9, metalness: 0 })
+    M.graphite = new T.MeshStandardMaterial({ color: C.graphite, roughness: 0.82, metalness: 0.05 })
+    M.seam = new T.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.85 })
+    M.dashOff = new T.MeshStandardMaterial({ color: 0x1d1f23, roughness: 0.4, metalness: 0.2 })
+    // the one purple: matt, exact brand colour, no glow
+    M.dashOn = new T.MeshBasicMaterial({ color: C.purple, toneMapped: false })
     M.inner = new T.MeshStandardMaterial({ color: 0x000000, emissive: 0xe6e8f0, emissiveIntensity: 0.0, roughness: 1 })
-    M.token = new T.MeshPhysicalMaterial({ color: 0xdfe1e5, roughness: 0.42, clearcoat: 0.2 })
-    M.purpleLine = new T.MeshBasicMaterial({ color: C.purple, transparent: true, opacity: 0.9, toneMapped: false })
-    M.strip = new T.MeshBasicMaterial({ color: 0xf4f5fa, toneMapped: false })
+    M.token = new T.MeshPhysicalMaterial({ color: 0xd9dce1, roughness: 0.5, roughnessMap: sr, clearcoat: 0.1 })
+    M.outline = new T.MeshBasicMaterial({ color: C.spectral, transparent: true, opacity: 0.75, toneMapped: false })
+    M.beltU = new T.MeshStandardMaterial({ map: beltTex('u'), roughness: 0.85 })
+    M.beltV = new T.MeshStandardMaterial({ map: beltTex('v'), roughness: 0.85 })
     return M
   }
 
@@ -45,84 +84,175 @@
     return m
   }
 
-  /* ---------------------------------------------- the visor and dash */
+  /* ---------------------------------------------- hard-surface detail */
   // Every NSKO product carries the same face: black glass band, one dash.
   function visor(g, M, w, y, z, parts) {
-    const band = mesh(rbox(w, 0.2, 0.05, 0.03), M.glass, 0, y, z, false)
-    g.add(band)
-    const dash = mesh(box(Math.min(0.3, w * 0.28), 0.035, 0.012), M.dashOff, 0, y, z + 0.03, false)
+    g.add(mesh(rbox(w + 0.03, 0.23, 0.03, 0.03), M.seam, 0, y, z - 0.008, false)) // gasket
+    g.add(mesh(rbox(w, 0.2, 0.05, 0.03), M.glass, 0, y, z, false))
+    const dash = mesh(box(Math.min(0.34, w * 0.3), 0.05, 0.012), M.dashOff, 0, y, z + 0.03, false)
     g.add(dash)
     parts.dashes.push(dash)
   }
-  function screws(g, M, pts, z) {
-    const geo = cyl(0.018, 0.012, 10)
+  // a panel gap: four dark hairlines around a rectangle on the +z face
+  function gapZ(g, M, cx, cy, z, w, h, t = 0.01) {
+    g.add(mesh(box(w, t, 0.006), M.seam, cx, cy + h / 2, z, false))
+    g.add(mesh(box(w, t, 0.006), M.seam, cx, cy - h / 2, z, false))
+    g.add(mesh(box(t, h, 0.006), M.seam, cx - w / 2, cy, z, false))
+    g.add(mesh(box(t, h, 0.006), M.seam, cx + w / 2, cy, z, false))
+  }
+  // the same on a ±x face
+  function gapX(g, M, x, cy, cz, d, h, t = 0.01) {
+    g.add(mesh(box(0.006, t, d), M.seam, x, cy + h / 2, cz, false))
+    g.add(mesh(box(0.006, t, d), M.seam, x, cy - h / 2, cz, false))
+    g.add(mesh(box(0.006, h, t), M.seam, x, cy, cz - d / 2, false))
+    g.add(mesh(box(0.006, h, t), M.seam, x, cy, cz + d / 2, false))
+  }
+  // a split line all the way round a body
+  function ring(g, M, w, d, y, r = 0.08) { g.add(mesh(rbox(w + 0.006, 0.012, d + 0.006, Math.min(r, 0.005)), M.seam, 0, y, 0, false)) }
+  function screwsZ(g, M, pts, z) {
+    const geo = cyl(0.016, 0.01, 12)
     for (const [x, y] of pts) { const s = mesh(geo, M.steel, x, y, z, false); s.rotation.x = Math.PI / 2; g.add(s) }
   }
-  function vents(g, M, x, y, z, n, w, side = false) {
-    for (let i = 0; i < n; i++) {
-      const v = mesh(box(side ? 0.012 : w, 0.022, side ? w : 0.012), M.seam, x, y + i * 0.06, z, false)
-      g.add(v)
+  function screwsX(g, M, pts, x) {
+    const geo = cyl(0.016, 0.01, 12)
+    for (const [z, y] of pts) { const s = mesh(geo, M.steel, x, y, z, false); s.rotation.z = Math.PI / 2; g.add(s) }
+  }
+  // louvred vent in a dark recessed frame on a ±x face
+  function ventX(g, M, x, cy, cz, d, h, n) {
+    const s = Math.sign(x) || 1
+    g.add(mesh(box(0.008, h, d), M.seam, x, cy, cz, false))
+    for (let i = 0; i < n; i++) g.add(mesh(box(0.014, 0.012, d - 0.04), M.metal, x + s * 0.004, cy - h / 2 + (i + 0.5) * h / n, cz, false))
+  }
+  function ventZ(g, M, cx, cy, z, w, h, n) {
+    g.add(mesh(box(w, h, 0.008), M.seam, cx, cy, z, false))
+    for (let i = 0; i < n; i++) g.add(mesh(box(w - 0.04, 0.012, 0.014), M.metal, cx, cy - h / 2 + (i + 0.5) * h / n, z + 0.004, false))
+  }
+  // a blank steel rating plate (no text)
+  function plateX(g, M, x, y, z) { g.add(mesh(box(0.008, 0.09, 0.15), M.steel, x, y, z, false)) }
+  function handleZ(g, M, x, y, z, h) {
+    g.add(mesh(cyl(0.014, h, 12), M.steel, x, y, z + 0.05, false))
+    for (const s of [-1, 1]) { const st = mesh(cyl(0.01, 0.05, 8), M.steel, x, y + s * (h / 2 - 0.03), z + 0.025, false); st.rotation.x = Math.PI / 2; g.add(st) }
+  }
+  // brushed base with levelling feet
+  function plinth(g, M, w, d) {
+    g.add(mesh(rbox(w - 0.1, 0.1, d - 0.1, 0.02), M.metal, 0, 0.07, 0))
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      g.add(mesh(cyl(0.035, 0.03, 16), M.rubber, sx * (w / 2 - 0.12), 0.015, sz * (d / 2 - 0.12), false))
+      g.add(mesh(cyl(0.012, 0.03, 8), M.steel, sx * (w / 2 - 0.12), 0.04, sz * (d / 2 - 0.12), false))
     }
   }
-  function plinth(g, M, w, d) {
-    g.add(mesh(rbox(w - 0.08, 0.12, d - 0.08, 0.03), M.metal, 0, 0.06, 0))
+  // a cable conduit from the back of a machine down to the floor
+  function conduit(g, M, x, y, z) {
+    const curve = new T.CatmullRomCurve3([new T.Vector3(x, y, z), new T.Vector3(x, y + 0.25, z - 0.2), new T.Vector3(x, y + 0.2, z - 0.55), new T.Vector3(x, 0.02, z - 0.7)])
+    g.add(mesh(new T.TubeGeometry(curve, 24, 0.025, 8), M.rubber, 0, 0, 0, false))
   }
 
   /* ------------------------------------------------------- machines */
   // Each returns { group, w, d, parts: { dashes, inner, anim(p, state, t) } }
+  const B0 = 0.12 // top of the plinth
   const BUILD = {
     cell(M) {
       const g = new T.Group(), w = 1.9, d = 1.5, h = 1.75, parts = { dashes: [], inner: [] }
       plinth(g, M, w, d)
-      g.add(mesh(rbox(w, h, d, 0.09, 4), M.shell, 0, 0.12 + h / 2, 0))
-      // panel gap: a thin dark seam around the door
-      g.add(mesh(rbox(1.22, 0.98, 0.02, 0.02), M.seam, -0.18, 0.12 + 0.84, d / 2 + 0.002, false))
-      const win = mesh(rbox(1.16, 0.92, 0.03, 0.02), M.glass, -0.18, 0.12 + 0.84, d / 2 + 0.01, false)
-      g.add(win)
-      const inner = mesh(box(1.0, 0.06, 0.01), M.inner.clone(), -0.18, 0.12 + 1.24, d / 2 - 0.02, false)
+      g.add(mesh(rbox(w, h, d, 0.07, 4), M.shell, 0, B0 + h / 2, 0))
+      ring(g, M, w, d, B0 + 0.2); ring(g, M, w, d, B0 + h - 0.38)
+      // door with window, gasket and handle
+      const fz = d / 2 + 0.003
+      gapZ(g, M, -0.18, B0 + 0.82, fz, 1.3, 1.02)
+      g.add(mesh(rbox(1.08, 0.78, 0.02, 0.03), M.seam, -0.18, B0 + 0.86, fz + 0.002, false))
+      g.add(mesh(rbox(1.04, 0.74, 0.03, 0.028), M.glass, -0.18, B0 + 0.86, fz + 0.01, false))
+      const inner = mesh(box(0.9, 0.05, 0.01), M.inner.clone(), -0.18, B0 + 1.15, d / 2 - 0.02, false)
       g.add(inner); parts.inner.push(inner)
-      g.add(mesh(cyl(0.018, 0.5, 12), M.steel, 0.55, 0.12 + 0.84, d / 2 + 0.05, false))
-      visor(g, M, 1.5, 0.12 + h - 0.2, d / 2 + 0.005, parts)
-      vents(g, M, w / 2 + 0.002, 0.45, 0, 8, 0.7, true)
-      screws(g, M, [[-0.86, 0.3], [0.86, 0.3], [-0.86, 1.7], [0.86, 1.7]], d / 2 + 0.004)
+      handleZ(g, M, 0.38, B0 + 0.86, fz, 0.42)
+      gapZ(g, M, 0.72, B0 + 0.82, fz, 0.26, 1.02)
+      screwsZ(g, M, [[0.63, B0 + 0.4], [0.81, B0 + 0.4], [0.63, B0 + 1.24], [0.81, B0 + 1.24]], fz + 0.004)
+      visor(g, M, 1.5, B0 + h - 0.19, d / 2 + 0.005, parts)
+      // side: service panel, vents, plate
+      const sx = w / 2 + 0.003
+      gapX(g, M, sx, B0 + 0.82, -0.15, 0.9, 1.02)
+      ventX(g, M, sx, B0 + 0.82, 0.48, 0.32, 0.8, 10)
+      screwsX(g, M, [[-0.56, B0 + 0.36], [0.26, B0 + 0.36], [-0.56, B0 + 1.28], [0.26, B0 + 1.28]], sx + 0.004)
+      plateX(g, M, sx + 0.004, B0 + 1.18, -0.15)
+      // roof: extraction fan housing with a grille
+      g.add(mesh(cyl(0.24, 0.1, 40), M.metal, 0.4, B0 + h + 0.05, -0.2))
+      for (let i = 0; i < 4; i++) g.add(mesh(new T.TorusGeometry(0.06 + i * 0.05, 0.006, 6, 40), M.steel, 0.4, B0 + h + 0.102, -0.2, false).rotateX(Math.PI / 2))
+      g.add(mesh(rbox(0.5, 0.06, 0.3, 0.02), M.metal, -0.45, B0 + h + 0.03, -0.35))
+      conduit(g, M, -0.45, B0 + h + 0.06, -0.48)
       return { group: g, w, d, parts }
     },
     press(M) {
       const g = new T.Group(), w = 1.5, d = 1.35, h = 2.35, parts = { dashes: [], inner: [] }
       plinth(g, M, w, d)
-      g.add(mesh(rbox(w, 0.7, d, 0.08), M.shell, 0, 0.12 + 0.35, 0))
-      g.add(mesh(rbox(w, 0.6, d, 0.08), M.shell, 0, 0.12 + h - 0.3, 0))
-      for (const sx of [-1, 1]) g.add(mesh(rbox(0.22, h - 1.2, d * 0.8, 0.05), M.shell, sx * (w / 2 - 0.11), 0.12 + 0.7 + (h - 1.3) / 2, 0))
-      g.add(mesh(box(w - 0.48, h - 1.3, 0.03), M.glass, 0, 0.12 + 0.7 + (h - 1.3) / 2, d * 0.4, false))
-      const ram = mesh(rbox(0.6, 0.35, 0.6, 0.04), M.metal, 0, 0.12 + h - 0.8, 0)
+      g.add(mesh(rbox(w, 0.7, d, 0.06), M.shell, 0, B0 + 0.35, 0))
+      g.add(mesh(rbox(w, 0.6, d, 0.06), M.shell, 0, B0 + h - 0.3, 0))
+      ring(g, M, w, d, B0 + 0.18); ring(g, M, w, d, B0 + h - 0.42)
+      for (const sx of [-1, 1]) {
+        g.add(mesh(rbox(0.22, h - 1.2, d * 0.8, 0.04), M.shell, sx * (w / 2 - 0.11), B0 + 0.7 + (h - 1.3) / 2, 0))
+        ventX(g, M, sx * (w / 2 + 0.003), B0 + 1.2, 0, 0.6, 0.5, 7)
+        // guide columns behind the glass
+        g.add(mesh(cyl(0.035, h - 1.3, 20), M.steel, sx * 0.36, B0 + 0.7 + (h - 1.3) / 2, 0.15, false))
+      }
+      g.add(mesh(rbox(w - 0.46, h - 1.28, 0.02, 0.01), M.seam, 0, B0 + 0.7 + (h - 1.3) / 2, d * 0.4 - 0.012, false))
+      g.add(mesh(box(w - 0.5, h - 1.32, 0.03), M.glass, 0, B0 + 0.7 + (h - 1.3) / 2, d * 0.4, false))
+      const ram = mesh(rbox(0.62, 0.3, 0.62, 0.03), M.metal, 0, B0 + h - 0.8, 0.05)
       g.add(ram)
-      g.add(mesh(cyl(0.07, 0.5), M.steel, 0, 0.12 + h - 0.55, 0))
-      const inner = mesh(box(0.9, 0.04, 0.01), M.inner.clone(), 0, 0.12 + 0.75, d * 0.4 - 0.02, false)
+      const rod = mesh(cyl(0.07, 0.6, 24), M.steel, 0, B0 + h - 0.5, 0.05); g.add(rod)
+      ram.userData.live = rod.userData.live = true
+      g.add(mesh(rbox(0.7, 0.05, 0.7, 0.01), M.steel, 0, B0 + 0.725, 0.05)) // die plate
+      const inner = mesh(box(0.85, 0.04, 0.01), M.inner.clone(), 0, B0 + 0.78, d * 0.4 - 0.02, false)
       g.add(inner); parts.inner.push(inner)
-      visor(g, M, 1.1, 0.12 + h - 0.3, d / 2 + 0.005, parts)
-      parts.anim = (p, st) => { ram.position.y = 0.12 + h - 0.8 - (st === 'busy' ? Math.max(0, Math.sin(p * Math.PI * 6)) * 0.42 : 0) }
+      gapZ(g, M, 0, B0 + 0.36, d / 2 + 0.003, w - 0.3, 0.42)
+      screwsZ(g, M, [[-0.55, B0 + 0.2], [0.55, B0 + 0.2], [-0.55, B0 + 0.52], [0.55, B0 + 0.52]], d / 2 + 0.006)
+      visor(g, M, 1.1, B0 + h - 0.3, d / 2 + 0.005, parts)
+      // hydraulic pack on the roof with cooling fins
+      g.add(mesh(rbox(0.8, 0.26, 0.5, 0.03), M.metal, 0, B0 + h + 0.13, -0.25))
+      for (let i = 0; i < 9; i++) g.add(mesh(box(0.012, 0.2, 0.46), M.steel, -0.34 + i * 0.085, B0 + h + 0.14, -0.25, false))
+      conduit(g, M, 0.3, B0 + h + 0.2, -0.5)
+      parts.anim = (p, st) => {
+        const k = st === 'busy' ? Math.max(0, Math.sin(p * Math.PI * 6)) * 0.42 : 0
+        ram.position.y = B0 + h - 0.8 - k; rod.position.y = B0 + h - 0.5 - k
+      }
       return { group: g, w, d, parts }
     },
     robot(M) {
       const g = new T.Group(), w = 1.6, d = 1.6, parts = { dashes: [], inner: [] }
-      g.add(mesh(rbox(1.5, 0.12, 1.5, 0.03), M.metal, 0, 0.06, 0))
-      g.add(mesh(cyl(0.42, 0.5, 40), M.shell, 0, 0.37, 0))
-      g.add(mesh(cyl(0.44, 0.04, 40), M.seam, 0, 0.64, 0, false))
-      const collar = mesh(cyl(0.425, 0.16, 40), M.glass, 0, 0.5, 0, false)
+      // bolted base plate and pedestal
+      g.add(mesh(rbox(1.5, 0.1, 1.5, 0.02), M.metal, 0, 0.05, 0))
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; g.add(mesh(cyl(0.025, 0.03, 10), M.steel, Math.cos(a) * 0.5, 0.115, Math.sin(a) * 0.5, false)) }
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(mesh(cyl(0.03, 0.02, 10), M.steel, sx * 0.66, 0.11, sz * 0.66, false))
+      g.add(mesh(cyl(0.4, 0.06, 48), M.black, 0, 0.13, 0))
+      g.add(mesh(cyl(0.36, 0.42, 48), M.shell, 0, 0.37, 0))
+      g.add(mesh(cyl(0.365, 0.012, 48), M.seam, 0, 0.24, 0, false))
+      const collar = mesh(cyl(0.366, 0.13, 48), M.glass, 0, 0.47, 0, false)
       g.add(collar)
-      const dash = mesh(box(0.22, 0.03, 0.02), M.dashOff, 0, 0.5, 0.43, false)
+      const dash = mesh(box(0.2, 0.04, 0.02), M.dashOff, 0, 0.47, 0.366, false)
       g.add(dash); parts.dashes.push(dash)
-      const turret = new T.Group(); turret.position.y = 0.66; g.add(turret)
-      turret.add(mesh(cyl(0.34, 0.28, 32), M.shell, 0, 0.14, 0))
-      const sh = new T.Group(); sh.position.set(0, 0.36, 0); turret.add(sh)
-      const j1 = mesh(cyl(0.2, 0.5, 28), M.metal); j1.rotation.z = Math.PI / 2; sh.add(j1)
-      sh.add(mesh(rbox(0.3, 1.0, 0.3, 0.12), M.shell, 0, 0.5, 0))
+      const turret = new T.Group(); turret.position.y = 0.58; g.add(turret)
+      turret.add(mesh(cyl(0.33, 0.05, 48), M.metal, 0, 0.025, 0))
+      turret.add(mesh(rbox(0.58, 0.36, 0.52, 0.14, 4), M.shell, 0, 0.23, 0))
+      turret.add(mesh(rbox(0.585, 0.012, 0.525, 0.006), M.seam, 0, 0.2, 0, false))
+      const capGeo = cyl(0.2, 0.08, 40), ringGeo = new T.TorusGeometry(0.2, 0.012, 8, 40)
+      const sh = new T.Group(); sh.position.set(0, 0.34, 0); turret.add(sh)
+      for (const s of [-1, 1]) {
+        const c = mesh(capGeo, M.black, s * 0.31, 0, 0); c.rotation.z = Math.PI / 2; sh.add(c)
+        const r = mesh(ringGeo, M.steel, s * 0.352, 0, 0, false); r.rotation.y = Math.PI / 2; sh.add(r)
+        const hub = mesh(cyl(0.06, 0.02, 24), M.steel, s * 0.355, 0, 0, false); hub.rotation.z = Math.PI / 2; sh.add(hub)
+      }
+      const up = mesh(new T.CapsuleGeometry(0.15, 0.72, 8, 24), M.shell, 0, 0.5, 0); up.scale.set(1.05, 1, 0.82); sh.add(up)
+      const upSeam = mesh(cyl(0.153, 0.012, 32), M.seam, 0, 0.62, 0, false); upSeam.scale.set(1.05, 1, 0.82); sh.add(upSeam)
+      sh.add(mesh(cyl(0.018, 0.7, 8), M.rubber, 0, 0.5, -0.15, false)) // cable on the back
       const el = new T.Group(); el.position.set(0, 1.0, 0); sh.add(el)
-      const j2 = mesh(cyl(0.16, 0.42, 28), M.metal); j2.rotation.z = Math.PI / 2; el.add(j2)
-      el.add(mesh(rbox(0.24, 0.85, 0.24, 0.1), M.shell, 0, 0.42, 0))
-      const wr = new T.Group(); wr.position.set(0, 0.85, 0); el.add(wr)
-      wr.add(mesh(cyl(0.1, 0.18, 20), M.metal, 0, 0.05, 0))
-      wr.add(mesh(cyl(0.05, 0.22, 16), M.steel, 0, 0.22, 0))
+      for (const s of [-1, 1]) {
+        const c = mesh(cyl(0.14, 0.07, 36), M.black, s * 0.17, 0, 0); c.rotation.z = Math.PI / 2; el.add(c)
+        const r = mesh(new T.TorusGeometry(0.14, 0.009, 8, 36), M.steel, s * 0.206, 0, 0, false); r.rotation.y = Math.PI / 2; el.add(r)
+      }
+      const fa = mesh(new T.CapsuleGeometry(0.105, 0.58, 8, 24), M.shell, 0, 0.4, 0); fa.scale.set(1, 1, 0.85); el.add(fa)
+      const wr = new T.Group(); wr.position.set(0, 0.82, 0); el.add(wr)
+      const wj = mesh(cyl(0.085, 0.2, 28), M.black, 0, 0, 0); wj.rotation.z = Math.PI / 2; wr.add(wj)
+      wr.add(mesh(cyl(0.07, 0.06, 28), M.metal, 0, 0.1, 0))
+      wr.add(mesh(cyl(0.06, 0.025, 28), M.steel, 0, 0.145, 0))
+      wr.add(mesh(rbox(0.18, 0.05, 0.09, 0.012), M.metal, 0, 0.18, 0))
+      for (const s of [-1, 1]) wr.add(mesh(rbox(0.026, 0.13, 0.06, 0.008), M.rubber, s * 0.06, 0.27, 0))
       sh.rotation.x = -0.35; el.rotation.x = 1.5; wr.rotation.x = 0.9
       parts.anim = (p, st, t) => {
         const a = st === 'busy' ? Math.sin(p * Math.PI * 2) : 0
@@ -135,77 +265,144 @@
     oven(M) {
       const g = new T.Group(), w = 3.2, d = 1.3, h = 1.15, parts = { dashes: [], inner: [] }
       plinth(g, M, w, d)
-      g.add(mesh(rbox(w, h, d, 0.08), M.shell, 0, 0.12 + h / 2, 0))
-      g.add(mesh(rbox(w - 0.5, 0.06, d - 0.3, 0.02), M.glass, 0, 0.12 + h + 0.02, 0, false))
-      for (const sx of [-1, 1]) g.add(mesh(rbox(0.36, h + 0.18, d + 0.08, 0.06), M.metal, sx * (w / 2 - 0.18), 0.12 + (h + 0.18) / 2, 0))
-      const inner = mesh(box(w - 1.2, 0.05, 0.01), M.inner.clone(), 0, 0.12 + 0.35, d / 2 + 0.006, false)
+      g.add(mesh(rbox(w - 0.7, h, d, 0.06), M.shell, 0, B0 + h / 2, 0))
+      ring(g, M, w - 0.7, d, B0 + 0.16)
+      for (let i = 0; i < 3; i++) gapZ(g, M, -0.84 + i * 0.84, B0 + 0.6, d / 2 + 0.003, 0.8, 0.82)
+      g.add(mesh(rbox(w - 1.1, 0.06, d - 0.3, 0.02), M.glass, 0, B0 + h + 0.02, 0, false))
+      for (const sx of [-1, 1]) {
+        g.add(mesh(rbox(0.36, h + 0.18, d + 0.08, 0.04), M.metal, sx * (w / 2 - 0.18), B0 + (h + 0.18) / 2, 0))
+        g.add(mesh(box(0.004, h - 0.2, d - 0.3), M.seam, sx * (w / 2 - 0.36), B0 + h / 2 + 0.05, 0, false))
+        // exhaust stacks
+        g.add(mesh(cyl(0.08, 0.4, 24), M.steel, sx * (w / 2 - 0.18), B0 + h + 0.38, -0.25))
+        g.add(mesh(cyl(0.1, 0.03, 24), M.metal, sx * (w / 2 - 0.18), B0 + h + 0.2, -0.25, false))
+        ventX(g, M, sx * (w / 2 + 0.003), B0 + 0.65, 0, 0.8, 0.6, 8)
+      }
+      const inner = mesh(box(w - 1.3, 0.05, 0.01), M.inner.clone(), 0, B0 + 0.35, d / 2 + 0.006, false)
       g.add(inner); parts.inner.push(inner)
-      g.add(mesh(box(w - 1.1, 0.12, 0.012), M.glass, 0, 0.12 + 0.35, d / 2 + 0.002, false))
-      visor(g, M, 1.4, 0.12 + h - 0.22, d / 2 + 0.005, parts)
-      vents(g, M, 0, 0.12 + 0.05, d / 2 + 0.003, 2, w - 1.0)
+      g.add(mesh(box(w - 1.2, 0.12, 0.012), M.glass, 0, B0 + 0.35, d / 2 + 0.002, false))
+      visor(g, M, 1.4, B0 + h - 0.2, d / 2 + 0.005, parts)
       return { group: g, w, d, parts }
     },
     tester(M) {
       const g = new T.Group(), w = 1.35, d = 1.25, h = 1.25, parts = { dashes: [], inner: [] }
       plinth(g, M, w, d)
-      g.add(mesh(rbox(w, h, d, 0.08), M.shell, 0, 0.12 + h / 2, 0))
-      const scr = mesh(rbox(0.9, 0.5, 0.04, 0.02), M.glass, 0, 0.12 + h * 0.62, d / 2 + 0.01, false)
-      g.add(scr)
-      const inner = mesh(box(0.5, 0.03, 0.01), M.inner.clone(), -0.1, 0.12 + h * 0.62 - 0.1, d / 2 + 0.035, false)
+      g.add(mesh(rbox(w, h, d, 0.06), M.shell, 0, B0 + h / 2, 0))
+      ring(g, M, w, d, B0 + 0.5)
+      g.add(mesh(rbox(0.94, 0.54, 0.02, 0.03), M.seam, 0, B0 + h * 0.66, d / 2 + 0.006, false))
+      g.add(mesh(rbox(0.9, 0.5, 0.04, 0.02), M.glass, 0, B0 + h * 0.66, d / 2 + 0.012, false))
+      const inner = mesh(box(0.5, 0.03, 0.01), M.inner.clone(), -0.1, B0 + h * 0.66 - 0.1, d / 2 + 0.035, false)
       g.add(inner); parts.inner.push(inner)
-      g.add(mesh(rbox(0.9, 0.5, 0.9, 0.2), M.glass, 0, 0.12 + h + 0.15, 0, false))
-      visor(g, M, 1.0, 0.12 + 0.25, d / 2 + 0.005, parts)
+      // test hood: steel frame with dark glass panels
+      const hy = B0 + h + 0.22
+      g.add(mesh(rbox(0.96, 0.42, 0.96, 0.03), M.glass, 0, hy, 0, false))
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(mesh(box(0.03, 0.44, 0.03), M.steel, sx * 0.48, hy, sz * 0.48, false))
+      g.add(mesh(rbox(1.0, 0.04, 1.0, 0.01), M.metal, 0, hy + 0.23, 0))
+      g.add(mesh(cyl(0.05, 0.2, 16), M.steel, 0, hy + 0.05, 0, false))
+      gapZ(g, M, 0, B0 + 0.27, d / 2 + 0.003, w - 0.3, 0.3)
+      ventX(g, M, w / 2 + 0.003, B0 + 0.75, 0, 0.6, 0.5, 7)
+      plateX(g, M, w / 2 + 0.004, B0 + 0.3, 0.3)
+      visor(g, M, 0.9, B0 + 0.27, d / 2 + 0.005, parts)
       return { group: g, w, d, parts }
     },
     bench(M) {
       const g = new T.Group(), w = 1.9, d = 1.05, parts = { dashes: [], inner: [] }
-      g.add(mesh(rbox(w, 0.06, d, 0.02), M.graphite, 0, 0.9, 0))
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(mesh(box(0.05, 0.87, 0.05), M.steel, sx * (w / 2 - 0.08), 0.435, sz * (d / 2 - 0.08)))
+      g.add(mesh(rbox(w, 0.05, d, 0.015), M.graphite, 0, 0.9, 0))
+      g.add(mesh(box(w - 0.02, 0.012, 0.012), M.steel, 0, 0.875, d / 2 - 0.005, false))
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        g.add(mesh(box(0.05, 0.87, 0.05), M.steel, sx * (w / 2 - 0.08), 0.435, sz * (d / 2 - 0.08)))
+        g.add(mesh(cyl(0.03, 0.02, 12), M.rubber, sx * (w / 2 - 0.08), 0.01, sz * (d / 2 - 0.08), false))
+      }
       g.add(mesh(box(w - 0.2, 0.04, 0.04), M.steel, 0, 0.22, d / 2 - 0.08))
-      g.add(mesh(rbox(0.7, 0.32, 0.5, 0.05), M.shell, -0.4, 1.09, -0.1))
-      g.add(mesh(rbox(0.5, 0.36, 0.04, 0.02), M.glass, 0.5, 1.2, -0.3, false))
-      g.add(mesh(box(0.04, 0.26, 0.04), M.metal, 0.5, 1.0, -0.33))
-      const inner = mesh(box(0.3, 0.02, 0.01), M.inner.clone(), 0.5, 1.18, -0.275, false)
+      // drawer unit with panel gaps
+      g.add(mesh(rbox(0.5, 0.6, d - 0.2, 0.02), M.shell, -0.6, 0.55, 0))
+      for (let i = 0; i < 3; i++) { gapZ(g, M, -0.6, 0.36 + i * 0.19, (d - 0.2) / 2 + 0.003, 0.44, 0.16); g.add(mesh(box(0.18, 0.012, 0.02), M.steel, -0.6, 0.41 + i * 0.19, (d - 0.2) / 2 + 0.012, false)) }
+      // fixture and screen
+      g.add(mesh(rbox(0.6, 0.18, 0.42, 0.04), M.shell, 0.1, 1.01, -0.05))
+      g.add(mesh(rbox(0.62, 0.012, 0.44, 0.005), M.seam, 0.1, 0.97, -0.05, false))
+      g.add(mesh(rbox(0.5, 0.34, 0.03, 0.015), M.glass, 0.6, 1.24, -0.3, false))
+      g.add(mesh(box(0.04, 0.3, 0.04), M.metal, 0.6, 1.04, -0.33))
+      const inner = mesh(box(0.3, 0.02, 0.01), M.inner.clone(), 0.6, 1.22, -0.28, false)
       g.add(inner); parts.inner.push(inner)
-      visor(g, M, 0.6, 1.17, 0.155, parts)
-      // overhead tool rail
+      visor(g, M, 0.5, 1.01, 0.165, parts)
+      // overhead tool rail with a balancer
       g.add(mesh(box(w, 0.06, 0.06), M.metal, 0, 2.1, -0.4))
       for (const sx of [-1, 1]) g.add(mesh(box(0.06, 1.2, 0.06), M.metal, sx * (w / 2 - 0.03), 1.5, -0.4))
-      g.add(mesh(cyl(0.012, 0.6, 8), M.rubber, 0.2, 1.78, -0.4, false))
+      g.add(mesh(rbox(0.1, 0.12, 0.1, 0.02), M.black, 0.2, 2.0, -0.4))
+      g.add(mesh(cyl(0.008, 0.5, 8), M.rubber, 0.2, 1.7, -0.4, false))
+      g.add(mesh(rbox(0.06, 0.14, 0.06, 0.015), M.black, 0.2, 1.4, -0.4))
       return { group: g, w, d, parts }
     },
     packer(M) {
       const g = new T.Group(), w = 2.1, d = 1.5, h = 1.5, parts = { dashes: [], inner: [] }
       plinth(g, M, w, d)
-      g.add(mesh(rbox(w, 0.6, d, 0.07), M.shell, 0, 0.12 + 0.3, 0))
-      for (const sx of [-1, 1]) g.add(mesh(rbox(0.16, h - 0.6, d, 0.05), M.shell, sx * (w / 2 - 0.08), 0.12 + 0.6 + (h - 0.6) / 2, 0))
-      g.add(mesh(rbox(w, 0.22, d, 0.07), M.shell, 0, 0.12 + h, 0))
-      g.add(mesh(box(w - 0.34, h - 0.7, 0.03), M.glass, 0, 0.12 + 0.6 + (h - 0.6) / 2, d / 2 - 0.05, false))
-      const head = mesh(rbox(0.5, 0.2, 0.5, 0.04), M.metal, 0, 0.12 + h - 0.25, 0)
+      g.add(mesh(rbox(w, 0.6, d, 0.05), M.shell, 0, B0 + 0.3, 0))
+      ring(g, M, w, d, B0 + 0.14)
+      gapZ(g, M, -0.5, B0 + 0.3, d / 2 + 0.003, 0.9, 0.42); gapZ(g, M, 0.5, B0 + 0.3, d / 2 + 0.003, 0.9, 0.42)
+      for (const sx of [-1, 1]) {
+        g.add(mesh(rbox(0.16, h - 0.6, d, 0.04), M.shell, sx * (w / 2 - 0.08), B0 + 0.6 + (h - 0.6) / 2, 0))
+        ventX(g, M, sx * (w / 2 + 0.003), B0 + 0.3, 0.35, 0.4, 0.3, 5)
+      }
+      g.add(mesh(rbox(w, 0.22, d, 0.05), M.shell, 0, B0 + h, 0))
+      g.add(mesh(rbox(w - 0.3, 0.02, d - 0.04, 0.01), M.seam, 0, B0 + 0.6 + (h - 0.6) / 2, d / 2 - 0.062, false))
+      g.add(mesh(box(w - 0.34, h - 0.7, 0.03), M.glass, 0, B0 + 0.6 + (h - 0.6) / 2, d / 2 - 0.05, false))
+      // gantry rail and head
+      g.add(mesh(box(w - 0.4, 0.05, 0.08), M.steel, 0, B0 + h - 0.15, 0))
+      const head = mesh(rbox(0.4, 0.2, 0.4, 0.03), M.metal, 0, B0 + h - 0.3, 0)
+      head.userData.live = true
       g.add(head)
-      const inner = mesh(box(1.2, 0.03, 0.01), M.inner.clone(), 0, 0.12 + 0.62, d / 2 - 0.08, false)
+      const inner = mesh(box(1.2, 0.03, 0.01), M.inner.clone(), 0, B0 + 0.62, d / 2 - 0.08, false)
       g.add(inner); parts.inner.push(inner)
-      visor(g, M, 1.3, 0.12 + 0.42, d / 2 + 0.005, parts)
+      visor(g, M, 1.3, B0 + h, d / 2 + 0.005, parts)
       parts.anim = (p, st) => { head.position.x = st === 'busy' ? Math.sin(p * Math.PI * 2) * 0.5 : 0 }
       return { group: g, w, d, parts }
     },
     tanks(M) {
       const g = new T.Group(), w = 2.0, d = 1.3, parts = { dashes: [], inner: [] }
       plinth(g, M, w, d)
-      g.add(mesh(rbox(w, 0.62, d, 0.07), M.graphite, 0, 0.12 + 0.31, 0))
+      g.add(mesh(rbox(w, 0.62, d, 0.05), M.shell, 0, B0 + 0.31, 0))
+      ring(g, M, w, d, B0 + 0.12)
+      gapZ(g, M, 0, B0 + 0.3, d / 2 + 0.003, w - 0.3, 0.44)
       for (const i of [-1, 0, 1]) {
-        g.add(mesh(cyl(0.26, 1.5, 40), M.steel, i * 0.6, 0.74 + 0.75, -0.1))
-        g.add(mesh(cyl(0.27, 0.05, 40), M.metal, i * 0.6, 0.74 + 1.5, -0.1, false))
-        g.add(mesh(cyl(0.27, 0.05, 40), M.metal, i * 0.6, 0.78, -0.1, false))
+        g.add(mesh(cyl(0.26, 1.5, 48), M.steel, i * 0.6, 0.74 + 0.75, -0.1))
+        g.add(mesh(new T.SphereGeometry(0.26, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.steel, i * 0.6, 0.74 + 1.5, -0.1))
+        g.add(mesh(cyl(0.28, 0.04, 48), M.metal, i * 0.6, 0.74 + 0.4, -0.1, false))
+        g.add(mesh(cyl(0.28, 0.04, 48), M.metal, i * 0.6, 0.78, -0.1, false))
+        for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; g.add(mesh(cyl(0.01, 0.05, 6), M.steel, i * 0.6 + Math.cos(a) * 0.27, 0.74 + 0.4, -0.1 + Math.sin(a) * 0.27, false)) }
       }
-      const pipe = mesh(cyl(0.035, 1.6, 10), M.steel, 0, 2.05, -0.1, false)
+      const pipe = mesh(cyl(0.035, 1.6, 12), M.steel, 0, 2.12, -0.1, false)
       pipe.rotation.z = Math.PI / 2
       g.add(pipe)
       const inner = mesh(box(1.0, 0.03, 0.01), M.inner.clone(), 0, 0.3, d / 2 + 0.006, false)
       g.add(inner); parts.inner.push(inner)
-      visor(g, M, 1.3, 0.12 + 0.42, d / 2 + 0.005, parts)
+      visor(g, M, 1.3, B0 + 0.42, d / 2 + 0.005, parts)
       return { group: g, w, d, parts }
     },
+  }
+
+  /* ------------------------------------- merge static parts per kind */
+  // A detailed machine is ~100 small meshes; merging the parts that never move
+  // into one mesh per material keeps the floor at a few hundred draw calls.
+  const MERGED = {}
+  function freeze(m, kind) {
+    const g = m.group, keep = new Set([...m.parts.dashes, ...m.parts.inner])
+    const stat = g.children.filter((c) => c.isMesh && !keep.has(c) && !c.userData.live)
+    if (!MERGED[kind]) {
+      const byMat = new Map()
+      for (const c of stat) {
+        c.updateMatrix()
+        let geo = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone()
+        for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k)
+        if (!geo.attributes.uv) geo.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2))
+        geo.applyMatrix4(c.matrix)
+        const key = c.material.uuid
+        if (!byMat.has(key)) byMat.set(key, { mat: c.material, geos: [], cast: false })
+        const e = byMat.get(key); e.geos.push(geo); e.cast = e.cast || c.castShadow
+      }
+      MERGED[kind] = [...byMat.values()].map((e) => ({ mat: e.mat, cast: e.cast, geo: T.BufferGeometryUtils.mergeGeometries(e.geos, false) }))
+    }
+    for (const c of stat) g.remove(c)
+    for (const e of MERGED[kind]) g.add(mesh(e.geo, e.mat, 0, 0, 0, e.cast))
+    return m
   }
 
   /* -------------------------------------------- planar floor mirror */
@@ -238,7 +435,8 @@
   }
 
   function floorMaterial(mirror) {
-    const m = new T.MeshStandardMaterial({ color: 0x0c0c0f, roughness: 0.42, metalness: 0.0, envMapIntensity: 0.04 })
+    // matte floor: weak, broad specular so no hot spot blooms behind the panels
+    const m = new T.MeshPhysicalMaterial({ color: 0x0b0b0e, roughness: 0.92, metalness: 0.0, specularIntensity: 0.12, envMapIntensity: 0.0 })
     m.onBeforeCompile = (sh) => {
       sh.uniforms.tReflect = { value: mirror.rt.texture }
       sh.uniforms.texMat = { value: mirror.textureMatrix }
@@ -249,9 +447,10 @@
         .replace('#include <common>', '#include <common>\nuniform sampler2D tReflect; varying vec4 vRefl; varying vec3 vWp;')
         .replace('#include <dithering_fragment>', `
           vec2 ruv = vRefl.xy / vRefl.w;
-          vec3 refl = texture2D(tReflect, ruv, 1.6).rgb;
-          float fres = 0.18 + 0.5 * pow(1.0 - clamp(dot(normalize(cameraPosition - vWp), vec3(0.0,1.0,0.0)), 0.0, 1.0), 3.0);
-          gl_FragColor.rgb += refl * fres * 0.55;
+          vec3 refl = texture2D(tReflect, ruv, 1.5).rgb * 0.2;
+          for (int k = 0; k < 8; k++) { float a = float(k) * 0.7853982; refl += texture2D(tReflect, ruv + vec2(cos(a), sin(a)) * 0.006, 2.0).rgb * 0.1; }
+          float fres = 0.12 + 0.3 * pow(1.0 - clamp(dot(normalize(cameraPosition - vWp), vec3(0.0,1.0,0.0)), 0.0, 1.0), 3.0);
+          gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(0.05)) + min(refl, vec3(1.2)) * fres * 0.5;
           #include <dithering_fragment>`)
     }
     return m
@@ -314,8 +513,6 @@
       const rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: opts.samples != null ? opts.samples : 4 })
       const comp = (this.composer = new T.EffectComposer(r, rt))
       comp.addPass(new T.RenderPass(scene, this.camera))
-      this.bloom = new T.UnrealBloomPass(new T.Vector2(1, 1), 0.45, 0.3, 1.25)
-      comp.addPass(this.bloom)
       comp.addPass(new T.OutputPass())
       this.grade = new T.ShaderPass(GRADE)
       comp.addPass(this.grade)
@@ -334,7 +531,6 @@
       this.renderer.setSize(w, h, false)
       this.composer.setPixelRatio(this.dpr)
       this.composer.setSize(w, h)
-      this.bloom.resolution.set(w * this.dpr, h * this.dpr)
       this.grade.uniforms.res.value.set(w * this.dpr, h * this.dpr)
       this.mirror.setSize(w * this.dpr, h * this.dpr)
       this.camera.aspect = w / h
@@ -385,14 +581,20 @@
       const zs = Object.values(lane)
       const zMin = Math.min(...zs) - 3.2, zMax = Math.max(...zs) + 3.2
       const ox = -totalW / 2, oz = -(zMin + zMax) / 2
-      this.bounds = { x0: -totalW / 2 - 4, x1: totalW / 2 + 1.5, z0: zMin + oz, z1: zMax + oz }
-
       // plinth slab under the line
       const pw = totalW + 7, pd = zMax - zMin + 1.5
-      const slab = mesh(rbox(pw, 0.22, pd, 0.06), M.graphite, -1.2, 0.11, 0)
+      this.bounds = { x0: -1.2 - pw / 2, x1: -1.2 + pw / 2, z0: -pd / 2, z1: pd / 2 }
+      const slab = mesh(rbox(pw, 0.22, pd, 0.04), M.graphite, -1.2, 0.11, 0)
       this.world.add(slab)
-      const edge = mesh(box(pw - 0.1, 0.012, 0.012), M.steel, -1.2, 0.222, pd / 2 - 0.02, false)
-      this.world.add(edge)
+      // brushed steel trim on all four top edges, and a dark shadow gap at the foot
+      for (const s of [-1, 1]) {
+        this.world.add(mesh(box(pw - 0.06, 0.014, 0.02), M.metal, -1.2, 0.222, s * (pd / 2 - 0.012), false))
+        this.world.add(mesh(box(0.02, 0.014, pd - 0.06), M.metal, -1.2 + s * (pw / 2 - 0.012), 0.222, 0, false))
+      }
+      this.world.add(mesh(rbox(pw - 0.1, 0.03, pd - 0.1, 0.01), M.seam, -1.2, 0.015, 0, false))
+      // faint walkway lines on the slab
+      for (const s of [-1, 1]) this.world.add(mesh(box(pw - 1.2, 0.002, 0.03), M.outline.clone(), -1.2, 0.221, s * (pd / 2 - 0.45), false))
+      this.world.children.slice(-2).forEach((m) => { m.material.opacity = 0.12 })
       this.slabTop = 0.22
 
       for (const st of plan.stations) {
@@ -404,9 +606,9 @@
         this.stations[st.id] = S
         for (let i = 0; i < Math.min(MAXV, st.servers); i++) this._addMachine(S, i)
         // bottleneck frame on the floor (hidden until needed)
-        const fw = c.W + 0.9, fd = c.D + 0.9, th = 0.09
+        const fw = c.W + 0.9, fd = c.D + 0.9, th = 0.05
         const fr = new T.Group()
-        for (const [w, d, x2, z2] of [[fw, th, 0, fd / 2], [fw, th, 0, -fd / 2], [th, fd, fw / 2, 0], [th, fd, -fw / 2, 0]]) fr.add(mesh(box(w, 0.01, d), M.purpleLine, x2, 0.006, z2, false))
+        for (const [w, d, x2, z2] of [[fw, th, 0, fd / 2], [fw, th, 0, -fd / 2], [th, fd, fw / 2, 0], [th, fd, -fw / 2, 0]]) fr.add(mesh(box(w, 0.01, d), M.outline, x2, 0.006, z2, false))
         fr.visible = false
         g.add(fr); S.frame = fr
       }
@@ -445,7 +647,7 @@
 
     _addMachine(S, i, fresh) {
       const c = S.cell
-      const m = BUILD[c.kind](this.M)
+      const m = freeze(BUILD[c.kind](this.M), c.kind)
       const col = Math.floor(i / c.rows), row = i % c.rows
       const x = -c.W / 2 + c.w / 2 + col * (c.w + 0.45)
       const z = c.rows > 1 ? (row === 0 ? -1 : 1) * (c.d + 0.5) / 2 : 0
@@ -483,9 +685,11 @@
         const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2
         const w = 0.62
         const sx = horiz ? len : w, sz = horiz ? w : len
-        g.add(mesh(box(sx, 0.06, sz), M.rubber, cx, y - 0.2, cz))
+        const bm = (horiz ? M.beltU : M.beltV).clone(); bm.map = bm.map.clone(); bm.map.needsUpdate = true
+        if (horiz) bm.map.repeat.set(len / 0.14, 1); else bm.map.repeat.set(1, len / 0.14)
+        g.add(mesh(box(sx, 0.06, sz), bm, cx, y - 0.2, cz))
         // side rails
-        for (const s of [-1, 1]) g.add(mesh(box(horiz ? len : 0.04, 0.09, horiz ? 0.04 : len), M.steel, cx + (horiz ? 0 : s * (w / 2 + 0.03)), y - 0.16, cz + (horiz ? s * (w / 2 + 0.03) : 0), false))
+        for (const s of [-1, 1]) g.add(mesh(box(horiz ? len : 0.04, 0.09, horiz ? 0.04 : len), M.metal, cx + (horiz ? 0 : s * (w / 2 + 0.03)), y - 0.16, cz + (horiz ? s * (w / 2 + 0.03) : 0), false))
         // legs every 1.6 m
         const n = Math.max(1, Math.floor(len / 1.6))
         for (let k = 0; k <= n; k++) {
@@ -521,6 +725,7 @@
       const b = this.bounds
       const portrait = this.w / this.h < 1
       const rect = opts.rect || (portrait ? [0.03, 0.97, 0.15, 0.66] : [0.02, 0.75, 0.17, 0.9])
+      this.rect = rect
       const cam = this.camera
       const yaw = (portrait ? -1.42 : -1.2) + f * 0.22 + (opts.yaw || 0)
       const pitch = (portrait ? 0.62 : 0.57) + (opts.pitch || 0)
@@ -554,7 +759,23 @@
         shift.addScaledVector(right, -dx * hh * cam.aspect).addScaledVector(up, -dy * hh)
       }
       fit(dist * (opts.zoom || 1), shift)
-      const fd = dist * (opts.zoom || 1)
+      let fd = dist * (opts.zoom || 1)
+      // optional push in towards a station: same angle, closer, centred on it
+      if (opts.focus && opts.focusK > 0) {
+        const k = opts.focusK, tgt = ctr.clone().add(shift)
+        const close = opts.focus.clone().add(new T.Vector3(0, 0.6, 0))
+        const cd = fd * (opts.focusDist || 0.4)
+        // keep the focus in the free part of the screen (not under the panels)
+        const right = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), upv = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 1)
+        const hh = Math.tan(cam.fov * Math.PI / 360) * cd
+        const nx = rect[0] + rect[1] - 1, ny = 1 - (rect[2] + rect[3])
+        close.addScaledVector(right, -nx * hh * cam.aspect).addScaledVector(upv, -ny * hh)
+        const pClose = close.clone().addScaledVector(dir, cd)
+        cam.position.lerp(pClose, k)
+        cam.lookAt(tgt.lerp(close, k))
+        cam.updateMatrixWorld()
+        fd = fd + (cd - fd) * k
+      }
       this.scene.fog.near = fd * 0.85; this.scene.fog.far = fd * 2.6
       cam.far = fd * 4; cam.near = Math.max(0.3, fd * 0.02); cam.updateProjectionMatrix()
     }
@@ -597,9 +818,7 @@
           for (const d of m.parts.dashes) d.material = on ? M.dashOn : M.dashOff
         })
         S.frame.visible = s.id === bottleneckId
-        if (S.frame.visible) M.purpleLine.opacity = 0.55 + 0.4 * (0.5 + 0.5 * Math.sin(pulse * Math.PI * 2))
       }
-      M.dashOn.emissiveIntensity = 2.2 + 0.8 * (0.5 + 0.5 * Math.sin(pulse * Math.PI * 2))
       // tokens: every job that sits on a belt, keyed by its id
       const seen = new Set(), tmp = new T.Vector3(), mat = new T.Matrix4(), q = new T.Quaternion(), sc = new T.Vector3(1, 1, 1)
       let n = 0
@@ -655,12 +874,17 @@
       this.tokens.instanceMatrix.needsUpdate = true
     }
 
+    /** world centre of a station (for camera focus) */
+    centre(id) { const S = this.stations[id]; return S ? new T.Vector3(S.cx, this.slabTop, S.cz) : null }
+
     /** screen position of a station's label anchor */
     project(id, out) {
       const S = this.stations[id]
       if (!S) return null
-      const v = new T.Vector3(S.cx, this.slabTop, S.cz + S.cell.D / 2 + 0.7).project(this.camera)
+      const v = new T.Vector3(S.cx, this.slabTop, S.cz + S.cell.D / 2 + 1.15).project(this.camera)
       out.x = (v.x * 0.5 + 0.5) * this.w; out.y = (-v.y * 0.5 + 0.5) * this.h
+      const r = this.rect || [0, 1, 0, 1]
+      out.inView = v.z < 1 && out.x > Math.max(20, (r[0] - 0.02) * this.w) && out.x < Math.min(this.w - 20, (r[1] + 0.02) * this.w) && out.y > (r[2] - 0.03) * this.h && out.y < Math.min(this.h - 20, (r[3] + 0.06) * this.h)
       return out
     }
 
