@@ -116,7 +116,7 @@
     g.setLineDash([])
     const fs = fpx()
     g.fillStyle = COL.text; g.font = `500 ${fs}px Inter`; g.textBaseline = 'top'
-    g.fillText('outer-race beat and its repeats', (BPFO / maxHz) * w + 5, 0)
+    { const x0 = (BPFO / maxHz) * w + 5, cap = g.measureText('outer-race beat and its repeats').width <= w ? 'outer-race beat and its repeats' : 'outer-race beat'; g.fillText(cap, Math.max(0, Math.min(x0, w - g.measureText(cap).width)), 0) }
     g.textBaseline = 'alphabetic'
     g.fillStyle = COL.line
     const bw = Math.max(1, w / n - 0.6)

@@ -334,7 +334,10 @@ CREDIT_CSS = {
     # TSB: an app that fills the window. Wide (768px+, the app's own break point): the phone sits in a dark showcase,
     # so the credit is a pill in the empty bottom-left corner. Narrow: a thin strip under the app, in normal flow, so it
     # never covers the app's own buttons (the app gets the rest of the height).
-    'tsb-efee2628': ('#nsko-credit{position:fixed;left:16px;bottom:16px}'
+    # The app's rotated watermark layer reached past the right edge (page 830px wide on a 390 phone, QA light r2):
+    # the app's root clips it, so the page never scrolls sideways (iOS Safari ignores the body's overflow:hidden).
+    'tsb-efee2628': ('html,body{overflow:hidden;max-width:100%}#root{overflow:hidden;max-width:100vw}'
+                     '#nsko-credit{position:fixed;left:16px;bottom:16px}'
                      '@media (max-width:767px){body{display:flex;flex-direction:column}#root{flex:1 1 auto;min-height:0;height:auto}'
                      '#nsko-credit{position:static;flex:0 0 auto;justify-content:center;border-radius:0;box-shadow:none;'
                      'border-top:1px solid rgba(11,11,13,.12);padding:6px 12px calc(6px + env(safe-area-inset-bottom))}}'),

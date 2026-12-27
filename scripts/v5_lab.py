@@ -204,7 +204,11 @@ LIGHT_JS = {
               # the charts are drawn on a white card now: dark lines and labels
               'app.js': [("const COL = { line: '#E9EAEC', dim: 'rgba(233,234,236,0.22)', steel: '#8C95A0', grid: 'rgba(240,240,250,0.08)', text: '#8C95A0', hi: '#F0F0FA' }",
                           "const COL = { line: '#1A1C20', dim: 'rgba(26,28,32,0.22)', steel: '#8C95A0', grid: 'rgba(11,11,13,0.08)', text: '#1A1C20', hi: '#0B0B0D' }"),
-                         ("g.strokeStyle = 'rgba(240,240,250,0.35)'", "g.strokeStyle = 'rgba(11,11,13,0.35)'")],
+                         ("g.strokeStyle = 'rgba(240,240,250,0.35)'", "g.strokeStyle = 'rgba(11,11,13,0.35)'"),
+                         # the chart caption ran off a narrow phone chart (QA light r2): it moves left until it fits, and
+                         # on a very narrow chart the short form is used
+                         ("g.fillText('outer-race beat and its repeats', (BPFO / maxHz) * w + 5, 0)",
+                          "{ const x0 = (BPFO / maxHz) * w + 5, cap = g.measureText('outer-race beat and its repeats').width <= w ? 'outer-race beat and its repeats' : 'outer-race beat'; g.fillText(cap, Math.max(0, Math.min(x0, w - g.measureText(cap).width)), 0) }")],
               'scene.js': [('M.ring = new T.MeshBasicMaterial({ color: 0xf0f0fa', 'M.ring = new T.MeshBasicMaterial({ color: 0x1a1c20'),
                            ('M.mark = new T.MeshBasicMaterial({ color: 0xf0f0fa', 'M.mark = new T.MeshBasicMaterial({ color: 0x1a1c20')]},
     'circuit': {'stage.js': [('background = new T.Color(C.obsidian)', f'background = new T.Color({_P})'),
@@ -731,6 +735,29 @@ html[data-lab="build"][data-live] [id^="zone_"][id$="-label"] > div:first-child 
 @media (max-width: 400px) {
   html[data-lab="parts"][data-live] header { padding: 0 10px; gap: 6px; }
   html[data-lab="parts"][data-live] header .fit-credits { padding: 4px 8px !important; }
+}
+/* Parts, narrow phones (QA light r2): the name, the Saved example run label and Credits did not fit on one row, and
+   Credits ran off the right edge. The header takes two rows: the N, the name and Credits on the first, the label on
+   the second. The size readout sat under the See the model script button: it moves up, just above the button */
+@media (max-width: 480px) {
+  html[data-lab="parts"][data-live] .app { grid-template-rows: auto 46vh auto 44px; }
+  html[data-lab="parts"][data-live] header { flex-wrap: wrap; row-gap: 6px; padding: 8px 12px; min-height: 56px; }
+  html[data-lab="parts"][data-live] header #creditsBtn { order: 3; }
+  html[data-lab="parts"][data-live] header::after { content: ''; order: 4; flex-basis: 100%; height: 0; }
+  html[data-lab="parts"][data-live] header .chip { order: 5; }
+  html[data-lab="parts"][data-live] .dims { bottom: 66px; left: 14px; right: 14px; }
+}
+/* Breach, narrow phones (QA light r2): two status columns broke each step name one word per line beside Waiting.
+   Under 440px the four steps are one column, name and status on one line */
+@media (max-width: 440px) {
+  html[data-lab="breach"][data-live] .phases { grid-template-columns: minmax(0, 1fr); gap: 0.55rem; }
+}
+/* Factory, Scan and Robotics, phones (QA light r2): the first suggestion (A line that makes 3,000 battery packs a day)
+   was wider than the demo and was cut at its edge. A suggestion is never wider than the demo: its words wrap inside
+   the chip (the row still scrolls sideways to the next one) */
+@media (orientation: portrait), (max-width: 600px) {
+  html[data-lab="factory"][data-live] .chip, html[data-lab="scan"][data-live] .chip, html[data-lab="robotics"][data-live] .chip {
+    max-width: calc(100vw - 2rem); white-space: normal; text-align: left; line-height: 1.3; }
 }
 /* Orbit: the mission log sat straight on the light moon surface; each line gets a solid backing */
 html[data-lab="orbit"][data-live] .log .ln { grid-template-columns: auto 1fr; justify-self: start; width: fit-content; max-width: 100%;

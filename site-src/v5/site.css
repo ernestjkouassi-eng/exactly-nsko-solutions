@@ -232,7 +232,8 @@ main{position:relative;z-index:1}
 .enq-status[hidden]{display:none}
 .enq-refbox{background:var(--sp);border-radius:var(--r);padding:22px 22px 18px;margin:0 0 22px}
 .enq-reflabel{margin:0;font-size:16px;color:var(--mute)}
-.enq-ref{margin:4px 0 12px;font-family:var(--din);font-weight:700;letter-spacing:.1em;font-size:34px;line-height:1.1;color:var(--ob);user-select:all;font-variant-numeric:tabular-nums}
+/* the reference never breaks (it read NSKO- / QA7K2M at 360: QA light r2): one line, a little smaller on narrow phones */
+.enq-ref{margin:4px 0 12px;font-family:var(--din);font-weight:700;letter-spacing:.1em;font-size:min(34px,7.4vw);white-space:nowrap;line-height:1.1;color:var(--ob);user-select:all;font-variant-numeric:tabular-nums}
 .enq-refrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .enq-copied{font-size:16px;color:var(--mute)}
 .enq-sub{font:600 14px/1.4 var(--sans);color:var(--mute);margin:0 0 6px}
@@ -354,7 +355,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 /* once started, the light demo sits inside a Shell stage (a frame of light around it, QA light r1), on a white page */
 .demo-stage{background:var(--sh);border-radius:28px;padding:clamp(14px,2.4vw,32px)}
 .demo iframe{display:block;width:100%;height:calc(100svh - 200px);min-height:520px;max-height:880px;border:1px solid var(--line);border-radius:18px;background:var(--sp);box-shadow:var(--shadow)}
-@media (max-width:759px){.demo{padding:0 12px}.demo-stage{border-radius:20px;padding:12px}.demo iframe{height:calc(100svh - 120px);border-radius:12px}}
+/* phones: a thin light frame (6px page margin, 5px Shell band), so the demo gets 368px of a 390 screen and 338px of a
+   360 one (it was 342 and 312, which cut the Credits chip in NSKO Parts and a Factory suggestion: QA light r2) */
+@media (max-width:759px){.demo{padding:0 6px}.demo-stage{border-radius:16px;padding:5px}.demo iframe{height:calc(100svh - 120px);border-radius:12px}}
 .demo-row{margin-top:18px}
 /* the demo loads only when asked: a still (never upscaled past its 800px) and Start, in a box the demo's size */
 .demo-start{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;height:calc(100svh - 140px);min-height:560px;max-height:920px;padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--sp)}

@@ -156,7 +156,7 @@
   let tsWidget = null, tsLoading = false;
   function turnstile() {
     if (!tsBox) return;
-    if (window.turnstile) { if (tsWidget === null) tsWidget = window.turnstile.render(tsBox, {sitekey: tsKey, theme: 'dark', size: 'flexible'}); return; }
+    if (window.turnstile) { if (tsWidget === null) tsWidget = window.turnstile.render(tsBox, {sitekey: tsKey, theme: 'light', size: 'flexible'}); return; }
     if (tsLoading) return; tsLoading = true;
     const s = document.createElement('script');
     s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true;

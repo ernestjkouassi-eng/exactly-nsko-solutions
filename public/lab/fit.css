@@ -58,6 +58,29 @@ html[data-lab="build"][data-live] [id^="zone_"][id$="-label"] > div:first-child 
   html[data-lab="parts"][data-live] header { padding: 0 10px; gap: 6px; }
   html[data-lab="parts"][data-live] header .fit-credits { padding: 4px 8px !important; }
 }
+/* Parts, narrow phones (QA light r2): the name, the Saved example run label and Credits did not fit on one row, and
+   Credits ran off the right edge. The header takes two rows: the N, the name and Credits on the first, the label on
+   the second. The size readout sat under the See the model script button: it moves up, just above the button */
+@media (max-width: 480px) {
+  html[data-lab="parts"][data-live] .app { grid-template-rows: auto 46vh auto 44px; }
+  html[data-lab="parts"][data-live] header { flex-wrap: wrap; row-gap: 6px; padding: 8px 12px; min-height: 56px; }
+  html[data-lab="parts"][data-live] header #creditsBtn { order: 3; }
+  html[data-lab="parts"][data-live] header::after { content: ''; order: 4; flex-basis: 100%; height: 0; }
+  html[data-lab="parts"][data-live] header .chip { order: 5; }
+  html[data-lab="parts"][data-live] .dims { bottom: 66px; left: 14px; right: 14px; }
+}
+/* Breach, narrow phones (QA light r2): two status columns broke each step name one word per line beside Waiting.
+   Under 440px the four steps are one column, name and status on one line */
+@media (max-width: 440px) {
+  html[data-lab="breach"][data-live] .phases { grid-template-columns: minmax(0, 1fr); gap: 0.55rem; }
+}
+/* Factory, Scan and Robotics, phones (QA light r2): the first suggestion (A line that makes 3,000 battery packs a day)
+   was wider than the demo and was cut at its edge. A suggestion is never wider than the demo: its words wrap inside
+   the chip (the row still scrolls sideways to the next one) */
+@media (orientation: portrait), (max-width: 600px) {
+  html[data-lab="factory"][data-live] .chip, html[data-lab="scan"][data-live] .chip, html[data-lab="robotics"][data-live] .chip {
+    max-width: calc(100vw - 2rem); white-space: normal; text-align: left; line-height: 1.3; }
+}
 /* Orbit: the mission log sat straight on the light moon surface; each line gets a solid backing */
 html[data-lab="orbit"][data-live] .log .ln { grid-template-columns: auto 1fr; justify-self: start; width: fit-content; max-width: 100%;
   padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.94); }
