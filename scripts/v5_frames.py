@@ -13,7 +13,7 @@ In:   /var/tmp/nskofilms/frames/warehouse/walk_h/f_0001.png ... (1280x720, deskt
       the stop timing from films/blender/warehouse/walk_plan.json (copied into the manifest; today 1200 frames,
       rendered on twos after frame 96, so the even frames are blends of their two neighbours)
 Out:  public/media/v5/walk_h/*.webp  (about 1280 wide, quality 78)
-      public/media/v5/walk_v/*.webp  (about 720 wide, quality 78)
+      public/media/v5/walk_v/*.webp  (about 720 wide, quality 72: phones)
       public/media/v5/walk.json      (the manifest)
 
 Rules, so the site always works and never shows a black screen:
@@ -225,7 +225,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--qh', type=int, default=78)
-    ap.add_argument('--qv', type=int, default=78)
+    ap.add_argument('--qv', type=int, default=72)   # phones: the pearl frames carry more detail than the old night walk (25 KB a frame at 78)
     a = ap.parse_args()
 
     plan = json.loads(PLAN.read_text()) if PLAN.is_file() else DEFAULT_PLAN

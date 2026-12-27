@@ -131,6 +131,11 @@ main{position:relative;z-index:1}
 .prod.is-apart .whole{opacity:0;transform:scale(1.12) translateY(-3%);filter:blur(4px)}
 .prod .chip{position:absolute;left:12px;top:12px}
 .prod-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+/* a white pill straight on the pearl walk (bay one's "Turn the globe") had no edge you could see (white on #E5E7EA):
+   over the film it gets an Obsidian outline (15:1 against the brightest frame) and a soft shadow, so it reads as a button */
+.bay>.prod-row .btn.o{border-color:var(--ob);box-shadow:var(--shadow)}
+/* honest labels on bright pictures ("Simulated data", "Concept"): a firmer hairline so the pill stands off white */
+.screen .chip,.prod .chip{border-color:rgba(11,11,13,.3)}
 
 /* stops with more to read: a big white glass sheet that scrolls with you */
 .stop.room{padding:18vh 0 10vh}
