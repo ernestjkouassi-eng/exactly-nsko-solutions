@@ -37,7 +37,7 @@
   function View(canvas, S, opts) {
     this.S = S
     const r = (this.renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve }))
-    r.setClearColor(0x0b0b0d, 1)
+    r.setClearColor(0xf0f0fa, 1)
     r.outputColorSpace = T.SRGBColorSpace
     const scene = (this.scene = new T.Scene())
     // Plan coordinates (x east, y north, z up) map to world (x, z up, -y) through a mirrored group,

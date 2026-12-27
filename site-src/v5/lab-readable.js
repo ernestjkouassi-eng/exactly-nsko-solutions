@@ -4,8 +4,9 @@
 //   - body text, buttons, inputs and notices (Simulated data, Concept, Credits, safety lines): at least 16px;
 //   - short labels (a few words in capitals or spaced letters): at least 14px;
 //   - line height at least 1.4; weight at least 400;
-//   - text lighter than 4.5:1 on Obsidian is lifted to Shell (#E9EAEC);
-//   - text that sits straight on the 3D picture gets a solid Obsidian backing so it never fights the scene.
+//   - the demos are light on the site (scripts/v5_lab.py, the light look): text under 4.5:1 on its light backing is
+//     set in Graphite (#1A1C20); light text under 4.5:1 on a dark backing (a dark button) is set in Spectral;
+//   - text that sits straight on the 3D picture gets a solid white backing so it never fights the scene.
 // It only ever makes text larger or clearer, never smaller. Film capture (?record=1) is left exactly as designed.
 (() => {
   'use strict';
@@ -22,8 +23,8 @@
   };
   const rgb = (c) => { const m = c.match(/[\d.]+/g); return m ? m.map(Number) : [0, 0, 0, 1]; };
   const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-  const OB = lum([11, 11, 13]);
-  const contrastOnDark = (c) => { const a = rgb(c); const L = lum(a); return (Math.max(L, OB) + 0.05) / (Math.min(L, OB) + 0.05); };
+  const ratio = (a, b) => { const A = lum(a), B = lum(b); return (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05); };
+  const WHITE = [255, 255, 255];
   // the nearest background behind an element: [rgba, element]; null when nothing opaque until the page
   function backing(el) {
     for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
@@ -62,13 +63,12 @@
     const lh = parseFloat(cs.lineHeight);
     if (!label && txt.length > 40 && lh && lh / Math.max(fs, floor) < 1.4) el.dataset.rdLh = '';
     if (parseInt(cs.fontWeight, 10) < 400) el.dataset.rdW = '';
-    // contrast: dark demos, light text. Lift dim text; back text that sits on the 3D scene.
-    const b = backing(el);
+    // contrast: light demos, dark text. Darken dim text; back text that sits on the 3D scene in white.
+    const col = rgb(cs.color), b = backing(el);
     if (b) {
-      const L = lum(b.bg);
-      if (L < 0.2 && contrastOnDark(cs.color) < 4.5 && (lum(rgb(cs.color)) + 0.05) / (L + 0.05) < 4.5) el.dataset.rdC = '';
+      if (ratio(col, b.bg) < 4.5) { if (lum(b.bg) > 0.3) el.dataset.rdC = ''; else el.dataset.rdCl = ''; }
     } else {
-      if (contrastOnDark(cs.color) < 4.5) el.dataset.rdC = '';
+      if (ratio(col, WHITE) < 4.5) el.dataset.rdC = '';
       if (overScene(el.getBoundingClientRect())) { el.dataset.rdBg = ''; if (parseFloat(cs.paddingLeft) >= 4) el.dataset.rdPad = ''; }
     }
   }

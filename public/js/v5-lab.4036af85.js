@@ -39,7 +39,8 @@
     ev.preventDefault();
     var f = document.createElement('iframe');
     f.src = box.dataset.frame; f.title = box.dataset.title || 'NSKO Lab demo'; f.setAttribute('allow', 'fullscreen');
-    box.replaceChildren(f);
+    var stage = document.createElement('div'); stage.className = 'demo-stage'; stage.appendChild(f);   // a Shell stage around the demo
+    box.replaceChildren(stage);
     f.focus();
   });
 })();

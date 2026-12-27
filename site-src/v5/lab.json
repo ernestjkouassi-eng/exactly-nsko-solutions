@@ -71,7 +71,7 @@
   "try": "In the Land panel, pick a saved question and press Ask. Compare the before and after pictures. Land lives inside NSKO Vigie.",
   "tags": [
    "Saved example run",
-   "Real satellite images"
+   "Real satellite data"
   ],
   "notes": [
    "Three questions were measured in advance on real 2023 satellite images. The demo replays those runs: the pictures, numbers and answers are what the code produced.",
@@ -114,7 +114,7 @@
   "try": "Pick a part, press Make it, turn it in 3D, then press Download STL for the printer.",
   "tags": [
    "Saved example run",
-   "Sample designs made by NSKO"
+   "Sample designs", "Made by NSKO"
   ],
   "notes": [
    "A person must check any design before it is made.",
@@ -146,7 +146,7 @@
   "one": "An example run on our own practice app: a clear report of the holes, and the fix for each.",
   "try": "Press “Run the check”, read the report, then pick a finding to see the fix and the re-check.",
   "tags": [
-   "Example run on our practice app, simulated",
+   "Example run", "Our practice app",
    "Simulated data"
   ],
   "notes": [

@@ -3,8 +3,9 @@
 [data-rd="14"]{font-size:14px!important}
 [data-rd-lh]{line-height:1.45!important}
 [data-rd-w]{font-weight:400!important}
-[data-rd-c]{color:#E9EAEC!important}
-[data-rd-bg]{background-color:rgba(11,11,13,.9)!important;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+[data-rd-c]{color:#1A1C20!important}
+[data-rd-cl]{color:#F0F0FA!important}
+[data-rd-bg]{background-color:rgba(255,255,255,.94)!important;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 [data-rd-bg]:not([data-rd-pad]){padding:2px 6px}
 input[data-rd="16"],select[data-rd="16"],textarea[data-rd="16"],button[data-rd="16"]{min-height:36px}
 
@@ -20,20 +21,20 @@ input[data-rd="16"],select[data-rd="16"],textarea[data-rd="16"],button[data-rd="
   html[data-lab="robotics"] .foot { top: 12.6rem; flex-wrap: wrap; row-gap: 6px; right: 1.2rem; }
   html[data-lab="pulse"] .foot, html[data-lab="circuit"] .foot, html[data-lab="orbit"] .foot, html[data-lab="build"] .foot { flex-wrap: wrap; row-gap: 8px; column-gap: 8px; padding: 0; justify-content: center; }
   /* the safety and research notices sit above the two-row footer, on a solid backing */
-  html[data-lab="pulse"] .notice { top: 3.6rem; bottom: auto; border-radius: 14px; background: rgba(11,11,13,0.92); }
-  html[data-lab="circuit"] .notice { border-radius: 14px; background: rgba(11,11,13,0.92); }
+  html[data-lab="pulse"] .notice { top: 3.6rem; bottom: auto; border-radius: 14px; background: rgba(255,255,255,0.96); }
+  html[data-lab="circuit"] .notice { border-radius: 14px; background: rgba(255,255,255,0.96); }
   html[data-lab="land"] header .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
-/* "Credits" sat straight on the 3D scene in grey; where the scene is lighter than Obsidian (Circuit, Orbit) it fell
-   under 4.5:1. Every demo's Credits link now sits on its own solid Obsidian pill in Shell, whatever is behind it. */
+/* "Credits" sat straight on the 3D scene in grey. Every demo's Credits link sits on its own solid white pill with a
+   hairline, in Obsidian, whatever is behind it (the light look). */
 html[data-lab] #openCredits, html[data-lab] #creditsBtn, html[data-lab] .foot .link {
-  color: #E9EAEC !important; background-color: #0B0B0D !important; opacity: 1 !important;
+  color: #0B0B0D !important; background-color: #FFFFFF !important; opacity: 1 !important; border: 1px solid rgba(11,11,13,0.14);
   border-radius: 999px; padding: 4px 12px !important; text-decoration: underline; text-underline-offset: 3px;
 }
 
 /* Orbit: the hint under Send the team sat in Steel on the light moon surface (about 2:1) */
-html[data-lab="orbit"] .hint { color: #E9EAEC !important; background-color: #0B0B0D; border-radius: 999px; padding: 4px 12px; }
+html[data-lab="orbit"] .hint { color: #1A1C20 !important; background-color: #FFFFFF; border-radius: 999px; padding: 4px 12px; }
 
 /* Phone: the bottom controls were placed one by one at fixed distances from the bottom edge, so once the text grew
    they covered each other (Build: Walk in over the labels; Orbit: Send the team over the battery figures; Circuit:
@@ -53,5 +54,5 @@ html[data-lab="orbit"] .hint { color: #E9EAEC !important; background-color: #0B0
   html[data-lab="build"] .ui > .cta, html[data-lab="orbit"] .ui > .action { align-self: center; }
   html[data-lab="orbit"] .ui > .action { gap: 8px; }
   /* Pulse: the card scrolls on a phone; keep Play 90 days and the day slider in view at its foot */
-  html[data-lab="pulse"] .panel .controls { position: sticky; bottom: -0.9rem; z-index: 2; margin: 8px -1.1rem -0.9rem; padding: 10px 1.1rem; background: #1A1C20; border-top: 1px solid rgba(233,234,236,0.12); }
+  html[data-lab="pulse"] .panel .controls { position: sticky; bottom: -0.9rem; z-index: 2; margin: 8px -1.1rem -0.9rem; padding: 10px 1.1rem; background: #FFFFFF; border-top: 1px solid rgba(11,11,13,0.12); }
 }

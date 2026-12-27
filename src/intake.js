@@ -73,25 +73,26 @@ const LABELS = {name: 'Name', email: 'Email', company: 'Company', service: 'Serv
 const wantsHtml = req => { const a = (req.headers.get('accept') || '').toLowerCase(); return a.includes('text/html') && !a.includes('application/json'); };
 function page(title, inner, status = 200) {
   const body = `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} · NSKO Solutions</title><meta name="robots" content="noindex"><meta name="color-scheme" content="dark"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>${esc(title)} · NSKO Solutions</title><meta name="robots" content="noindex"><meta name="color-scheme" content="light"><meta name="theme-color" content="#F0F0FA"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:"D-DIN";src:url(/fonts/v5/D-DIN-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Inter";src:url(/fonts/v5/Inter-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Inter";src:url(/fonts/v5/Inter-600.woff2) format("woff2");font-weight:600;font-display:swap}
-*{box-sizing:border-box}body{margin:0;background:#0B0B0D;color:#F0F0FA;font:400 17px/1.6 Inter,system-ui,sans-serif}
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#F0F0FA;color:#1A1C20;font:400 17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 @media(min-width:900px){body{font-size:18px}}
 main{max-width:720px;margin:0 auto;padding:48px 20px 72px}
-.panel{background:#121317;border:1px solid rgba(140,149,160,.38);border-radius:14px;padding:24px 20px}
+.panel{background:#FFFFFF;border:1px solid rgba(11,11,13,.12);border-radius:18px;padding:24px 20px;box-shadow:0 1px 2px rgba(11,11,13,.05),0 12px 32px rgba(11,11,13,.08)}
 @media(min-width:900px){.panel{padding:40px 44px}}
-.k{font:400 14px/1.4 "D-DIN",Arial,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:#B9BFC8;margin:0 0 10px}
-h1{font:700 clamp(28px,7vw,44px)/1.06 "D-DIN","Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin:0 0 14px}
-p,li{color:#E9EAEC}a{color:#F0F0FA;text-underline-offset:3px}
-dl{margin:20px 0;display:grid;gap:0}dl div{padding:12px 0;border-top:1px solid rgba(140,149,160,.38)}
-dt{font-size:16px;color:#B9BFC8}dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.ref{font:700 30px/1.1 "D-DIN",Arial,sans-serif;letter-spacing:.08em;margin:6px 0 18px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 22px;border-radius:10px;font:600 17px/1.2 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;border:1px solid #6A2BDB;background:#6A2BDB;color:#fff}
-.btn.o{background:transparent;border-color:#8C95A0;color:#F0F0FA}.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
-:focus-visible{outline:2px solid #F0F0FA;outline-offset:3px}.note{font-size:16px;color:#B9BFC8}
+.k{font:500 14px/1.4 Inter,system-ui,sans-serif;color:#1A1C20;margin:0 0 10px}
+h1{font:700 clamp(28px,7vw,44px)/1.06 "D-DIN","Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em;margin:0 0 14px;color:#0B0B0D}
+p,li{color:#1A1C20}a{color:#0B0B0D;text-underline-offset:3px}b{color:#0B0B0D}
+dl{margin:20px 0;display:grid;gap:0}dl div{padding:12px 0;border-top:1px solid rgba(11,11,13,.12)}
+dt{font-size:16px;color:#1A1C20}dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#0B0B0D;font-weight:500}
+.ref{font:700 30px/1.1 "D-DIN",Arial,sans-serif;letter-spacing:.08em;margin:6px 0 18px;color:#0B0B0D}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 22px;border-radius:999px;font:600 17px/1.2 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;border:1px solid #6A2BDB;background:#6A2BDB;color:#FFFFFF}
+.btn:hover{background:#5A22C2;border-color:#5A22C2}
+.btn.o{background:#FFFFFF;border-color:rgba(11,11,13,.2);color:#0B0B0D}.btn.o:hover{border-color:#0B0B0D}.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+:focus-visible{outline:2px solid #0B0B0D;outline-offset:3px}.note{font-size:16px;color:#1A1C20}
 </style></head><body><main><div class="panel">${inner}</div></main></body></html>`;
   return new Response(body, {status, headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex',
     'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}});

@@ -1,8 +1,8 @@
 /* NSKO Solutions v5: the warehouse walk, light (Ernest, 26 Dec 2026: "not dark, give me the apple website feel ...
    pearl white or glass white so it looks more spacious"). Brand: BRIEF s3. Surfaces: white, Spectral #F0F0FA,
    Shell #E9EAEC. Text: Obsidian #0B0B0D and Graphite #1A1C20. Steel #8C95A0 is 3:1 on white, so it is used only for
-   lines and strokes; secondary words are Steel deepened to #4F5660 (7.4:1 on white, 5.3:1 on a frosted panel over a
-   dark frame). Matt purple #6A2BDB is the only accent, one purple thing in view. Readability (Ernest, 26 Dec):
+   lines and strokes; secondary words are Graphite (brand colours only, QA light r1: no off-palette greys), set
+   apart by size and weight, not by a paler grey. Matt purple #6A2BDB is the only accent, one purple thing in view. Readability (Ernest, 26 Dec):
    body 17-18px, line-height 1.5+, AA contrast, no weight under 400, D-DIN wide caps for short headings only. */
 @font-face{font-family:"D-DIN";src:url(/fonts/v5/D-DIN-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"D-DIN";src:url(/fonts/v5/D-DIN.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -12,7 +12,7 @@
 
 :root{
   --ob:#0B0B0D; --gr:#1A1C20; --sh:#E9EAEC; --sp:#F0F0FA; --st:#8C95A0; --pu:#6A2BDB; --pu-h:#5A22C2; --wh:#FFFFFF;
-  --mute:#4F5660;            /* secondary words: Steel deepened for 4.5:1 and more on every light surface */
+  --mute:#1A1C20;            /* secondary words: Graphite (17:1 on white); hierarchy comes from size and weight */
   --line:rgba(11,11,13,.12); /* hairlines */
   --line-2:rgba(11,11,13,.2);
   --glass:rgba(255,255,255,.9);
@@ -158,15 +158,15 @@ main{position:relative;z-index:1}
 
 /* stop 7: the Lab hall, ten lit bays */
 .lab{display:grid;gap:14px;margin:32px 0 0;padding:0;list-style:none}
-.lab li{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center;background:var(--wh);border:1px solid var(--line);border-radius:var(--r);padding:10px;transition:border-color .3s,box-shadow .3s}
+.lab>li{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center;background:var(--wh);border:1px solid var(--line);border-radius:var(--r);padding:10px;transition:border-color .3s,box-shadow .3s}
 .lab .pic{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:var(--sh)}
 .lab .pic img{width:100%;height:100%;object-fit:cover}
 .lab .pic .chip{position:absolute;left:6px;bottom:6px;font-size:16px;padding:5px 9px;box-shadow:none}
-.lab h3{font-size:18px;margin:0 0 4px;letter-spacing:.08em}
+.lab :is(h2,h3){font-size:18px;margin:0 0 4px;letter-spacing:.08em}   /* /lab/ cards use h2 (the page's own h2 margin left an 80px gap) */
 .lab p{margin:0;font-size:16px;line-height:1.5;color:var(--gr)}
-.lab li:hover,.lab li:focus-within{border-color:var(--line-2);box-shadow:var(--shadow)}
+.lab>li:hover,.lab>li:focus-within{border-color:var(--line-2);box-shadow:var(--shadow)}
 @media (min-width:760px){.lab{grid-template-columns:1fr 1fr}}
-@media (min-width:1100px){.lab{grid-template-columns:repeat(5,1fr)}.lab li{grid-template-columns:1fr;align-items:start;padding:0;overflow:hidden}.lab .pic{border-radius:0}.lab li>div:last-child{padding:4px 14px 16px}}
+@media (min-width:1280px){.lab{grid-template-columns:repeat(5,1fr)}.lab>li{grid-template-columns:1fr;align-items:start;padding:0;overflow:hidden}.lab .pic{border-radius:0}.lab>li>div:last-child{padding:4px 14px 16px}}
 
 /* stop 8: the table */
 .table-in{max-width:800px}
@@ -289,6 +289,7 @@ main{position:relative;z-index:1}
 @media (min-width:900px){.page{padding-top:calc(168px + env(safe-area-inset-top))}}
 .page h1{margin:0 0 12px}
 .page h2.din{font-size:26px;margin:64px 0 8px}
+.page .lab h2.din{font-size:18px;margin:0 0 4px}   /* card titles on /lab/ are h2: not the section heading size or gap */
 .page p{max-width:42em}
 .page .lede{max-width:34em}
 .page-bg{position:fixed;inset:0;z-index:0;background:var(--wh)}
@@ -324,11 +325,20 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 .lab .pic video.on~.chip{display:none}   /* "Concept" labels the still; the clip is the real demo */
 .lab .pic img{position:absolute;inset:0}
 .lab .pic .chip{z-index:1}
+.lab .pic::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none}   /* the light clips are white at the edges: a hairline keeps the picture's edge on a white card */
+@media (min-width:1280px){.lab .pic::after{box-shadow:inset 0 -1px 0 var(--line)}}
 .lab .bay-t{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
 .tags li{font:500 16px/1.25 var(--sans);color:var(--gr);border:0;border-radius:999px;padding:5px 11px;background:var(--sp)}
+.tags li{white-space:nowrap}   /* a label never wraps inside its pill (QA light r1: the card rule '.lab li' also hit the
+   label pills and squeezed them into a 112px grid column; it is '.lab>li' now); long labels are split into two */
+/* phones: the labels and Open use the card's full width under the picture and the name (no pill squeezed to 170px) */
+@media (max-width:759px){.lab>li{grid-template-columns:112px minmax(0,1fr);align-items:start;row-gap:10px}.lab .pic{grid-row:1/span 2}
+  .lab .bay-t{display:contents}.lab .bay-t>:is(h2,h3){grid-column:2;align-self:end;margin:0}.lab .bay-t>p{grid-column:2;align-self:start}
+  .lab .tags{grid-column:1/-1;margin:2px 0 0}.lab .open{grid-column:1/-1;justify-self:start;margin-top:0}}
 .lab .open{min-height:44px;padding:8px 18px;margin-top:12px;font-size:16px}
-@media (min-width:1100px){.lab>li{display:flex;flex-direction:column}.lab .pic{width:100%}.lab .bay-t{flex:1;padding:4px 14px 16px}.lab .open{margin-top:auto}.lab .tags{margin-bottom:14px}}
+@media (min-width:1280px){.lab>li{display:flex;flex-direction:column}.lab .pic{width:100%}.lab .bay-t{flex:1;padding:4px 14px 16px}.lab .open{margin-top:auto}.lab .tags{margin-bottom:14px}
+  .lab .tags li{font-size:14px;padding:4px 9px}}   /* five narrow cards from 1280px: 14px labels still fit on one line */
 .lab-all{margin-top:36px}
 .page.wide{max-width:var(--wide)}
 .labpage{max-width:none;padding-left:0;padding-right:0}
@@ -341,8 +351,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus{outline:none}
 /* the demo sits on a light Spectral stage with a hairline and a soft shadow, never in a black void; the demo's own
    scene keeps its colours */
 .demo{max-width:1440px;margin:32px auto 0;padding:0 var(--pad)}
-.demo iframe{display:block;width:100%;height:calc(100svh - 140px);min-height:560px;max-height:920px;border:1px solid var(--line);border-radius:22px;background:var(--sp);box-shadow:var(--shadow)}
-@media (max-width:759px){.demo{padding:0 12px}.demo iframe{height:calc(100svh - 88px);border-radius:16px}}
+/* once started, the light demo sits inside a Shell stage (a frame of light around it, QA light r1), on a white page */
+.demo-stage{background:var(--sh);border-radius:28px;padding:clamp(14px,2.4vw,32px)}
+.demo iframe{display:block;width:100%;height:calc(100svh - 200px);min-height:520px;max-height:880px;border:1px solid var(--line);border-radius:18px;background:var(--sp);box-shadow:var(--shadow)}
+@media (max-width:759px){.demo{padding:0 12px}.demo-stage{border-radius:20px;padding:12px}.demo iframe{height:calc(100svh - 120px);border-radius:12px}}
 .demo-row{margin-top:18px}
 /* the demo loads only when asked: a still (never upscaled past its 800px) and Start, in a box the demo's size */
 .demo-start{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;height:calc(100svh - 140px);min-height:560px;max-height:920px;padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--sp)}

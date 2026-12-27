@@ -1,19 +1,19 @@
 /* NSKO Lab demos: phone layout and contrast (scripts/v5_lab.py). Acts only when fit.js has set html[data-live]. */
-[data-live] .fit-credits { color: #E9EAEC !important; background: #0B0B0D !important; border-radius: 999px !important;
+[data-live] .fit-credits { color: #0B0B0D !important; background: #FFFFFF !important; border: 1px solid rgba(11, 11, 13, 0.14) !important; border-radius: 999px !important;
   padding: 4px 12px !important; text-decoration: underline !important; text-underline-offset: 3px; opacity: 1 !important; }
-[data-live] .fit-chip { background: #0B0B0D !important; color: #F0F0FA !important; opacity: 1 !important; }
+[data-live] .fit-chip { background: #FFFFFF !important; color: #0B0B0D !important; opacity: 1 !important; border-color: rgba(11, 11, 13, 0.14) !important; }
 /* the product name in every demo's header (and loading screen) is a short label: never under 14px (it was 1.05rem,
    13.9px on a 390px phone in Circuit and Pulse) */
 html[data-lab][data-live] .brand .name, html[data-lab][data-live] .loading .name { font-size: max(14px, 1.05rem); }
 /* Build: Credits is a button now (keyboard users reach it): same look as before, with a clear focus ring */
 html[data-lab="build"] .foot button.link { font: inherit; line-height: inherit; }
 html[data-lab="build"] .foot button.link:focus-visible, html[data-lab="build"] .credits .close:focus-visible,
-html[data-lab="build"] .credits dd a:focus-visible { outline: 2px solid #F0F0FA; outline-offset: 2px; }
-/* Build: the licence notices file is a link in Credits (the browser's blue would fail on Graphite) */
-html[data-lab="build"][data-live] .credits dd a { color: #F0F0FA; text-decoration: underline; text-underline-offset: 3px;
-  text-decoration-color: rgba(240, 240, 250, 0.6); overflow-wrap: anywhere; }
+html[data-lab="build"] .credits dd a:focus-visible { outline: 2px solid #0B0B0D; outline-offset: 2px; }
+/* Build: the licence notices file is a link in Credits (Obsidian, underlined) */
+html[data-lab="build"][data-live] .credits dd a { color: #0B0B0D; text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: rgba(11, 11, 13, 0.5); overflow-wrap: anywhere; }
 /* Factory: the Bottleneck tag drawn after the machine name */
-html[data-lab="factory"][data-live] .lab.bn::before { font-size: max(14px, 0.875rem); color: #F0F0FA; }
+html[data-lab="factory"][data-live] .lab.bn::before { font-size: max(14px, 0.875rem); color: #0B0B0D; }
 /* Factory, wide screens: at 16px the line under the name ran under the prompt box, so it sits on its own row
    under the name. The clock (Simulated day 1, 07:30) sat across the foot of the taller Your line panel: it moves
    to the top right, level with the prompt, over the panel; on narrow landscape screens it stays at the foot and
@@ -40,9 +40,9 @@ html[data-lab="breach"][data-live] #label { font-size: 16px !important; }
    title starts at the same place and none runs under a pill */
 html[data-lab="breach"][data-live] .fd { grid-template-columns: minmax(84px, max-content) minmax(0, 1fr); }
 /* Breach, phones: the Before and After labels over the code (pseudo-element text, so readable.js cannot see it) */
-html[data-lab="breach"][data-live] .cols pre::before { font-size: 14px !important; color: #C9CDD3; }
+html[data-lab="breach"][data-live] .cols pre::before { font-size: 14px !important; color: #1A1C20; }
 /* Build: room names on the floor plan were white with a thin outline, unreadable on the light floor */
-html[data-lab="build"][data-live] [id^="zone_"][id$="-label"] > div:first-child { color: #F0F0FA !important; background: #0B0B0D;
+html[data-lab="build"][data-live] [id^="zone_"][id$="-label"] > div:first-child { color: #0B0B0D !important; background: #FFFFFF;
   text-shadow: none !important; padding: 2px 8px; border-radius: 6px; }
 /* Factory, narrow phones: the two buttons wrap instead of running off the edge */
 @media (max-width: 380px) {
@@ -60,8 +60,8 @@ html[data-lab="build"][data-live] [id^="zone_"][id$="-label"] > div:first-child 
 }
 /* Orbit: the mission log sat straight on the light moon surface; each line gets a solid backing */
 html[data-lab="orbit"][data-live] .log .ln { grid-template-columns: auto 1fr; justify-self: start; width: fit-content; max-width: 100%;
-  padding: 4px 10px; border-radius: 8px; background: rgba(11, 11, 13, 0.92); }
-html[data-lab="orbit"][data-live] .log .ln b { color: #C9CDD3; }
+  padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.94); }
+html[data-lab="orbit"][data-live] .log .ln b { color: #1A1C20; }
 /* Orbit status bar on phones: each cell is as wide as its words, so 'Open, 150 min' stays inside its cell at 360px;
    the names are short labels at 14px on one line and every value is 16px ('0 / 6' was 14px) */
 html[data-lab="orbit"][data-live] .status .st .v { font-size: 16px !important; }
@@ -77,25 +77,26 @@ html[data-lab="orbit"][data-live] .card-r .nm { white-space: nowrap; }
 /* Orbit: a rover letter that would cover a target name moves beside it (fit.js), or hides while nothing is free */
 html[data-lab="orbit"][data-live] .lbl.rover[data-fit-hide] { visibility: hidden; }
 /* Orbit: the rover letters (A, B, C) were Shell on a clear background, straight on the light moon or the white rover
-   body (3.3-4.1:1). Each sits on a solid Obsidian pill now, in Spectral, like Scan's rack labels */
+   body (3.3-4.1:1). Each sits on a solid Obsidian pill, in Spectral, like Scan's rack labels (a dark pill reads on
+   the light moon and on the white rover body alike) */
 html[data-lab="orbit"][data-live] .lbl.rover { background-color: #0B0B0D !important; color: #F0F0FA !important;
   padding: 1px 6px; border-radius: 6px; border: 1px solid rgba(240, 240, 250, 0.35); line-height: 1.3; }
 /* Scan: the rack names (R1-R5) and the other scene labels sat in Steel straight on the grey point cloud (2.0-2.8:1).
-   Each label sits on a solid Obsidian pill now, its name in Spectral, the line under it in Shell grey */
-html[data-lab="scan"][data-live] .lab { background-color: #0B0B0D !important; color: #C9CDD3 !important; padding: 3px 10px;
-  border-radius: 8px; line-height: 1.35; }
-html[data-lab="scan"][data-live] .lab b, html[data-lab="scan"][data-live] .lab.id b { color: #F0F0FA !important; font-weight: 700; }
-/* Scan: the suggestion chips were Steel on half-clear Obsidian (3.3:1 over the racks); solid Obsidian, Shell text */
-html[data-lab="scan"][data-live] .chip { background-color: #0B0B0D !important; color: #E9EAEC !important; border-color: rgba(140, 149, 160, 0.55) !important; }
-html[data-lab="scan"][data-live] .chip:hover { color: #F0F0FA !important; border-color: #F0F0FA !important; }
+   Each label sits on a solid white pill with a hairline (the light look), its name in Obsidian, the line under it in Graphite */
+html[data-lab="scan"][data-live] .lab { background-color: #FFFFFF !important; color: #1A1C20 !important; padding: 3px 10px;
+  border-radius: 8px; line-height: 1.35; border: 1px solid rgba(11, 11, 13, 0.14); }
+html[data-lab="scan"][data-live] .lab b, html[data-lab="scan"][data-live] .lab.id b { color: #0B0B0D !important; font-weight: 700; }
+/* Scan: the suggestion chips: solid white, Obsidian text, a hairline */
+html[data-lab="scan"][data-live] .chip { background-color: #FFFFFF !important; color: #0B0B0D !important; border-color: rgba(11, 11, 13, 0.18) !important; }
+html[data-lab="scan"][data-live] .chip:hover { color: #0B0B0D !important; border-color: #0B0B0D !important; }
 /* Pulse: room for 14px chart labels; on phones the panel scrolls rather than squashing the charts */
 html[data-lab="pulse"][data-live] #cTrend { min-height: 84px; }
 @media (orientation: portrait) { html[data-lab="pulse"][data-live] .panel > * { flex-shrink: 0; } }
 /* Land in a narrow panel (inside Vigie, or a phone): before and after tags each keep to their own half */
 @media (max-width: 600px) {
   html[data-lab="land"][data-live] .tagb, html[data-lab="land"][data-live] .taga { max-width: calc(50% - 22px); white-space: normal;
-    line-height: 1.3; border-radius: 12px; background: rgba(11, 11, 13, 0.9); }
-  html[data-lab="land"][data-live] .scale { background: rgba(11, 11, 13, 0.9); }
+    line-height: 1.3; border-radius: 12px; background: rgba(255, 255, 255, 0.94); }
+  html[data-lab="land"][data-live] .scale { background: rgba(255, 255, 255, 0.94); }
   html[data-lab="land"][data-live] .prov { white-space: normal; max-width: 100%; }
   html[data-lab="land"][data-live] body.embed .warn { font-size: 16px; }
 }

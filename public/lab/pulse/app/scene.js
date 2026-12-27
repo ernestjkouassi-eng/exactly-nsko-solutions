@@ -33,8 +33,8 @@
     M.dashOff = new T.MeshStandardMaterial({ color: 0x23252a, roughness: 0.4, metalness: 0.2 })
     M.dashOn = purpleDash()
     M.guard = new T.MeshStandardMaterial({ color: 0x1d1f23, roughness: 0.5, metalness: 0.7, side: T.DoubleSide, alphaMap: meshTexture(), alphaTest: 0.5 })
-    M.ring = new T.MeshBasicMaterial({ color: 0xf0f0fa, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, fog: false })
-    M.mark = new T.MeshBasicMaterial({ color: 0xf0f0fa, transparent: true, opacity: 0, depthWrite: false })
+    M.ring = new T.MeshBasicMaterial({ color: 0x1a1c20, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, fog: false })
+    M.mark = new T.MeshBasicMaterial({ color: 0x1a1c20, transparent: true, opacity: 0, depthWrite: false })
     return M
   }
 

@@ -1,0 +1,10 @@
+/* NSKO Lab demos, the light look (Ernest, 26 Dec 2026: "not dark give me the apple website feel ... pearl white or glass
+   white"). Linked last in every demo copied by scripts/v5_lab.py, after the demo's own CSS (already turned light by
+   light_css there), /lab/readable.css and /lab/fit.css. Applies in film capture too, so the bay clips are light.
+   Brand (BRIEF s3): white, Spectral #F0F0FA and Shell #E9EAEC surfaces; Obsidian and Graphite text; hairlines and soft
+   shadows instead of dark glass; matt purple #6A2BDB only for the one main action or marker. */
+html[data-lab] { color-scheme: light; background: #F0F0FA; }
+html[data-lab] body { background: #F0F0FA; color: #0B0B0D; }
+/* glass panels: white glass, a hairline and a soft shadow (no dark glass) */
+html[data-lab] :is(.panel, .plan, .mapbox, .stats, .team, .card, .prompt form, .code) {
+  box-shadow: 0 1px 2px rgba(11, 11, 13, 0.05), 0 12px 32px rgba(11, 11, 13, 0.08); }

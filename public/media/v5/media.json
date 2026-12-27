@@ -2,22 +2,22 @@
  "lagune": [
   "media/v5/prod/lagune-640.webp",
   "media/v5/prod/lagune-1280.webp",
-  "source: /var/tmp/nskofilms/review/lagune/water_still.png"
+  "source: /var/tmp/nskofilms/review/white_wh/stop_4_lagune_h.png"
  ],
  "nightjar": [
   "media/v5/prod/nightjar-640.webp",
-  "media/v5/prod/nightjar-1280.webp",
-  "source: /var/tmp/nskofilms/ref/nightjar_ref.png"
+  "media/v5/prod/nightjar-960.webp",
+  "source: /var/tmp/nskofilms/review/site/light/renders/s07_h_f0553.png"
  ],
  "nightjar-apart": [
   "media/v5/prod/nightjar-apart-640.webp",
-  "media/v5/prod/nightjar-apart-1280.webp",
-  "source: /var/tmp/nskofilms/review/nightjar/exploded_still.png"
+  "media/v5/prod/nightjar-apart-960.webp",
+  "source: /var/tmp/nskofilms/review/site/light/renders/s07_h_f0578.png"
  ],
  "vigie": [
   "media/v5/prod/vigie-640.webp",
   "media/v5/prod/vigie-960.webp",
-  "source: /var/tmp/nskofilms/review/site/vigie_poster_light.png"
+  "source: /var/tmp/nskofilms/review/site/vigie_poster_light_clean.png"
  ],
  "lab/robotics": [
   "media/v5/lab/robotics-480.webp",
@@ -42,7 +42,7 @@
  "lab/breach": [
   "media/v5/lab/breach-480.webp",
   "media/v5/lab/breach-800.webp",
-  "source: concept picture"
+  "source: 3D Lab model still"
  ],
  "lab/build": [
   "media/v5/lab/build-480.webp",
@@ -69,6 +69,6 @@
   "media/v5/lab/orbit-800.webp",
   "source: 3D Lab model still"
  ],
- "og": "media/v5/og.jpg from /var/tmp/nskofilms/frames/warehouse/walk_h/f_0040.png",
- "og_light": false
+ "og": "media/v5/og.jpg from /var/tmp/nskofilms/review/white_wh/stop_1_door_h.png",
+ "og_light": true
 }

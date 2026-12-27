@@ -2,51 +2,51 @@
  "robotics": {
   "mp4": "media/v5/lab/robotics-loop.mp4",
   "poster": "media/v5/lab/robotics-loop.webp",
-  "bytes": 72624
+  "bytes": 87098
  },
  "factory": {
   "mp4": "media/v5/lab/factory-loop.mp4",
   "poster": "media/v5/lab/factory-loop.webp",
-  "bytes": 60832
+  "bytes": 119392
  },
  "parts": {
   "mp4": "media/v5/lab/parts-loop.mp4",
   "poster": "media/v5/lab/parts-loop.webp",
-  "bytes": 29767
+  "bytes": 33475
  },
  "breach": {
   "mp4": "media/v5/lab/breach-loop.mp4",
   "poster": "media/v5/lab/breach-loop.webp",
-  "bytes": 22998
+  "bytes": 24242
  },
  "build": {
   "mp4": "media/v5/lab/build-loop.mp4",
   "poster": "media/v5/lab/build-loop.webp",
-  "bytes": 79211
+  "bytes": 87210
  },
  "scan": {
   "mp4": "media/v5/lab/scan-loop.mp4",
   "poster": "media/v5/lab/scan-loop.webp",
-  "bytes": 250805
+  "bytes": 174578
  },
  "pulse": {
   "mp4": "media/v5/lab/pulse-loop.mp4",
   "poster": "media/v5/lab/pulse-loop.webp",
-  "bytes": 84208
+  "bytes": 86530
  },
  "circuit": {
   "mp4": "media/v5/lab/circuit-loop.mp4",
   "poster": "media/v5/lab/circuit-loop.webp",
-  "bytes": 66048
+  "bytes": 66977
  },
  "orbit": {
   "mp4": "media/v5/lab/orbit-loop.mp4",
   "poster": "media/v5/lab/orbit-loop.webp",
-  "bytes": 57577
+  "bytes": 57167
  },
  "land": {
   "mp4": "media/v5/lab/land-loop.mp4",
   "poster": "media/v5/lab/land-loop.webp",
-  "bytes": 37643
+  "bytes": 38334
  }
 }

@@ -62,25 +62,37 @@ def main():
         return p if p and Image.open(p).width >= w else None
     def film_frame(shot, f, w=MIN_W):
         return wide(first(NF / f'frames/nightjar/{shot}_h/f_{f:04d}.png'), w)
+    # The light site (Ernest, 26 Dec 2026: "The videos too shouldnt feel dark"): every picture comes from the bright
+    # (pearl-white) renders first; the old studio-on-black stills are only a fallback, and the build says so.
+    LIGHT = NF / 'review/site/light/renders'
     prod = {
-        # the tank crop keeps 62.5 % of the frame width, so it needs a 2048 px frame to give 1280 px
-        'lagune': film_frame('s12', 1080, 2048) or wide(first(NF / 'review/lagune/water_still.png')) or wide(first(NF / 'ref/lagune_ref.png')),
-        'nightjar': film_frame('s04', 260) or wide(first(NF / 'ref/nightjar_ref.png')) or wide(first(NF / 'review/nightjar/hero_still.png')),
-        'nightjar-apart': first(NF / 'review/nightjar/exploded_still.png'),
-        # poster for bay one until the live globe loads: a screenshot of /vigie/?embed=1 (Playwright, 960x720); the light
-        # site's day look first (Ernest, 26 Dec 2026), the older night poster as the fallback
-        'vigie': first(NF / 'review/site/vigie_poster_light.png', NF / 'review/site/vigie_poster.png'),
+        # bay two, "Lagune in a glass water tank" (BRIEF s10): the pearl warehouse still of its tank (1920 px)
+        'lagune': first(NF / 'review/white_wh/stop_4_lagune_h.png') or wide(first(NF / 'review/lagune/water_still.png')),
+        # bay three, "Nightjar hovers. Tap and it breaks apart": the bright film's break-apart shot (s07, 1280 px), the
+        # same camera a moment before the break (whole, hovering) and just after (apart), so the tap swaps like for like
+        'nightjar': first(LIGHT / 's07_h_f0553.png') or wide(first(NF / 'ref/nightjar_ref.png')),
+        'nightjar-apart': first(LIGHT / 's07_h_f0578.png', NF / 'review/nightjar/exploded_still.png'),
+        # poster for bay one until the live globe loads: the globe of /vigie/?embed=1 (Playwright, 960x720) with the page's
+        # own labels and buttons hidden (QA light r1: a screenshot of 'Simulated data' and 'Credits' that cannot be pressed)
+        'vigie': first(NF / 'review/site/vigie_poster_light_clean.png', NF / 'review/site/vigie_poster_light.png'),
     }
-    # crop boxes (fractions of the frame) so the subject fills the bay picture
-    CROP = {'lagune': (0.265, 0.0, 0.89, 0.70)}
+    DARK = {'lagune': 'review/lagune/', 'nightjar': 'ref/nightjar_ref', 'nightjar-apart': 'review/nightjar/'}
+    for k, p in prod.items():
+        if p and k in DARK and DARK[k] in str(p):
+            print(f'WARNING: {k} falls back to a dark studio still ({p}); the light site needs the bright render')
+    # crop boxes (fractions of the frame) so the subject fills the bay picture; whole and apart share one box
+    CROP = {'lagune': (0.083, 0.167, 0.917, 1.0), 'nightjar': (0.12, 0.12, 0.88, 0.88), 'nightjar-apart': (0.12, 0.12, 0.88, 0.88)}
+    SIZES = {'vigie': (640, 960), 'nightjar': (640, 960), 'nightjar-apart': (640, 960)}
     for k, p in prod.items():
         if p:
             src = p
-            if k in CROP and 'nightjar' in str(p):
+            if k in CROP and ('white_wh' in str(p) or str(LIGHT) in str(p)):
                 im = Image.open(p).convert('RGB'); W, H = im.size; c = CROP[k]
                 src = OUT / 'prod' / f'_{k}_crop.png'; src.parent.mkdir(parents=True, exist_ok=True)
                 im.crop((round(c[0] * W), round(c[1] * H), round(c[2] * W), round(c[3] * H))).save(src)
-            report[k] = [str(n.relative_to(R / 'public')) for n, _ in webp(src, OUT / 'prod' / k, (640, 960) if k == 'vigie' else (640, 1280))]
+            for old in (OUT / 'prod').glob(f'{k}-[0-9]*.webp'):
+                old.unlink()
+            report[k] = [str(n.relative_to(R / 'public')) for n, _ in webp(src, OUT / 'prod' / k, SIZES.get(k, (640, 1280)))]
             report[k].append('source: ' + str(p))
             if src != p:
                 src.unlink()
@@ -88,9 +100,12 @@ def main():
     # the ten Lab bays: the 3D Lab model still if rendered, else the concept picture
     for n in LAB:
         d = NF / 'review/lab' / n
-        p = first(d / 'hero_still.png', d / f'{n}_hero_still.png', FILMS / 'concepts/lab' / f'{n}.png')
+        # the bright Lab look first (pearl studio, review/bright/lab, 960x540), then the old dark still, then the concept
+        p = first(NF / 'review/bright/lab' / f'{n}_hero_h_f120.png', d / 'hero_still.png', d / f'{n}_hero_still.png', FILMS / 'concepts/lab' / f'{n}.png')
         if p:
-            report['lab/' + n] = [str(x.relative_to(R / 'public')) for x, _ in webp(p, OUT / 'lab' / n, (480, 800), q=72)]
+            if 'bright' not in str(p):
+                print(f'WARNING: lab/{n} falls back to a dark or concept picture ({p})')
+            report['lab/' + n] = [str(x.relative_to(R / 'public')) for x, _ in webp(p, OUT / 'lab' / n, (480, 800), q=74)]
             report['lab/' + n].append('source: ' + ('3D Lab model still' if 'review' in str(p) else 'concept picture'))
 
     # logo files, exactly as traced (never redrawn)
@@ -101,7 +116,8 @@ def main():
 
     # share image: a warehouse frame (the door) with the lockup on a band that matches the frame: the pearl-white walk
     # gets a white band and the black lockup, a dark frame a dark band and the white lockup
-    frame = first(NF / 'frames/warehouse/walk_h/f_0040.png', NF / 'review/warehouse/ext_door_half_still.png', NF / 'ref/warehouse_street.png')
+    # the pearl-white warehouse from the street (QA light r1: the share image was still the night warehouse in rain)
+    frame = first(NF / 'review/white_wh/stop_1_door_h.png', NF / 'frames/warehouse/walk_h/f_0040.png', NF / 'review/warehouse/ext_door_half_still.png')
     og = Image.open(frame).convert('RGB')
     s = max(1200 / og.width, 630 / og.height)
     og = og.resize((round(og.width * s), round(og.height * s)), Image.LANCZOS)

@@ -36,7 +36,7 @@
     }
   }
   const concreteRough = () => tex(512, 512, (x, w, h) => noise(x, w, h, 170, 40, 120), [6, 4])
-  const concreteCol = () => tex(512, 512, (x, w, h) => noise(x, w, h, 128, 14, 90), [3, 2], true)
+  const concreteCol = () => tex(512, 512, (x, w, h) => noise(x, w, h, 222, 10, 90), [3, 2], true)
   const weave = (base) => tex(128, 128, (x, w, h) => {
     x.fillStyle = base; x.fillRect(0, 0, w, h)
     for (let i = 0; i < w; i += 2) { x.fillStyle = `rgba(255,255,255,${0.02 + rnd() * 0.03})`; x.fillRect(i, 0, 1, h) }
@@ -82,7 +82,7 @@
   }
   function floorMaterial(mirror) {
     // polished concrete: soft, blurred reflections, no hot specular spots
-    const m = new T.MeshPhysicalMaterial({ color: 0x45474d, map: concreteCol(), roughness: 0.62, roughnessMap: concreteRough(), metalness: 0, specularIntensity: 0.25, envMapIntensity: 0.05 })
+    const m = new T.MeshPhysicalMaterial({ color: 0xf2f2f5, emissive: 0x9fa0a4, map: concreteCol(), roughness: 0.62, roughnessMap: concreteRough(), metalness: 0, specularIntensity: 0.25, envMapIntensity: 0.05 })
     m.onBeforeCompile = (sh) => {
       sh.uniforms.tReflect = { value: mirror.rt.texture }
       sh.uniforms.texMat = { value: mirror.textureMatrix }
@@ -96,7 +96,7 @@
           vec3 refl = texture2D(tReflect, ruv, 2.0).rgb * 0.2;
           for (int k = 0; k < 8; k++) { float a = float(k) * 0.7853982 + 0.39; refl += texture2D(tReflect, ruv + vec2(cos(a), sin(a)) * 0.01, 3.0).rgb * 0.1; }
           float fres = 0.1 + 0.32 * pow(1.0 - clamp(dot(normalize(cameraPosition - vWp), vec3(0.0,1.0,0.0)), 0.0, 1.0), 3.0);
-          gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(0.22)) + min(refl, vec3(0.6)) * fres * 0.55;
+          gl_FragColor.rgb = gl_FragColor.rgb + min(refl, vec3(0.6)) * fres * 0.15;
           #include <dithering_fragment>`)
     }
     return m
@@ -111,7 +111,7 @@
     })
   }
   const GRADE = {
-    uniforms: { tDiffuse: { value: null }, time: { value: 0 }, res: { value: new T.Vector2(1, 1) }, vig: { value: 0.4 }, grain: { value: 0.018 } },
+    uniforms: { tDiffuse: { value: null }, time: { value: 0 }, res: { value: new T.Vector2(1, 1) }, vig: { value: 0.0 }, grain: { value: 0.012 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `uniform sampler2D tDiffuse; uniform float time, vig, grain; uniform vec2 res; varying vec2 vUv;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
@@ -132,8 +132,8 @@
       this.dpr = Math.min(root.devicePixelRatio || 1, 2)
       r.setPixelRatio(this.dpr)
       const scene = (this.scene = new T.Scene())
-      scene.background = new T.Color(0x0b0b0d)
-      scene.fog = new T.Fog(0x0b0b0d, 18, 60)
+      scene.background = new T.Color(0xf0f0fa)
+      scene.fog = new T.Fog(0xf0f0fa, 18, 60)
       const pm = new T.PMREMGenerator(r)
       scene.environment = pm.fromScene(new T.RoomEnvironment(), 0.04).texture
       scene.environmentIntensity = 0.28
@@ -141,8 +141,8 @@
 
       const fab = weave('#2a2c31'), fabDark = weave('#1c1d21')
       const mat = (this.mat = {
-        wall: new T.MeshStandardMaterial({ color: 0x2a2c31, roughness: 0.92, roughnessMap: concreteRough() }),
-        wallTop: new T.MeshStandardMaterial({ color: 0x3a3d43, roughness: 0.8 }),
+        wall: new T.MeshStandardMaterial({ color: 0xe9eaec, roughness: 0.92, roughnessMap: concreteRough() }),
+        wallTop: new T.MeshStandardMaterial({ color: 0xdcdde0, roughness: 0.8 }),
         graphite: new T.MeshStandardMaterial({ color: 0x26282d, roughness: 0.6 }),
         fabric: new T.MeshStandardMaterial({ color: 0xffffff, map: fab, roughness: 0.96 }),
         fabricDark: new T.MeshStandardMaterial({ color: 0xffffff, map: fabDark, roughness: 0.98 }),
@@ -161,7 +161,7 @@
         outside: new T.MeshBasicMaterial({ map: sky() }),
         art: new T.MeshStandardMaterial({ map: art(), roughness: 0.9 }),
         seam: new T.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.8 }),
-        line: ribbonMaterial(0xf0f0fa, 0.95),
+        line: ribbonMaterial(0x1a1c20, 0.95),
         scan: new T.MeshBasicMaterial({ color: 0xf0f0fa, transparent: true, opacity: 0.0, toneMapped: false, depthWrite: false, side: T.DoubleSide }),
       })
 
@@ -353,7 +353,7 @@
       this.scanEdge = new T.Mesh(new T.RingGeometry(1.47, 1.5, 48, 1, -0.5, 1.0), mat.scan.clone())
       this.scanEdge.material.clippingPlanes = clip
       this.scan.add(this.scanEdge)
-      this.goalRing = new T.Mesh(new T.RingGeometry(0.2, 0.235, 64), new T.MeshBasicMaterial({ color: 0xf0f0fa, transparent: true, toneMapped: false, depthWrite: false }))
+      this.goalRing = new T.Mesh(new T.RingGeometry(0.2, 0.235, 64), new T.MeshBasicMaterial({ color: 0x1a1c20, transparent: true, toneMapped: false, depthWrite: false }))
       this.goalRing.rotation.x = -Math.PI / 2; this.goalRing.position.y = 0.013; this.goalRing.visible = false
       this.scene.add(this.goalRing)
       nm.push(this.scan, this.goalRing)

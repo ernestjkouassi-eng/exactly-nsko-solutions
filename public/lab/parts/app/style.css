@@ -7,8 +7,8 @@
 @font-face { font-family: 'Inter'; src: url('/fonts/v5/Inter-600.woff2') format('woff2'); font-weight: 600; font-display: block; }
 
 :root {
-  --obsidian: #0B0B0D; --graphite: #1A1C20; --graphite-2: #23262B; --line: #2C3036;
-  --shell: #E9EAEC; --spectral: #F0F0FA; --steel: #8C95A0; --purple: #7B3FF0;
+  --obsidian: #FFFFFF; --graphite: #FFFFFF; --graphite-2: #F0F0FA; --line: rgba(11, 11, 13, 0.14);
+  --shell: #0B0B0D; --spectral: #0B0B0D; --steel: #1A1C20; --purple: #6A2BDB;
   --r: 14px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,8 +38,8 @@ aside { grid-column: 1; grid-row: 2; padding: 26px 28px; border-right: 1px solid
 .prompt .row { display: flex; justify-content: flex-end; margin-top: 8px; }
 .btn { background: var(--shell); color: var(--obsidian); border: 0; border-radius: 999px; padding: 10px 20px; font-weight: 600; font-size: 14px;
   cursor: pointer; transition: transform .15s ease, background .15s ease; }
-.btn:hover { background: #fff; }
-.btn.pressed { transform: scale(.96); background: #fff; }
+.btn:hover { background: #1A1C20; }
+.btn.pressed { transform: scale(.96); background: #1A1C20; }
 .btn.ghost { background: transparent; color: var(--spectral); border: 1px solid var(--line); }
 .btn:disabled { opacity: .4; cursor: default; }
 .examples { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -71,11 +71,11 @@ main { grid-column: 2; grid-row: 2; position: relative; overflow: hidden; }
 .dims b { color: var(--spectral); font-weight: 500; }
 .tag { position: absolute; right: 24px; top: 20px; }
 .codebtn { position: absolute; right: 24px; bottom: 20px; }
-.code { position: absolute; right: 24px; top: 64px; bottom: 64px; width: min(520px, 60%); background: rgba(16,17,20,.94); border: 1px solid var(--line);
-  border-radius: var(--r); padding: 16px 18px; overflow: auto; font: 12px/1.5 ui-monospace, 'SFMono-Regular', Menlo, monospace; color: #C9CED6; white-space: pre; }
+.code { position: absolute; right: 24px; top: 64px; bottom: 64px; width: min(520px, 60%); background: rgba(255, 255, 255, 0.94); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 16px 18px; overflow: auto; font: 12px/1.5 ui-monospace, 'SFMono-Regular', Menlo, monospace; color: #1A1C20; white-space: pre; }
 
 /* ---------- credits ---------- */
-.overlay { position: fixed; inset: 0; background: rgba(11,11,13,.92); display: grid; place-items: center; z-index: 10; padding: 24px; }
+.overlay { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.94); display: grid; place-items: center; z-index: 10; padding: 24px; }
 .card { max-width: 640px; width: 100%; background: var(--graphite); border: 1px solid var(--line); border-radius: 18px; padding: 28px 30px; max-height: 90vh; overflow: auto; }
 .card h2 { font-size: 15px; margin-bottom: 4px; }
 .card h3 { font-size: 13px; color: var(--steel); font-weight: 500; margin: 18px 0 6px; }

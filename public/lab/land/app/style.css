@@ -7,8 +7,8 @@
 @font-face { font-family: 'Inter'; src: url('/fonts/v5/Inter-600.woff2') format('woff2'); font-weight: 600; font-display: block; }
 
 :root {
-  --obsidian: #0B0B0D; --graphite: #1A1C20; --graphite-2: #23262B; --line: #2C3036;
-  --shell: #E9EAEC; --spectral: #F0F0FA; --steel: #8C95A0; --purple: #7B3FF0;
+  --obsidian: #FFFFFF; --graphite: #FFFFFF; --graphite-2: #F0F0FA; --line: rgba(11, 11, 13, 0.14);
+  --shell: #0B0B0D; --spectral: #0B0B0D; --steel: #1A1C20; --purple: #6A2BDB;
   --r: 14px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,8 +38,8 @@ aside { grid-column: 1; grid-row: 2; padding: 22px 28px 18px; border-right: 1px 
 .prompt .row { display: flex; justify-content: flex-end; margin-top: 6px; }
 .btn { background: var(--shell); color: var(--obsidian); border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 600; font-size: 14px;
   cursor: pointer; transition: transform .15s ease, background .15s ease; }
-.btn:hover { background: #fff; }
-.btn.pressed { transform: scale(.96); background: #fff; }
+.btn:hover { background: #1A1C20; }
+.btn.pressed { transform: scale(.96); background: #1A1C20; }
 .examples { display: flex; flex-direction: column; gap: 6px; }
 .examples button { text-align: left; background: transparent; border: 1px solid var(--line); border-radius: 12px; padding: 7px 12px; font-size: 13px;
   color: var(--steel); cursor: pointer; line-height: 1.3; }
@@ -82,25 +82,25 @@ main { grid-column: 2; grid-row: 2; position: relative; overflow: hidden; displa
 .handle { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; pointer-events: none; }
 .handle::before { content: ''; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--shell); }
 .handle span { position: absolute; top: 50%; left: -17px; width: 34px; height: 34px; margin-top: -17px; border-radius: 50%; background: var(--shell);
-  box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+  box-shadow: 0 2px 10px rgba(11, 11, 13, 0.14); }
 .handle span::before, .handle span::after { content: ''; position: absolute; top: 12px; border: 5px solid transparent; }
 .handle span::before { left: 4px; border-right-color: var(--obsidian); }
 .handle span::after { right: 4px; border-left-color: var(--obsidian); }
-.tagb, .taga { position: absolute; top: 14px; font-size: 12px; color: var(--spectral); background: rgba(11,11,13,.72); border-radius: 999px; padding: 6px 11px;
+.tagb, .taga { position: absolute; top: 14px; font-size: 12px; color: var(--spectral); background: rgba(255, 255, 255, 0.92); border-radius: 999px; padding: 6px 11px;
   backdrop-filter: blur(6px); white-space: nowrap; }
 .tagb { left: 14px; } .taga { right: 14px; }
 .scale { position: absolute; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--spectral);
-  background: rgba(11,11,13,.72); border-radius: 999px; padding: 6px 11px; }
+  background: rgba(255, 255, 255, 0.92); border-radius: 999px; padding: 6px 11px; }
 .scale i { display: block; height: 7px; border: 1.5px solid var(--spectral); border-top: 0; width: 20cqw; flex: none; }
 .scale span { white-space: nowrap; }
 .under { width: var(--cw, 100%); display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--steel); min-height: 20px; }
 .legend { display: inline-flex; align-items: center; gap: 8px; color: var(--spectral); }
 .legend i { width: 12px; height: 12px; border-radius: 3px; background: var(--purple); }
-.legend.cloud i { background: rgba(240,240,250,.75); }
+.legend.cloud i { background: #F0F0FA; }
 .attr { color: var(--steel); }
 
 /* ---------- credits ---------- */
-.overlay-panel { position: fixed; inset: 0; background: rgba(11,11,13,.78); display: grid; place-items: center; z-index: 10; padding: 20px; }
+.overlay-panel { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.94); display: grid; place-items: center; z-index: 10; padding: 20px; }
 .overlay-panel .panel { background: var(--graphite); border: 1px solid var(--line); border-radius: 18px; max-width: 640px; width: 100%; max-height: 90vh; overflow: auto; padding: 28px 30px; }
 .overlay-panel h2 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
 .overlay-panel .big { color: var(--steel); margin-bottom: 18px; }

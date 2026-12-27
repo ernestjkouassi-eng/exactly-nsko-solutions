@@ -244,15 +244,15 @@
     const sx = w / DATA.w / RES, sz = h / DATA.h / RES
     const task = S.cur && S.cur.kind === 'go' ? S.cur : null
     if (task && task.path) {
-      mctx.strokeStyle = '#F0F0FA'; mctx.lineWidth = Math.max(1.5, w / 160); mctx.beginPath()
+      mctx.strokeStyle = '#1A1C20'; mctx.lineWidth = Math.max(1.5, w / 160); mctx.beginPath()
       task.path.pts.forEach((p, i) => (i ? mctx.lineTo(p[0] * sx, p[1] * sz) : mctx.moveTo(p[0] * sx, p[1] * sz)))
       mctx.stroke()
       const e = task.path.pts[task.path.pts.length - 1]
       mctx.beginPath(); mctx.arc(e[0] * sx, e[1] * sz, w / 40, 0, Math.PI * 2); mctx.stroke()
     }
-    mctx.fillStyle = '#F0F0FA'
+    mctx.fillStyle = '#1A1C20'
     mctx.beginPath(); mctx.arc(S.x * sx, S.z * sz, w / 55, 0, Math.PI * 2); mctx.fill()
-    mctx.strokeStyle = '#F0F0FA'; mctx.lineWidth = Math.max(1, w / 220)
+    mctx.strokeStyle = '#1A1C20'; mctx.lineWidth = Math.max(1, w / 220)
     mctx.beginPath(); mctx.moveTo(S.x * sx, S.z * sz); mctx.lineTo((S.x + Math.cos(S.yaw) * 0.6) * sx, (S.z + Math.sin(S.yaw) * 0.6) * sz); mctx.stroke()
   }
   function telemetry() {

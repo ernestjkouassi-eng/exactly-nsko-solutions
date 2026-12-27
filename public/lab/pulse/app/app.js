@@ -83,7 +83,7 @@
   /* ---------------------------------------------------------- charts */
   // chart text follows the page's type scale, so it reads at 1440x900 and at 1080x1920
   const fpx = () => Math.max(/[?&]record=1/.test(location.search) ? 10 : 14, Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize) * 0.66))
-  const COL = { line: '#E9EAEC', dim: 'rgba(233,234,236,0.22)', steel: '#8C95A0', grid: 'rgba(240,240,250,0.08)', text: '#8C95A0', hi: '#F0F0FA' }
+  const COL = { line: '#1A1C20', dim: 'rgba(26,28,32,0.22)', steel: '#8C95A0', grid: 'rgba(11,11,13,0.08)', text: '#1A1C20', hi: '#0B0B0D' }
   function prep(id) {
     const c = $(id), dpr = Math.min(2, devicePixelRatio || 1)
     const w = c.clientWidth, h = c.clientHeight
@@ -135,7 +135,7 @@
     const y = (r) => bot - (Math.log(Math.max(LO, Math.min(HI, r)) / LO) / Math.log(HI / LO)) * (bot - top)
     const x = (d) => (d / LAST) * (w - 2) + 1
     // alarm line: each measure is drawn as a share of its own alarm level
-    g.setLineDash([4, 4]); g.strokeStyle = 'rgba(240,240,250,0.35)'; g.lineWidth = 1
+    g.setLineDash([4, 4]); g.strokeStyle = 'rgba(11,11,13,0.35)'; g.lineWidth = 1
     g.beginPath(); g.moveTo(0, y(1)); g.lineTo(w, y(1)); g.stroke(); g.setLineDash([])
     g.font = `500 ${fs}px Inter`; g.fillStyle = COL.text; g.textBaseline = 'bottom'
     g.fillText('alarm level', 2, y(1) - 3)

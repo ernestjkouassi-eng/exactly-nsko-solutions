@@ -436,7 +436,7 @@
 
   function floorMaterial(mirror) {
     // matte floor: weak, broad specular so no hot spot blooms behind the panels
-    const m = new T.MeshPhysicalMaterial({ color: 0x0b0b0e, roughness: 0.92, metalness: 0.0, specularIntensity: 0.12, envMapIntensity: 0.0 })
+    const m = new T.MeshPhysicalMaterial({ color: 0xdedfe3, emissive: 0x8a8b8f, roughness: 0.92, metalness: 0.0, specularIntensity: 0.12, envMapIntensity: 0.0 })
     m.onBeforeCompile = (sh) => {
       sh.uniforms.tReflect = { value: mirror.rt.texture }
       sh.uniforms.texMat = { value: mirror.textureMatrix }
@@ -450,7 +450,7 @@
           vec3 refl = texture2D(tReflect, ruv, 1.5).rgb * 0.2;
           for (int k = 0; k < 8; k++) { float a = float(k) * 0.7853982; refl += texture2D(tReflect, ruv + vec2(cos(a), sin(a)) * 0.006, 2.0).rgb * 0.1; }
           float fres = 0.12 + 0.3 * pow(1.0 - clamp(dot(normalize(cameraPosition - vWp), vec3(0.0,1.0,0.0)), 0.0, 1.0), 3.0);
-          gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(0.05)) + min(refl, vec3(1.2)) * fres * 0.5;
+          gl_FragColor.rgb = gl_FragColor.rgb + min(refl, vec3(1.2)) * fres * 0.12;
           #include <dithering_fragment>`)
     }
     return m
@@ -458,7 +458,7 @@
 
   /* --------------------------------------------- film grade (grain) */
   const GRADE = {
-    uniforms: { tDiffuse: { value: null }, time: { value: 0 }, res: { value: new T.Vector2(1, 1) }, vig: { value: 0.42 }, grain: { value: 0.022 } },
+    uniforms: { tDiffuse: { value: null }, time: { value: 0 }, res: { value: new T.Vector2(1, 1) }, vig: { value: 0.0 }, grain: { value: 0.012 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `uniform sampler2D tDiffuse; uniform float time, vig, grain; uniform vec2 res; varying vec2 vUv;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
@@ -481,8 +481,8 @@
       this.dpr = Math.min(root.devicePixelRatio || 1, opts.maxDpr || 2)
       r.setPixelRatio(this.dpr)
       const scene = (this.scene = new T.Scene())
-      scene.background = new T.Color(C.obsidian)
-      scene.fog = new T.Fog(C.obsidian, 40, 120)
+      scene.background = new T.Color(0xf0f0fa)
+      scene.fog = new T.Fog(0xf0f0fa, 40, 120)
       const pm = new T.PMREMGenerator(r)
       scene.environment = pm.fromScene(new T.RoomEnvironment(), 0.04).texture
       scene.environmentIntensity = 0.32

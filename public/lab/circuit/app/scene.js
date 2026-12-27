@@ -38,8 +38,8 @@
     M.dashOn = purpleDash()
     M.solder = new T.MeshStandardMaterial({ color: 0xaeb2b8, roughness: 0.35, metalness: 1 })
     M.led = new T.MeshPhysicalMaterial({ color: 0xf4f5f8, roughness: 0.15, transmission: 0.3, thickness: 0.1, emissive: 0xffffff, emissiveIntensity: 0 })
-    M.mark = new T.MeshBasicMaterial({ color: 0xf0f0fa, transparent: true, opacity: 0, depthWrite: false })
-    M.scan = new T.MeshBasicMaterial({ color: 0xf0f0fa, transparent: true, opacity: 0, depthWrite: false })
+    M.mark = new T.MeshBasicMaterial({ color: 0x1a1c20, transparent: true, opacity: 0, depthWrite: false })
+    M.scan = new T.MeshBasicMaterial({ color: 0x1a1c20, transparent: true, opacity: 0, depthWrite: false })
     return M
   }
 
@@ -151,7 +151,7 @@
   class CircuitScene {
     constructor(canvas, B, opts = {}) {
       this.B = B
-      this.stage = new Stage(canvas, Object.assign({ fov: 26, key: 1.7, rim: 1.0, reflect: 0.45, shadowSize: 5, env: 0.26, bloom: 0.3, exposure: 1.0 }, opts))
+      this.stage = new Stage(canvas, Object.assign({ fov: 26, key: 1.7, rim: 1.0, reflect: 0.45, shadowSize: 5, env: 0.26, bloom: 0, exposure: 1.0 }, opts))
       this.scene = this.stage.scene
       this.camera = this.stage.camera
       this.M = materials()

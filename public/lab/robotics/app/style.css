@@ -6,8 +6,8 @@
 @font-face { font-family: 'Inter'; src: url(/fonts/v5/Inter-600.woff2) format('woff2'); font-weight: 600; font-display: block; }
 
 :root {
-  --obsidian: #0B0B0D; --graphite: #1A1C20; --shell: #E9EAEC; --spectral: #F0F0FA; --steel: #8C95A0;
-  --purple: #7B3FF0; --line: rgba(240, 240, 250, 0.12); --panel: rgba(20, 21, 25, 0.72);
+  --obsidian: #FFFFFF; --graphite: #FFFFFF; --shell: #0B0B0D; --spectral: #0B0B0D; --steel: #1A1C20;
+  --purple: #6A2BDB; --line: rgba(11, 11, 13, 0.14); --panel: rgba(255, 255, 255, 0.9);
   font-size: clamp(12px, min(1.04vw, 1.85vh), 22px);
 }
 @media (orientation: portrait) { :root { font-size: clamp(12px, min(3.1vw, 1.45vh), 30px); } }
@@ -32,12 +32,12 @@ button, input { font: inherit; color: inherit; }
 .caret { display: inline-block; width: 1px; height: 1.1em; background: var(--spectral); vertical-align: -0.18em; margin-left: 1px; }
 .typed { flex: 1; font-size: 1rem; padding: 0.55rem 0; white-space: nowrap; overflow: hidden; }
 .btn { border: 0; border-radius: 0.65rem; padding: 0.65rem 1.1rem; font-weight: 500; font-size: 0.9rem; cursor: pointer; background: var(--shell); color: var(--obsidian); white-space: nowrap; transition: transform .15s ease, background .2s ease; }
-.btn:hover { background: #fff; }
+.btn:hover { background: #1A1C20; }
 .btn:active { transform: scale(0.97); }
 .btn.ghost { background: transparent; color: var(--spectral); border: 1px solid var(--line); }
-.btn.pressed { transform: scale(0.95); background: #fff; }
+.btn.pressed { transform: scale(0.95); background: #1A1C20; }
 .chips { display: flex; gap: 0.45rem; margin-top: 0.6rem; flex-wrap: wrap; justify-content: center; }
-.chip { font-size: 0.75rem; color: var(--steel); border: 1px solid var(--line); border-radius: 99px; padding: 0.3rem 0.75rem; cursor: pointer; background: rgba(11,11,13,0.5); }
+.chip { font-size: 0.75rem; color: var(--steel); border: 1px solid var(--line); border-radius: 99px; padding: 0.3rem 0.75rem; cursor: pointer; background: rgba(255, 255, 255, 0.7); }
 .chip:hover { color: var(--spectral); }
 .notes { margin-top: 0.5rem; text-align: center; font-size: 0.75rem; color: var(--steel); min-height: 1em; }
 
@@ -57,18 +57,18 @@ button, input { font: inherit; color: inherit; }
 .step code { display: block; font-family: 'D-DIN'; font-size: 0.72rem; color: var(--steel); letter-spacing: 0.04em; margin-top: 0.1rem; }
 .step span { display: block; font-size: 0.72rem; color: var(--steel); margin-top: 0.15rem; line-height: 1.4; }
 .mapbox { position: absolute; left: 2rem; bottom: 4.4rem; width: 15rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 0.9rem 1rem 0.8rem; }
-.mapbox canvas { width: 100%; display: block; border-radius: 0.3rem; background: rgba(11,11,13,0.6); image-rendering: pixelated; }
+.mapbox canvas { width: 100%; display: block; border-radius: 0.3rem; background: rgba(255, 255, 255, 0.8); image-rendering: pixelated; }
 .mapbox .tele { font-size: 0.68rem; color: var(--steel); margin-top: 0.55rem; font-variant-numeric: tabular-nums; }
 .speedTag { position: absolute; right: 2rem; bottom: 1.9rem; font-size: 0.72rem; color: var(--steel); opacity: 0; }
 .speedTag.on { opacity: 1; }
 .simonly { position: absolute; right: 2rem; bottom: 1.9rem; font-size: 0.72rem; color: var(--steel); }
 body.record .simonly { display: none; }
 .foot { position: absolute; left: 2rem; bottom: 1.8rem; display: flex; gap: 0.7rem; align-items: center; font-size: 0.72rem; color: var(--steel); }
-.tag { border: 1px solid var(--line); border-radius: 99px; padding: 0.25rem 0.7rem; color: var(--spectral); background: rgba(11,11,13,0.55); }
+.tag { border: 1px solid var(--line); border-radius: 99px; padding: 0.25rem 0.7rem; color: var(--spectral); background: rgba(255, 255, 255, 0.75); }
 .link { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(140,149,160,0.5); }
 .clock { position: absolute; right: 2rem; bottom: 1.9rem; font-size: 0.72rem; color: var(--steel); font-variant-numeric: tabular-nums; }
 
-.credits { position: fixed; inset: 0; background: rgba(11,11,13,0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 2rem; z-index: 10; }
+.credits { position: fixed; inset: 0; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 2rem; z-index: 10; }
 .credits.on { display: flex; }
 .credits .card { max-width: 38rem; width: 100%; border: 1px solid var(--line); border-radius: 1rem; background: var(--graphite); padding: 2rem; max-height: 90vh; overflow: auto; }
 .credits h2 { font-family: 'D-DIN'; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; font-size: 1.05rem; }

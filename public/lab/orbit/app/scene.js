@@ -419,8 +419,8 @@
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFShadowMap
     scene = new THREE.Scene()
-    scene.background = new THREE.Color(OBSIDIAN)
-    scene.fog = new THREE.FogExp2(OBSIDIAN, 0.028)
+    scene.background = new THREE.Color(0xf0f0fa)
+    scene.fog = new THREE.FogExp2(0xf0f0fa, 0.028)
     const pm = new THREE.PMREMGenerator(renderer)
     scene.environment = pm.fromScene(new THREE.RoomEnvironment(), 0.04).texture
     scene.environmentIntensity = 0.12

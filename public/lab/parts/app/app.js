@@ -33,7 +33,7 @@ renderer.shadowMap.type = THREE.PCFShadowMap;   // r188: PCFSoftShadowMap was re
 renderer.localClippingEnabled = true;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b0b0d);
+scene.background = new THREE.Color(0xf0f0fa);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
@@ -57,7 +57,7 @@ const rim = new THREE.DirectionalLight(0xdfe6ff, 1.1);
 scene.add(rim);
 
 // floor: a dark disc that takes the shadow, and a fine 10 mm grid that fades out
-const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshStandardMaterial({ color: 0x121316, roughness: 0.95 }));
+const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshStandardMaterial({ color: 0xdedfe3, roughness: 0.95 }));
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 floor.position.y = -0.15;   // just under the part, so the part's underside never fights the floor
@@ -122,7 +122,7 @@ async function showPart(part) {
   floor.scale.setScalar(r * 6);
   if (grid) scene.remove(grid);
   const span = Math.ceil((r * 5) / 10) * 10 * 2;
-  grid = new THREE.GridHelper(span, span / 10, 0x2a2e34, 0x1d2025);
+  grid = new THREE.GridHelper(span, span / 10, 0xaeb4bc, 0xc8ccd2);
   grid.position.y = -0.1;
   grid.material.transparent = true; grid.material.opacity = 0.55;
   scene.add(grid);
@@ -131,7 +131,7 @@ async function showPart(part) {
   const s = key.shadow.camera; s.left = s.bottom = -r * 2; s.right = s.top = r * 2; s.near = 1; s.far = r * 10; s.updateProjectionMatrix();
   rim.position.set(r * 2, r * 1.5, -r * 3);
   const dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * (RECORD ? 0.88 : 1.0);
-  scene.fog = new THREE.Fog(0x0b0b0d, dist * 1.1, dist * 2.6);
+  scene.fog = new THREE.Fog(0xf0f0fa, dist * 1.1, dist * 2.6);
   controls.target.set(0, size.y * 0.42, 0);
   camera.position.set(dist * 0.72, dist * 0.42, dist * 0.62);
   camera.near = dist / 50; camera.far = dist * 20; camera.updateProjectionMatrix();

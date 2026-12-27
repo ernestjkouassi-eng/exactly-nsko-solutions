@@ -31,7 +31,7 @@ body:not(.record) #ui button.link { color: #1A1C20; background: rgba(255, 255, 2
 body:not(.record) #land-panel { bottom: max(136px, var(--land-bottom, 136px)); background: rgba(255, 255, 255, 0.96);
   border-color: rgba(11, 11, 13, 0.12); box-shadow: 0 12px 32px rgba(11, 11, 13, 0.12); }
 body:not(.record) #land-panel .land-head { border-bottom-color: rgba(11, 11, 13, 0.1); }
-body:not(.record) #land-panel .land-chip { font-size: 14px; color: #4F5660; border-color: rgba(11, 11, 13, 0.18); padding: 4px 10px; white-space: nowrap; }
+body:not(.record) #land-panel .land-chip { font-size: 14px; color: #1A1C20; border-color: rgba(11, 11, 13, 0.18); padding: 4px 10px; white-space: nowrap; }
 body:not(.record) #land-panel .land-head .wordmark { font-size: 16px; letter-spacing: 0.2em; white-space: nowrap; }
 body:not(.record) #land-panel .land-close { color: #1A1C20; font-size: 26px; min-width: 40px; min-height: 40px; }
 body:not(.record) #credits { background: rgba(236, 237, 241, 0.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }

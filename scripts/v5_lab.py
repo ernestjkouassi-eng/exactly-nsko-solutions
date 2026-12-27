@@ -79,6 +79,151 @@ BUILD_PAINTS = {
 BUILD_HEX = {'c86f4c': '6b7480', '8f4a2e': '858d96', 'b8852f': '7a8259', 'f0c3a0': 'dfe3e6', 'c0594f': '8e8299'}
 
 
+# ---------- the light look (Ernest, 26 Dec 2026: "not dark give me the apple website feel ... pearl white or glass
+# white"; "The videos too shouldnt feel dark"). Each demo was drawn dark; its copy on the site is turned light here:
+#   - CSS: the demo's palette is swapped (pages and cards white, glass panels white, text Obsidian, secondary text
+#     Graphite, the one purple #6A2BDB), and every hard-coded dark backing becomes white glass, every light line or
+#     light text becomes dark (light_css below);
+#   - the 3D scenes: a pearl background and fog, light rooms and floors, dark lines where they were white
+#     (LIGHT_JS: exact text swaps per file, each checked so a demo update cannot silently skip one);
+#   - the N in each header is the black N; /lab/light.css (site-src/v5/lab-light.css) is linked last.
+LIGHT_VARS = {
+    '--obsidian': '#FFFFFF', '--graphite': '#FFFFFF', '--graphite-2': '#F0F0FA', '--shell': '#0B0B0D',
+    '--spectral': '#0B0B0D', '--steel': '#1A1C20', '--purple': '#6A2BDB', '--line': 'rgba(11, 11, 13, 0.14)',
+    '--panel': 'rgba(255, 255, 255, 0.9)',
+}
+PEARL = 0xF0F0FA   # Spectral: the 3D scenes' background, the light surround
+
+
+def _hex(h):
+    h = h.lstrip('#')
+    if len(h) == 3:
+        h = ''.join(c * 2 for c in h)
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def light_css(t):
+    """Turn one dark demo stylesheet light (see LIGHT_VARS)."""
+    def rgba(m):
+        r, g, b = (int(m.group(i)) for i in (1, 2, 3))
+        a = float(m.group(4)) if m.group(4) else 1.0
+        if max(r, g, b) <= 48:                       # a dark backing or scrim -> white glass (black shadows -> soft)
+            if (r, g, b) == (0, 0, 0) and a < 0.5:
+                return f'rgba(11, 11, 13, {a * 0.4:.3g})'
+            return f'rgba(255, 255, 255, {a if a < 0.4 else min(0.94, a + 0.2):.3g})'
+        if min(r, g, b) >= 190:                      # light text or a light line -> dark
+            return '#1A1C20' if a >= 0.5 else f'rgba(11, 11, 13, {a:.3g})'
+        return m.group(0)
+    t = re.sub(r'rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)', rgba, t)
+
+    def hexc(m):
+        s = m.group(0)
+        if len(s) == 9:                              # #RRGGBBAA (minified CSS): treated like rgba()
+            r, g, b = _hex(s[:7]); a = int(s[7:], 16) / 255
+            return rgba(re.match(r'(\d+),(\d+),(\d+),([\d.]+)', f'{r},{g},{b},{a:.3f}'))
+        r, g, b = _hex(s)
+        if s.lower() in ('#7b3ff0',):
+            return '#6A2BDB'
+        if max(r, g, b) <= 0x30:                     # dark surfaces -> white (Graphite cards -> Spectral)
+            return '#F0F0FA' if (r, g, b) == (0x1A, 0x1C, 0x20) else '#FFFFFF'
+        if min(r, g, b) >= 0xA8:                     # light text, light fills, white hovers -> dark
+            return '#0B0B0D' if min(r, g, b) >= 0xEC and s.lower() not in ('#fff', '#ffffff') else '#1A1C20'
+        if s.lower() == '#8c95a0':                   # Steel text fails on white: Graphite
+            return '#1A1C20'
+        return s
+    # hex colours outside the swapped custom properties
+    out = []
+    for line in t.split('\n'):
+        out.append(re.sub(r'#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b', hexc, line))
+    t = '\n'.join(out)
+    # last, the demo's own palette (set after the colour passes, so they cannot flip it back)
+    for k, v in LIGHT_VARS.items():
+        t = re.sub(r'(?<![\w-])' + re.escape(k) + r'\s*:\s*[^;}]+', f'{k}: {v}', t)
+    return t
+
+
+def lighten(key, dst):
+    for f in dst.rglob('*.css'):
+        if 'vendor' in f.parts:
+            continue
+        f.write_text(light_css(f.read_text(encoding='utf-8')), encoding='utf-8')
+    for rel, swaps in LIGHT_JS.get(key, {}).items():
+        files = sorted(dst.glob(rel))
+        assert files, f'{key}/{rel}: no such file'
+        texts = {f: f.read_text(encoding='utf-8') for f in files}
+        for old, new in swaps:
+            assert any(old in t for t in texts.values()), f'{key}/{rel}: light look swap not found: {old[:60]!r}'
+            texts = {f: t.replace(old, new) for f, t in texts.items()}
+        for f, t in texts.items():
+            f.write_text(t, encoding='utf-8')
+    if (dst / 'logo/nsko-n.svg').exists():
+        shutil.copy2(pathlib.Path('/home/user/nsko/nsko-solutions/films/logo/nsko-n-black.svg'), dst / 'logo/nsko-n.svg')
+    idx = dst / 'index.html'
+    h = idx.read_text()
+    h = re.sub(r'<meta name="color-scheme"[^>]*>\s*', '', h)
+    if '/lab/light.css' not in h:
+        h = h.replace('</head>', '<meta name="color-scheme" content="light">\n<link rel="stylesheet" href="/lab/light.css">\n</head>', 1)
+    idx.write_text(h)
+
+
+# per-demo swaps in the 3D scenes and canvas drawings (old text, new text)
+_P = '0xf0f0fa'
+LIGHT_JS = {
+    # a white room: light walls and a pale polished floor; the route and the goal ring in Graphite; no vignette
+    'robotics': {'room.js': [('scene.background = new T.Color(0x0b0b0d)', f'scene.background = new T.Color({_P})'),
+                             ('scene.fog = new T.Fog(0x0b0b0d, 18, 60)', f'scene.fog = new T.Fog({_P}, 18, 60)'),
+                             ('noise(x, w, h, 128, 14, 90), [3, 2], true)', 'noise(x, w, h, 222, 10, 90), [3, 2], true)'),
+                             ('color: 0x45474d, map: concreteCol()', 'color: 0xf2f2f5, emissive: 0x9fa0a4, map: concreteCol()'),
+                             ('gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(0.22)) + min(refl, vec3(0.6)) * fres * 0.55;',
+                              'gl_FragColor.rgb = gl_FragColor.rgb + min(refl, vec3(0.6)) * fres * 0.15;'),
+                             ('wall: new T.MeshStandardMaterial({ color: 0x2a2c31', 'wall: new T.MeshStandardMaterial({ color: 0xe9eaec'),
+                             ('wallTop: new T.MeshStandardMaterial({ color: 0x3a3d43', 'wallTop: new T.MeshStandardMaterial({ color: 0xdcdde0'),
+                             ('line: ribbonMaterial(0xf0f0fa, 0.95)', 'line: ribbonMaterial(0x1a1c20, 0.95)'),
+                             ('new T.RingGeometry(0.2, 0.235, 64), new T.MeshBasicMaterial({ color: 0xf0f0fa', 'new T.RingGeometry(0.2, 0.235, 64), new T.MeshBasicMaterial({ color: 0x1a1c20'),
+                             ("vig: { value: 0.4 }, grain: { value: 0.018 }", "vig: { value: 0.0 }, grain: { value: 0.012 }")],
+                 'app.js': [("mctx.strokeStyle = '#F0F0FA'; mctx.lineWidth = Math.max(1.5", "mctx.strokeStyle = '#1A1C20'; mctx.lineWidth = Math.max(1.5"),
+                            ("mctx.fillStyle = '#F0F0FA'", "mctx.fillStyle = '#1A1C20'"),
+                            ("mctx.strokeStyle = '#F0F0FA'; mctx.lineWidth = Math.max(1, w / 220)", "mctx.strokeStyle = '#1A1C20'; mctx.lineWidth = Math.max(1, w / 220)")]},
+    # a pale satin floor (the dark-only clamp on its colour taken off); no vignette
+    'factory': {'scene.js': [('background = new T.Color(C.obsidian)', f'background = new T.Color({_P})'),
+                             ('Fog(C.obsidian, 40, 120)', f'Fog({_P}, 40, 120)'),
+                             ('MeshPhysicalMaterial({ color: 0x0b0b0e, roughness: 0.92', 'MeshPhysicalMaterial({ color: 0xdedfe3, emissive: 0x8a8b8f, roughness: 0.92'),
+                             ('gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(0.05)) + min(refl, vec3(1.2)) * fres * 0.5;',
+                              'gl_FragColor.rgb = gl_FragColor.rgb + min(refl, vec3(1.2)) * fres * 0.12;'),
+                             ("vig: { value: 0.42 }, grain: { value: 0.022 }", "vig: { value: 0.0 }, grain: { value: 0.012 }")]},
+    'parts': {'app.js': [('background = new THREE.Color(0x0b0b0d)', f'background = new THREE.Color({_P})'),
+                         ('Fog(0x0b0b0d, dist * 1.1, dist * 2.6)', f'Fog({_P}, dist * 1.1, dist * 2.6)'),
+                         ('MeshStandardMaterial({ color: 0x121316, roughness: 0.95 })', 'MeshStandardMaterial({ color: 0xdedfe3, roughness: 0.95 })'),
+                         ('GridHelper(span, span / 10, 0x2a2e34, 0x1d2025)', 'GridHelper(span, span / 10, 0xaeb4bc, 0xc8ccd2)')]},
+    'scan': {'scene.js': [('setClearColor(0x0b0b0d, 1)', f'setClearColor({_P}, 1)')]},
+    'pulse': {'stage.js': [('background = new T.Color(C.obsidian)', f'background = new T.Color({_P})'),
+                           ('Fog(C.obsidian, opts.fogNear', f'Fog({_P}, opts.fogNear'),
+                           ('MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.46', 'MeshStandardMaterial({ color: 0xdedfe3, emissive: 0xb4b5b9, roughness: 0.46'),
+                           ('gl_FragColor.rgb += refl * fres * ${strength.toFixed(2)};', 'gl_FragColor.rgb += refl * fres * ${(strength * 0.25).toFixed(2)};'),
+                           ("vig: { value: 0.4 }, grain: { value: 0.02 }", "vig: { value: 0.0 }, grain: { value: 0.012 }")],
+              # the charts are drawn on a white card now: dark lines and labels
+              'app.js': [("const COL = { line: '#E9EAEC', dim: 'rgba(233,234,236,0.22)', steel: '#8C95A0', grid: 'rgba(240,240,250,0.08)', text: '#8C95A0', hi: '#F0F0FA' }",
+                          "const COL = { line: '#1A1C20', dim: 'rgba(26,28,32,0.22)', steel: '#8C95A0', grid: 'rgba(11,11,13,0.08)', text: '#1A1C20', hi: '#0B0B0D' }"),
+                         ("g.strokeStyle = 'rgba(240,240,250,0.35)'", "g.strokeStyle = 'rgba(11,11,13,0.35)'")],
+              'scene.js': [('M.ring = new T.MeshBasicMaterial({ color: 0xf0f0fa', 'M.ring = new T.MeshBasicMaterial({ color: 0x1a1c20'),
+                           ('M.mark = new T.MeshBasicMaterial({ color: 0xf0f0fa', 'M.mark = new T.MeshBasicMaterial({ color: 0x1a1c20')]},
+    'circuit': {'stage.js': [('background = new T.Color(C.obsidian)', f'background = new T.Color({_P})'),
+                             ('Fog(C.obsidian, opts.fogNear', f'Fog({_P}, opts.fogNear'),
+                             ('MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.46', 'MeshStandardMaterial({ color: 0xdedfe3, emissive: 0xb4b5b9, roughness: 0.46'),
+                             ('gl_FragColor.rgb += refl * fres * ${strength.toFixed(2)};', 'gl_FragColor.rgb += refl * fres * ${(strength * 0.25).toFixed(2)};'),
+                             ("vig: { value: 0.4 }, grain: { value: 0.02 }", "vig: { value: 0.0 }, grain: { value: 0.012 }")],
+                'scene.js': [('bloom: 0.3, exposure: 1.0 }', 'bloom: 0, exposure: 1.0 }'),   # no bloom haze on a light scene
+                             ('M.mark = new T.MeshBasicMaterial({ color: 0xf0f0fa', 'M.mark = new T.MeshBasicMaterial({ color: 0x1a1c20'),
+                             ('M.scan = new T.MeshBasicMaterial({ color: 0xf0f0fa', 'M.scan = new T.MeshBasicMaterial({ color: 0x1a1c20')]},
+    # Build (a bundled app): its viewer lighting preset
+    'build': {'assets/index-*.js': [('lighting:{background:`#0B0B0D`,backgroundSky:null,ground:`#141519`',
+                                     'lighting:{background:`#F0F0FA`,backgroundSky:null,ground:`#DEDFE3`'),
+                                    ('hemi:{sky:`#F0F0FA`,ground:`#1A1C20`,intensity:.5}', 'hemi:{sky:`#F0F0FA`,ground:`#C9CCD1`,intensity:.5}')]},
+    'orbit': {'scene.js': [('background = new THREE.Color(OBSIDIAN)', f'background = new THREE.Color({_P})'),
+                           ('FogExp2(OBSIDIAN, 0.028)', f'FogExp2({_P}, 0.028)')]},
+}
+
+
 def rewrite(p):
     t = p.read_text(encoding='utf-8')
     t2 = re.sub(r"(?:\.\.?/)*fonts/(D-DIN-Bold|D-DIN|Inter-300|Inter-400|Inter-500|Inter-600)\.ttf",
@@ -214,6 +359,7 @@ def copy_demo(key):
         run.write_text(t)
         missing = [m for m in re.findall(r'data/[\w-]+\.(?:png|webp)', t + (dst / 'app.js').read_text()) if not (dst / m).exists()]
         assert not missing, f'land: missing {missing}'
+    lighten(key, dst)
     check_brand(key, dst, name)
     size = sum(p.stat().st_size for p in dst.rglob('*') if p.is_file())
     big = [p for p in dst.rglob('*.png') if p.stat().st_size > 500 * 1024]
@@ -308,6 +454,10 @@ def serve(root):
     return httpd
 
 
+# the light point cloud of Scan is fine grain that costs bits: a lighter encode keeps its clip near 250 KB
+CRF = {'scan': '33'}
+
+
 def previews():
     httpd = serve(PUB)
     base = f'http://127.0.0.1:{httpd.server_address[1]}'
@@ -328,7 +478,7 @@ def previews():
             print('no clip for', key); continue
         mp4 = MEDIA / f'{key}-loop.mp4'
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '12', '-i', str(tmp / key / 'f_%03d.png'),
-                        '-vf', 'scale=480:270:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '28',
+                        '-vf', 'scale=480:270:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', CRF.get(key, '28'),
                         '-profile:v', 'main', '-movflags', '+faststart', '-an', str(mp4)], check=True)
         poster = MEDIA / f'{key}-loop.webp'
         Image.open(frames[36]).convert('RGB').resize((480, 270), Image.LANCZOS).save(poster, 'WEBP', quality=72, method=6)
@@ -523,21 +673,21 @@ FIT_JS = r"""// NSKO Lab demos: phone layout and contrast, on top of /lab/readab
 """
 
 FIT_CSS = """/* NSKO Lab demos: phone layout and contrast (scripts/v5_lab.py). Acts only when fit.js has set html[data-live]. */
-[data-live] .fit-credits { color: #E9EAEC !important; background: #0B0B0D !important; border-radius: 999px !important;
+[data-live] .fit-credits { color: #0B0B0D !important; background: #FFFFFF !important; border: 1px solid rgba(11, 11, 13, 0.14) !important; border-radius: 999px !important;
   padding: 4px 12px !important; text-decoration: underline !important; text-underline-offset: 3px; opacity: 1 !important; }
-[data-live] .fit-chip { background: #0B0B0D !important; color: #F0F0FA !important; opacity: 1 !important; }
+[data-live] .fit-chip { background: #FFFFFF !important; color: #0B0B0D !important; opacity: 1 !important; border-color: rgba(11, 11, 13, 0.14) !important; }
 /* the product name in every demo's header (and loading screen) is a short label: never under 14px (it was 1.05rem,
    13.9px on a 390px phone in Circuit and Pulse) */
 html[data-lab][data-live] .brand .name, html[data-lab][data-live] .loading .name { font-size: max(14px, 1.05rem); }
 /* Build: Credits is a button now (keyboard users reach it): same look as before, with a clear focus ring */
 html[data-lab="build"] .foot button.link { font: inherit; line-height: inherit; }
 html[data-lab="build"] .foot button.link:focus-visible, html[data-lab="build"] .credits .close:focus-visible,
-html[data-lab="build"] .credits dd a:focus-visible { outline: 2px solid #F0F0FA; outline-offset: 2px; }
-/* Build: the licence notices file is a link in Credits (the browser's blue would fail on Graphite) */
-html[data-lab="build"][data-live] .credits dd a { color: #F0F0FA; text-decoration: underline; text-underline-offset: 3px;
-  text-decoration-color: rgba(240, 240, 250, 0.6); overflow-wrap: anywhere; }
+html[data-lab="build"] .credits dd a:focus-visible { outline: 2px solid #0B0B0D; outline-offset: 2px; }
+/* Build: the licence notices file is a link in Credits (Obsidian, underlined) */
+html[data-lab="build"][data-live] .credits dd a { color: #0B0B0D; text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: rgba(11, 11, 13, 0.5); overflow-wrap: anywhere; }
 /* Factory: the Bottleneck tag drawn after the machine name */
-html[data-lab="factory"][data-live] .lab.bn::before { font-size: max(14px, 0.875rem); color: #F0F0FA; }
+html[data-lab="factory"][data-live] .lab.bn::before { font-size: max(14px, 0.875rem); color: #0B0B0D; }
 /* Factory, wide screens: at 16px the line under the name ran under the prompt box, so it sits on its own row
    under the name. The clock (Simulated day 1, 07:30) sat across the foot of the taller Your line panel: it moves
    to the top right, level with the prompt, over the panel; on narrow landscape screens it stays at the foot and
@@ -564,9 +714,9 @@ html[data-lab="breach"][data-live] #label { font-size: 16px !important; }
    title starts at the same place and none runs under a pill */
 html[data-lab="breach"][data-live] .fd { grid-template-columns: minmax(84px, max-content) minmax(0, 1fr); }
 /* Breach, phones: the Before and After labels over the code (pseudo-element text, so readable.js cannot see it) */
-html[data-lab="breach"][data-live] .cols pre::before { font-size: 14px !important; color: #C9CDD3; }
+html[data-lab="breach"][data-live] .cols pre::before { font-size: 14px !important; color: #1A1C20; }
 /* Build: room names on the floor plan were white with a thin outline, unreadable on the light floor */
-html[data-lab="build"][data-live] [id^="zone_"][id$="-label"] > div:first-child { color: #F0F0FA !important; background: #0B0B0D;
+html[data-lab="build"][data-live] [id^="zone_"][id$="-label"] > div:first-child { color: #0B0B0D !important; background: #FFFFFF;
   text-shadow: none !important; padding: 2px 8px; border-radius: 6px; }
 /* Factory, narrow phones: the two buttons wrap instead of running off the edge */
 @media (max-width: 380px) {
@@ -584,8 +734,8 @@ html[data-lab="build"][data-live] [id^="zone_"][id$="-label"] > div:first-child 
 }
 /* Orbit: the mission log sat straight on the light moon surface; each line gets a solid backing */
 html[data-lab="orbit"][data-live] .log .ln { grid-template-columns: auto 1fr; justify-self: start; width: fit-content; max-width: 100%;
-  padding: 4px 10px; border-radius: 8px; background: rgba(11, 11, 13, 0.92); }
-html[data-lab="orbit"][data-live] .log .ln b { color: #C9CDD3; }
+  padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.94); }
+html[data-lab="orbit"][data-live] .log .ln b { color: #1A1C20; }
 /* Orbit status bar on phones: each cell is as wide as its words, so 'Open, 150 min' stays inside its cell at 360px;
    the names are short labels at 14px on one line and every value is 16px ('0 / 6' was 14px) */
 html[data-lab="orbit"][data-live] .status .st .v { font-size: 16px !important; }
@@ -601,25 +751,26 @@ html[data-lab="orbit"][data-live] .card-r .nm { white-space: nowrap; }
 /* Orbit: a rover letter that would cover a target name moves beside it (fit.js), or hides while nothing is free */
 html[data-lab="orbit"][data-live] .lbl.rover[data-fit-hide] { visibility: hidden; }
 /* Orbit: the rover letters (A, B, C) were Shell on a clear background, straight on the light moon or the white rover
-   body (3.3-4.1:1). Each sits on a solid Obsidian pill now, in Spectral, like Scan's rack labels */
+   body (3.3-4.1:1). Each sits on a solid Obsidian pill, in Spectral, like Scan's rack labels (a dark pill reads on
+   the light moon and on the white rover body alike) */
 html[data-lab="orbit"][data-live] .lbl.rover { background-color: #0B0B0D !important; color: #F0F0FA !important;
   padding: 1px 6px; border-radius: 6px; border: 1px solid rgba(240, 240, 250, 0.35); line-height: 1.3; }
 /* Scan: the rack names (R1-R5) and the other scene labels sat in Steel straight on the grey point cloud (2.0-2.8:1).
-   Each label sits on a solid Obsidian pill now, its name in Spectral, the line under it in Shell grey */
-html[data-lab="scan"][data-live] .lab { background-color: #0B0B0D !important; color: #C9CDD3 !important; padding: 3px 10px;
-  border-radius: 8px; line-height: 1.35; }
-html[data-lab="scan"][data-live] .lab b, html[data-lab="scan"][data-live] .lab.id b { color: #F0F0FA !important; font-weight: 700; }
-/* Scan: the suggestion chips were Steel on half-clear Obsidian (3.3:1 over the racks); solid Obsidian, Shell text */
-html[data-lab="scan"][data-live] .chip { background-color: #0B0B0D !important; color: #E9EAEC !important; border-color: rgba(140, 149, 160, 0.55) !important; }
-html[data-lab="scan"][data-live] .chip:hover { color: #F0F0FA !important; border-color: #F0F0FA !important; }
+   Each label sits on a solid white pill with a hairline (the light look), its name in Obsidian, the line under it in Graphite */
+html[data-lab="scan"][data-live] .lab { background-color: #FFFFFF !important; color: #1A1C20 !important; padding: 3px 10px;
+  border-radius: 8px; line-height: 1.35; border: 1px solid rgba(11, 11, 13, 0.14); }
+html[data-lab="scan"][data-live] .lab b, html[data-lab="scan"][data-live] .lab.id b { color: #0B0B0D !important; font-weight: 700; }
+/* Scan: the suggestion chips: solid white, Obsidian text, a hairline */
+html[data-lab="scan"][data-live] .chip { background-color: #FFFFFF !important; color: #0B0B0D !important; border-color: rgba(11, 11, 13, 0.18) !important; }
+html[data-lab="scan"][data-live] .chip:hover { color: #0B0B0D !important; border-color: #0B0B0D !important; }
 /* Pulse: room for 14px chart labels; on phones the panel scrolls rather than squashing the charts */
 html[data-lab="pulse"][data-live] #cTrend { min-height: 84px; }
 @media (orientation: portrait) { html[data-lab="pulse"][data-live] .panel > * { flex-shrink: 0; } }
 /* Land in a narrow panel (inside Vigie, or a phone): before and after tags each keep to their own half */
 @media (max-width: 600px) {
   html[data-lab="land"][data-live] .tagb, html[data-lab="land"][data-live] .taga { max-width: calc(50% - 22px); white-space: normal;
-    line-height: 1.3; border-radius: 12px; background: rgba(11, 11, 13, 0.9); }
-  html[data-lab="land"][data-live] .scale { background: rgba(11, 11, 13, 0.9); }
+    line-height: 1.3; border-radius: 12px; background: rgba(255, 255, 255, 0.94); }
+  html[data-lab="land"][data-live] .scale { background: rgba(255, 255, 255, 0.94); }
   html[data-lab="land"][data-live] .prov { white-space: normal; max-width: 100%; }
   html[data-lab="land"][data-live] body.embed .warn { font-size: 16px; }
 }
@@ -630,6 +781,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     shutil.copy2(R / 'site-src/v5/lab-readable.js', OUT / 'readable.js')
     shutil.copy2(R / 'site-src/v5/lab-readable.css', OUT / 'readable.css')
+    shutil.copy2(R / 'site-src/v5/lab-light.css', OUT / 'light.css')
     (OUT / 'fit.js').write_text(FIT_JS)
     (OUT / 'fit.css').write_text(FIT_CSS)
     for key in KEYS:
