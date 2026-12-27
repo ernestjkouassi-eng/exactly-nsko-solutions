@@ -21,6 +21,9 @@ Rules, so the site always works and never shows a black screen:
     killed mid-render or a camera inside a wall); near-black frames count as not rendered, except once a shape is
     complete (every frame, or both neighbours of every frame, on disk): then the dark is deliberate (the hall goes
     dark behind the door until its strip lights come on, frames ~229-261) and is kept;
+  - a single dropout is never kept: a frame far darker than BOTH rendered neighbours (under DIP x the darker one,
+    neighbours bright) is a bad render (walk_h f_0849 came out black between two bright frames, 27 Dec), so it is
+    left out and blended over like a missing frame. A real lights-off run is several dark frames, never one;
   - a stop whose hold (arrive..leave) is not at least 90 % covered by usable frames shows its review still over
     the whole hold, so a half-rendered stop never flickers between a still and frames;
   - every other missing frame cross-fades between the nearest source before it and the nearest after it;
@@ -43,6 +46,7 @@ PLAN = pathlib.Path('/home/user/nsko/nsko-solutions/films/blender/warehouse/walk
 OUT = R / 'public/media/v5'
 CACHE = pathlib.Path('/var/tmp/nskofilms/site_cache/walk_luma.json')   # brightness per source frame (path -> [mtime, mean])
 DARK = 3.0                               # mean brightness (0..255) under which a frame counts as unrendered
+DIP, DIP_NEIGHBOUR = 0.4, 40.0           # dropout: under DIP x the darker rendered neighbour, both neighbours >= 40
 # placeholder still per stop, best first (the sharper 1280 still where one exists)
 STOP_STILL = {1: ['ext_door_half_still.png', 'stop_1_door.png'], 2: ['hall_half_lights_still.png', 'stop_2_floor.png'],
               3: ['stop_3_vigie_still.png', 'stop_3_vigie.png'], 4: ['stop_4_lagune_still.png', 'stop_4_lagune.png'],
@@ -95,6 +99,18 @@ def usable_frames(d, cache):
         f = int(p.stem[2:])
         (dark.append(f) if cache[key][1] < DARK else ok.add(f))
     return ok, dark
+
+
+def dropouts(d, ok, cache):
+    """Single bad frames: far darker than the rendered frame before AND after (both of them bright)."""
+    luma = {int(pathlib.Path(k).stem[2:]): v[1] for k, v in cache.items()
+            if pathlib.Path(k).parent == d and int(pathlib.Path(k).stem[2:]) in ok}
+    fs, out = sorted(luma), []
+    for i in range(1, len(fs) - 1):
+        lo = min(luma[fs[i - 1]], luma[fs[i + 1]])
+        if lo >= DIP_NEIGHBOUR and luma[fs[i]] < DIP * lo:
+            out.append(fs[i])
+    return out
 
 
 def complete(ok, dark, total):
@@ -242,6 +258,9 @@ def main():
         real_h, dark_h = real_h | set(dark_h), []
     if whole_v:
         real_v, dark_v = real_v | set(dark_v), []
+    # single dropouts (bad renders) are left out after the complete check: they are on disk, just unusable
+    drop_h, drop_v = dropouts(SRC / 'walk_h', real_h, cache), dropouts(SRC / 'walk_v', real_v, cache)
+    real_h -= set(drop_h); real_v -= set(drop_v)
 
     src_h, still_h = plan_sources(total, stops, real_h)
     spec_h = spec_for(total, src_h)
@@ -270,7 +289,7 @@ def main():
     for f, (ka, kb, t) in enumerate(spec_h, start=1):
         frames_h.append(entry(use_h(ka), use_h(kb) if kb else -1, t, zoom_of(ka, f, stops), zoom_of(kb, f, stops) if kb else 1.0))
     manifest['sets']['h'] = {'dir': '/media/v5/walk_h/', 'aspect': 16 / 9, 'files': files_h, 'frames': frames_h,
-                             'rendered': len(real_h), 'complete': whole_h, 'dark_ignored': len(dark_h), 'placeholder_stops': still_h}
+                             'rendered': len(real_h), 'complete': whole_h, 'dark_ignored': len(dark_h), 'dropouts': drop_h, 'placeholder_stops': still_h}
 
     # phone set (same timeline): real portrait frame > portrait still of that stop > centre crop of the desktop source
     src_v, still_v = plan_sources(total, stops, real_v)
@@ -309,7 +328,7 @@ def main():
             ka, kb, t = ('f', f), None, 0.0
         frames_v.append(entry(use_v(ka), use_v(kb) if kb else -1, t, zoom_of(ka, f, stops), zoom_of(kb, f, stops) if kb else 1.0))
     manifest['sets']['v'] = {'dir': '/media/v5/walk_v/', 'aspect': 9 / 16, 'files': files_v, 'frames': frames_v,
-                             'rendered': len(real_v), 'complete': whole_v, 'dark_ignored': len(dark_v), 'crops': len(crops),
+                             'rendered': len(real_v), 'complete': whole_v, 'dark_ignored': len(dark_v), 'dropouts': drop_v, 'crops': len(crops),
                              'placeholder_stops': still_v if spec_v else still_h,
                              'note': 'real portrait frames' if len(real_v) >= total * 0.5 and not crops
                              else f'{len(real_v)} real portrait frames; {len(crops)} files are centre crops of the desktop walk (soft)'}
@@ -332,6 +351,7 @@ def main():
     (OUT / 'walk.json').write_text(json.dumps(manifest, separators=(',', ':')))
     size = lambda sub: sum(p.stat().st_size for p in (OUT / sub).glob('*.webp'))
     print('complete renders (dark frames kept):', {'h': whole_h, 'v': whole_v}, '| rep frames', [s['rep'] for s in manifest['stops']])
+    print('single dropouts left out (bad renders):', {'h': drop_h, 'v': drop_v})
     print(f"walk_h: {len(real_h)}/{total} usable ({len(dark_h)} near-black ignored), {len(files_h)} files, {size('walk_h') / 1e6:.1f} MB; still stops {still_h}")
     print(f"walk_v: {len(real_v)}/{total} usable ({len(dark_v)} near-black ignored), {len(files_v)} files ({len(crops)} crops), {size('walk_v') / 1e6:.1f} MB")
     print(f'encoded {made}, removed {removed}; manifest {OUT / "walk.json"}')
