@@ -291,6 +291,9 @@
     if (el && el.classList.contains('stop')) requestAnimationFrame(() => jump(el));
   }
   layout(); resize();
+  // a hash typed or pasted on the open page (no reload): the browser's own jump lands 72px before the stop's hold,
+  // where its words are still hidden (QA white walk, reduced motion: #nightjar showed the film with no words)
+  addEventListener('hashchange', arriveFromHash);
   addEventListener('resize', () => { layout(); resize(); const nv = M && pick(); if (M && nv !== set) { set = nv; imgs.clear(); inflight = 0; indexFiles(); resize(); shown = -1; planLoads(true); } });
   addEventListener('load', layout);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
