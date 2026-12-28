@@ -5,7 +5,7 @@ import {hqApi, briefStore} from './hq/api.js';
 import {hqPage} from './hq/page.js';
 import {intake} from './intake.js';
 import {isPreview, previewGate} from './preview-gate.js';
-import {isKairos, kairosGate} from './kairos-gate.js';
+import {isKairos, kairos} from './kairos.js';
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), {status: s, headers: {'content-type': 'application/json', 'cache-control': 'no-store'}});
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -60,8 +60,8 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const p = url.pathname;
+    if (isKairos(p, url.hostname)) return kairos(req, env, url);          // houseofkairoslondon.com, a site of its own
     if (isPreview(p)) return previewGate(req, env, url);                  // private, invite-only demo
-    if (isKairos(p)) return kairosGate(req, env, url);                    // House of Kairos, private until its owner opens it
     if (p === '/api/contact') return contact(req, env);
     if (p === '/api/brief') return intake(req, env, 'brief');
     if (p === '/api/portfolio') return intake(req, env, 'portfolio');
