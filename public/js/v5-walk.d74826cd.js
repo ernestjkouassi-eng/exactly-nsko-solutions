@@ -6,6 +6,8 @@
 // sensitive enough, takes long to load and go to the next step"): the stops sit closer together, one short swipe
 // (40 px or a flick) walks you to the next stop or back, a Prev / Next pill does the same, and the film plays each
 // leg at a steady pace from a lighter frame set ('p', 540 px), loading only the legs around you.
+// QA round 2 (28 Dec 2026): a swipe during a glide walks one stop further (it no longer restarts the same glide);
+// in the rooms (6-8) every swipe scrolls the text, wherever the finger lands; the pill steps aside while you read.
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -65,8 +67,10 @@
   const zoneAt = (y, tol = 2) => rest.findIndex((r) => y >= r.z0 - tol && y <= r.z1 + tol);
   const pastAt = (y) => { let k = 0; rest.forEach((r, i) => { if (y >= r.yF - 2) k = i; }); return k; };
   function landing(d, y) {   // [stop, y] of the next landing from y in direction d, or null
-    if (d > 0) { for (let i = 0; i < rest.length; i++) if (rest[i].yF > y + 8) return [i, rest[i].yF]; }
-    else { for (let i = rest.length - 1; i >= 0; i--) if (rest[i].yB < y - 8) return [i, rest[i].yB]; }
+    // never the stop you already rest in (a swipe from the edge of a stop's zone goes on to the next stop, not 12 px)
+    const z = zoneAt(y);
+    if (d > 0) { for (let i = 0; i < rest.length; i++) if (rest[i].yF > y + 8 && i !== z) return [i, rest[i].yF]; }
+    else { for (let i = rest.length - 1; i >= 0; i--) if (rest[i].yB < y - 8 && i !== z) return [i, rest[i].yB]; }
     return null;
   }
   function frameAtY(y) {
@@ -110,10 +114,14 @@
     const add = (f) => { if (f < 1 || f > total) return; for (const i of fileOf(f).slice(0, 2)) if (i >= 0 && !seen.has(i)) { seen.add(i); out.push(i); } };
     add(here);
     if (reduced) { M.stops.forEach((s) => add(repOf(s))); }
-    else if (!progressive && snap) {   // phone, before the first touch: stop 1, stop 2's picture, the first leg coarse
+    else if (!progressive && snap) {
+      // before the first touch: stop 1, stop 2's picture and the first leg, coarse. Only the light phone set ('p',
+      // about 15 KB a frame) then warms the start of that leg once the page has settled; the big sets (landscape and
+      // tablets, 22-33 KB a frame, one file per frame) stay coarse until you move, so idle data stays near the old walk
+      const light = !!(M.sets.p && set === M.sets.p);
       const r2 = rest[1] ? Math.round(frameAtY(rest[1].yF)) : repOf(M.stops[1] || M.stops[0]);
-      add(r2); for (let f = 1; f <= r2; f += 8) add(f);
-      if (warm) for (let f = 1; f <= r2; f++) add(f);
+      add(r2); for (let f = 1; f <= r2; f += light ? 12 : 16) add(f);
+      if (warm && light) for (let f = 1; f <= Math.round(r2 * 0.4); f += 4) add(f);
     }
     else if (!progressive) {   // before the first scroll or tap: the door opening (every other frame), one picture per stop
       for (let f = 1; f <= 33; f += 2) add(f);
@@ -223,8 +231,14 @@
       $$('#plan svg .d').forEach((d, i) => { d.classList.toggle('here', i === k); d.classList.toggle('seen', i < k); });
     }
     if (snap) {
-      if (!glide) { const z = zoneAt(y); showStep(z >= 0 ? z : pastAt(y)); }
+      const z = zoneAt(y), rz = z >= 0 && rest[z].room ? rest[z] : null;
+      if (!glide) showStep(z >= 0 ? z : pastAt(y));
       root.classList.toggle('at-foot', y + vh > footTop + 24);   // the pill steps aside for the footer
+      // in a room every swipe scrolls the text (the header, the pill and the gaps too), and the pill steps aside as
+      // soon as you scroll into the text: it shows where you enter a room (to tap on) and at its end (not the last
+      // room's end, which is the footer)
+      root.classList.toggle('reading', !!rz && !glide);
+      root.classList.toggle('pill-off', !!rz && !glide && y > rz.z0 + 24 && (z === rest.length - 1 || y < rz.z1 - 24));
     }
     const now = performance.now();
     if (y !== lastY) { lastY = y; movedAt = now; }
@@ -236,7 +250,7 @@
     if (reduced) { const s = M.stops[k] || M.stops[0]; target = repOf(s); }   // one still per stop, lights on
     const d = target - cur;
     if (Math.abs(d) > 0.5) dir = d > 0 ? 1 : -1;
-    const ease = snap ? (glide || touch ? 1 : 0.5) : 0.3;
+    const ease = snap ? (glide || (touch && !touch.native) ? 1 : 0.5) : 0.16;   // desktop: as before (0.16)
     if (reduced || Math.abs(d) > total / 8 || ease >= 1) cur = target;
     else cur += d * (1 - Math.pow(1 - ease, dt * 60));
     if (Math.abs(target - cur) < 0.02) cur = target;
@@ -255,20 +269,43 @@
   // ---------- snap mode: one swipe or one tap of Next = one stop ----------
   // A glide walks the page from where it is to a stop's landing point at a steady pace (about 0.8-1.6 s by the
   // number of frames in the leg). If the next frame has not arrived yet the glide slows down rather than jumping.
-  let glide = null, touch = null, settleArmed = false, scrolledAt = 0, announce = false, stepK = 0;
+  let glide = null, touch = null, settleArmed = false, scrolledAt = 0, announce = false;
   const maxY = () => Math.max(0, root.scrollHeight - innerHeight);
+  const setGlide = (g) => { glide = g; root.classList.toggle('gliding', !!g); };
   function glideTo(k, y, fromTouch) {
     y = clamp(Math.round(y), 0, maxY());
-    settleArmed = false; stepK = k; showStep(k);
-    if (Math.abs(y - scrollY) < 2) { glide = null; arrived(k); return; }
-    if (reduced || !M) { glide = null; scrollTo(0, y); arrived(k); return; }
+    settleArmed = false; showStep(k);
+    if (Math.abs(y - scrollY) < 2) { setGlide(null); arrived(k); return; }
+    if (reduced || !M) { setGlide(null); scrollTo(0, y); arrived(k); return; }
+    // about 0.5-1.3 s a leg, by the number of frames in it (stop 1 to 2 is the longest walk: about 1.2 s)
     const n = Math.abs(frameAtY(y) - frameAtY(scrollY));
-    glide = {from: scrollY, to: y, k, t: 0, dur: clamp(420 + n * 3.6, 520, 1600) / 1000, out: !!fromTouch};
+    setGlide({from: scrollY, to: y, k, t: 0, dur: clamp(380 + n * 2.8, 500, 1300) / 1000, out: !!fromTouch});
     dir = y > scrollY ? 1 : -1;
     startProgressive(); planLoads(true);
   }
+  // a swipe while the walk is still gliding: the same way walks one stop further (into a room's text: on down the
+  // text), the other way turns back. The glide carries on from where it is; nothing restarts.
+  function chain(d, dist) {
+    const y = scrollY;
+    if (!glide) {   // it arrived while the finger was down: a fresh swipe from here
+      const z = zoneAt(y), r = z >= 0 ? rest[z] : null;
+      if (r && r.room) { const y2 = clamp(y + d * dist * 1.6, r.z0, r.z1); if (Math.abs(y2 - y) > 4) return glideTo(z, y2, true); }
+      const l = landing(d, y); if (l) glideTo(l[0], l[1], true);
+      return;
+    }
+    const gd = glide.to > glide.from ? 1 : -1, k = glide.k, r = rest[k];
+    if (d === gd) {
+      if (r.room) {   // heading into a room: carry on into its text
+        const y2 = clamp(glide.to + d * dist * 1.6, r.z0, r.z1);
+        if (Math.abs(y2 - glide.to) > 4) return glideTo(k, y2, true);
+      }
+      const l = landing(d, glide.to); if (l) glideTo(l[0], l[1], true);
+    } else {
+      const l = landing(d, y); if (l) glideTo(l[0], l[1], true);
+    }
+  }
   function arrived(k) {
-    stepK = k; showStep(k);
+    showStep(k);
     if (M && set) planLoads(true);   // the next leg starts loading as soon as the words are up
     const live = stepper && $('.vh', stepper);
     if (announce && live) {
@@ -279,13 +316,15 @@
   }
   function snapTick(now, dt) {
     if (glide) {
-      // slow to a quarter speed while the frame under the glide is still on its way (a stall, then a jump, read as lag)
-      const f = Math.round(frameAtY(scrollY)), ok = !set || !!ready(fileOf(f)[0]);
+      // slow to a quarter speed while no frame within 2 of the one under the glide has arrived (a stall, then a jump,
+      // read as lag; 2 frames of 1200 cannot be seen at walking pace)
+      const f = Math.round(frameAtY(scrollY));
+      let ok = !set; for (let g = f - 2; !ok && g <= f + 2; g++) ok = g >= 1 && g <= total && !!ready(fileOf(g)[0]);
       glide.t += dt * (ok ? 1 : 0.25);
       const x = clamp(glide.t / glide.dur, 0, 1);
       const e = glide.out ? 1 - Math.pow(1 - x, 3) : (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
       scrollTo(0, Math.round(glide.from + (glide.to - glide.from) * e));
-      if (x >= 1) { const k = glide.k; glide = null; arrived(k); }
+      if (x >= 1) { const k = glide.k; setGlide(null); arrived(k); }
       return;
     }
     // after plain scrolling (a room, a wheel, the keys) comes to rest between stops: walk on to the next stop
@@ -327,30 +366,41 @@
     addEventListener('focusout', () => root.classList.remove('typing'));
   }
   const stamp = (e) => (e.timeStamp > 0 ? e.timeStamp : performance.now());   // when the finger moved, even if the page was busy
+  // the page scrolls by itself (natively) inside a room, the footer, the plan, form fields and the live globe. In a
+  // room that holds wherever the finger lands (html.reading lifts the walk's touch-action from the header, the pill
+  // and the gaps), so a swipe never skips a room's text because it started on the pill.
   const nativeAt = (t) => !!(t && t.closest && t.closest('.stop.room,.foot,#plan,input,textarea,select,.screen.live'));
+  const swipeDir = (dist, v) => (Math.abs(dist) >= 40 || (Math.abs(dist) >= 12 && Math.abs(v) > 0.25) ? Math.sign(dist) : 0);
   addEventListener('touchstart', (e) => {
     if (!swipe) return;
-    if (glide) { glide = null; }   // a finger catches the walk where it is
     if (e.touches.length !== 1 || (plan && !plan.hidden)) { touch = null; return; }
     const t = e.touches[0], y = scrollY;
+    // while a glide runs the whole page takes no native pan (html.gliding): the finger can only add to the walk
+    if (glide) { touch = {chain: true, y0: t.clientY, fired: false, hist: [[stamp(e), t.clientY]]}; return; }
+    const z = zoneAt(y), inRoom = z >= 0 && rest[z].room;
     const hi = landing(1, y), lo = landing(-1, y);
-    touch = {y0: t.clientY, s0: y, native: nativeAt(e.target), moved: false, hi: hi ? hi[1] : maxY(), lo: lo ? lo[1] : 0, hist: [[stamp(e), t.clientY]]};
+    touch = {y0: t.clientY, s0: y, native: inRoom || nativeAt(e.target), moved: false, hi: hi ? hi[1] : maxY(), lo: lo ? lo[1] : 0, hist: [[stamp(e), t.clientY]]};
   }, {passive: true});
   addEventListener('touchmove', (e) => {
     if (!touch || touch.native || e.touches.length !== 1) return;
     const cy = e.touches[0].clientY, dy = touch.y0 - cy;
-    if (Math.abs(dy) > 6) touch.moved = true;
     touch.hist.push([stamp(e), cy]); if (touch.hist.length > 6) touch.hist.shift();
+    if (touch.chain) {   // one stop further as soon as the swipe is long enough, not at the lift
+      if (!touch.fired && Math.abs(dy) >= 40) { touch.fired = true; chain(Math.sign(dy), Math.abs(dy)); }
+      return;
+    }
+    if (Math.abs(dy) > 6) touch.moved = true;
     if (touch.moved) scrollTo(0, Math.round(clamp(touch.s0 + dy, touch.lo, touch.hi)));   // the picture follows the finger
   }, {passive: true});
   const touchEnd = () => {
     const t = touch; touch = null;
     if (!t) return;
     if (t.native) { settleArmed = true; scrolledAt = performance.now(); return; }
-    if (!t.moved) return;   // a tap: buttons and links do their own thing
     const [t0, y0] = t.hist[0], [t1, y1] = t.hist[t.hist.length - 1];
     const dist = t.y0 - y1, v = (y0 - y1) / Math.max(16, t1 - t0);   // px/ms, + = forwards
-    const d = Math.abs(dist) >= 40 || (Math.abs(dist) >= 12 && Math.abs(v) > 0.25) ? Math.sign(dist) : 0;
+    if (t.chain) { if (!t.fired) { const d = swipeDir(dist, v); if (d) chain(d, Math.abs(dist)); } return; }   // a tap: the glide goes on
+    if (!t.moved) return;   // a tap: buttons and links do their own thing
+    const d = swipeDir(dist, v);
     const l = d ? landing(d, t.s0) : null;
     if (l) glideTo(l[0], l[1], true);
     else { const z = zoneAt(t.s0, 8); glideTo(z >= 0 ? z : pastAt(t.s0), t.s0, true); }   // too short: back to where it was
@@ -358,8 +408,8 @@
   addEventListener('touchend', touchEnd, {passive: true});
   addEventListener('touchcancel', touchEnd, {passive: true});
   addEventListener('scroll', () => { scrolledAt = performance.now(); }, {passive: true});
-  addEventListener('wheel', () => { if (swipe) { glide = null; settleArmed = true; } }, {passive: true});
-  addEventListener('keydown', (e) => { if (swipe && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) { glide = null; settleArmed = true; } });
+  addEventListener('wheel', () => { if (swipe) { setGlide(null); settleArmed = true; } }, {passive: true});
+  addEventListener('keydown', (e) => { if (swipe && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) { setGlide(null); settleArmed = true; } });
 
   // ---------- bay one: the live Vigie globe ----------
   // Big screens load it when you get close; phones show the poster until you tap (it is a 1.3 MB app), and it is
@@ -447,7 +497,7 @@
   }
   function jump(el) {
     const i = stops.indexOf(el);
-    if (snap) glide = null;
+    if (snap) setGlide(null);
     const y = snap && i >= 0 && rest[i] ? rest[i].yF : i >= 0 && stopRange[i] ? (el.classList.contains('room') ? el.getBoundingClientRect().top + scrollY - 72 : stopRange[i][0] + (stopRange[i][1] - stopRange[i][0]) * 0.35) : el.getBoundingClientRect().top + scrollY;
     scrollTo({top: Math.max(0, y), behavior: 'auto'});
     if (snap && i >= 0) arrived(i);
@@ -472,13 +522,21 @@
   // where its words are still hidden (QA white walk, reduced motion: #nightjar showed the film with no words)
   addEventListener('hashchange', arriveFromHash);
   // iOS shows and hides its address bar as you scroll, which resizes the window by a few percent: in snap mode a
-  // height-only change under 15 % keeps the stops and the canvas where they are (no jump mid-walk)
+  // height-only change under 15 % re-measures the stops (so a walk still lands on its stop) but keeps the canvas and
+  // the frame set as they are (no redraw mid-walk); a glide under way is re-aimed at the same stop
   let lastW = innerWidth, lastH = innerHeight;
   addEventListener('resize', () => {
     const w = innerWidth, h = innerHeight;
-    if (snap && snapMQ.matches && w === lastW && Math.abs(h - lastH) < lastH * 0.15) return;
+    if (snap && snapMQ.matches && w === lastW && Math.abs(h - lastH) < lastH * 0.15) {
+      const k = stepShown;
+      layout();
+      if (glide && !rest[glide.k].room) glide.to = clamp(Math.round(rest[glide.k].yF), 0, maxY());
+      // resting on a stop and the page moved under you (the stops grew or shrank): back onto that stop
+      else if (!glide && !touch && k >= 0 && rest[k] && !rest[k].room && zoneAt(scrollY) !== k) scrollTo(0, Math.round(rest[k].yF));
+      return;
+    }
     lastW = w; lastH = h;
-    const was = snap; setMode(); if (was !== snap) glide = null;
+    const was = snap; setMode(); if (was !== snap) setGlide(null);
     layout(); resize(); const nv = M && pick(); if (M && nv !== set) { set = nv; imgs.clear(); inflight = 0; indexFiles(); resize(); shown = -1; planLoads(true); }
   });
   addEventListener('load', () => { layout(); setTimeout(() => { warm = true; if (snap && !progressive) planLoads(true); }, 2500); });
@@ -488,7 +546,7 @@
 
   // read-only status for QA scripts (which frame is on screen, which shape, how many frames are decoded)
   window.__nskoWalk = {frame: () => shown, target: () => Math.round(frameAtY(scrollY)), set: () => set && set.dir, decoded: () => [...imgs.values()].filter((v) => typeof v === 'object').length, stops: () => M && M.stops,
-    snap: () => snap, gliding: () => !!glide, step: () => stepK, rest: () => rest.map((r) => [Math.round(r.yF), Math.round(r.yB)])};
+    snap: () => snap, gliding: () => !!glide, step: () => Math.max(0, stepShown), rest: () => rest.map((r) => [Math.round(r.yF), Math.round(r.yB)])};
   // tall screens: the portrait walk; phones get its light version ('p', 540 px) when the manifest has one
   function pick() { return innerWidth / innerHeight < 0.8 ? (innerWidth < 760 && M.sets.p ? M.sets.p : M.sets.v) : M.sets.h; }
   if (canvas) fetch(film.dataset.manifest).then((r) => r.json()).then((m) => {

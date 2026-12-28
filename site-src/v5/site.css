@@ -323,8 +323,44 @@ main{position:relative;z-index:1}
    (pinch zoom still works); the rooms (6-8) and the footer scroll as usual. Desktop is unchanged. ---- */
 html.snap .stop.hold{height:135vh;height:135svh}
 html.snap .gap{height:30vh;height:30svh}
-html.snap .cap{padding-top:84px;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
-html.swipe .stop.hold,html.swipe .gap,html.swipe .top,html.swipe .stepper{touch-action:pan-x pinch-zoom}
+html.snap .cap{padding-top:84px;padding-bottom:calc(80px + env(safe-area-inset-bottom));align-items:flex-end;align-items:safe flex-end}
+/* the walk takes the finger on the holds; in a room (html.reading) every swipe scrolls the text, even one that starts
+   on the header, the pill or a gap; while a glide runs (html.gliding) a swipe can only add to the walk */
+html.swipe:not(.reading) .stop.hold,html.swipe:not(.reading) .gap,html.swipe:not(.reading) .top,html.swipe:not(.reading) .stepper,html.swipe.gliding body{touch-action:pan-x pinch-zoom}
+/* QA round 2: the words always fit between the header and the pill (they cannot be scrolled to on a hold). Phones:
+   the bay's picture gives up height first (it is cropped, never squashed), the words keep their size */
+@media (max-width:899.98px){
+  html.snap .cap .bay{display:flex;flex-direction:column;max-height:100%}
+  html.snap .cap .bay>*{flex-shrink:0}
+  html.snap .cap .bay>.screen,html.snap .cap .bay>.prod{flex:0 1 auto;min-height:88px}
+}
+/* short phones (iPhone SE with Safari's bars: 375 x 553): a little tighter, so the pictures keep more of their height */
+@media (max-width:899.98px) and (orientation:portrait) and (max-height:620px){
+  html.snap .cap{padding-top:78px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  html.snap .cap .panel{padding:16px 18px}
+  html.snap .cap .k{margin-bottom:6px}
+  html.snap .cap .pname.big{margin-bottom:6px}
+  html.snap .cap .bay{gap:10px}
+  html.snap .cap .bay>.screen,html.snap .cap .bay>.prod{min-height:64px}
+}
+/* phones on their side (and other short screens): a slimmer header and pill, words sized to the height, the bay's
+   picture beside its words instead of under them */
+@media (orientation:landscape) and (max-height:520px){
+  html.snap .top{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
+  html.snap .cap{padding-top:66px;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  html.snap .stepper{bottom:calc(6px + env(safe-area-inset-bottom))}
+  html.snap .cap .panel{padding:14px 18px}
+  html.snap .cap .k{margin-bottom:6px}
+  html.snap .cap .t{font-size:clamp(28px,11svh,56px)}
+  html.snap .cap .t.s{font-size:clamp(22px,7.4svh,40px)}
+  html.snap .cap .pname.big{font-size:clamp(18px,5.6svh,26px);margin-bottom:4px}
+  html.snap .cap .hint{margin-top:8px}
+  html.snap .cap .prod-row{margin-top:10px}
+  html.snap .cap .bay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;gap:10px 16px;align-items:end;max-height:100%}
+  html.snap .cap .bay>.panel{grid-column:1;grid-row:1}
+  html.snap .cap .bay>.prod-row{grid-column:1;grid-row:2;margin-top:0}
+  html.snap .cap .bay>.screen,html.snap .cap .bay>.prod{grid-column:2;grid-row:1/span 2;aspect-ratio:auto;height:calc(100svh - 132px - env(safe-area-inset-bottom));min-height:0;max-height:420px}
+}
 /* one purple thing in view: in snap mode it is the pill's Next, so the Plan dash stays Steel */
 html.snap body.dash-on .planbtn .dash{background:var(--st)}
 .stepper{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(255,255,255,.97);border:1px solid var(--line-2);box-shadow:var(--shadow);transform:translateX(-50%);transition:opacity .25s,transform .25s,visibility 0s}
@@ -336,7 +372,7 @@ html.snap body.dash-on .planbtn .dash{background:var(--st)}
 .stepper button:disabled{color:var(--st);cursor:default}
 .stepper button:focus-visible{outline:2px solid var(--ob);outline-offset:-2px;border-radius:999px}
 .st-num{min-width:64px;padding:0 4px;text-align:center;font:700 15px/1 var(--din);letter-spacing:.1em;color:var(--ob);font-variant-numeric:tabular-nums}
-html.typing .stepper,html.at-foot .stepper{opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity .25s,transform .25s,visibility 0s .25s}
+html.typing .stepper,html.at-foot .stepper,html.pill-off .stepper{opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity .25s,transform .25s,visibility 0s .25s}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
