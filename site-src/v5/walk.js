@@ -8,6 +8,11 @@
 // leg at a steady pace from a lighter frame set ('p', 540 px), loading only the legs around you.
 // QA round 2 (28 Dec 2026): a swipe during a glide walks one stop further (it no longer restarts the same glide);
 // in the rooms (6-8) every swipe scrolls the text, wherever the finger lands; the pill steps aside while you read.
+// QA round 3 (28 Dec 2026): a tap right after a quick swipe is no longer lost (a quick swipe started an invisible
+// fling that ate the next tap; the walk now cancels its own finger moves, with a backstop); scrolling out of a room
+// lands on the very next stop (momentum can no longer carry you past one) and exactly on its rest point; in a room
+// the pill sits on a solid bar, so no words show around it; on phones the services and the ten Lab bays sit in
+// sideways rows, so rooms 6 and 7 are a screen or two each instead of four or five.
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -19,7 +24,9 @@
   const root = document.documentElement, stepper = $('.stepper');
   // snap mode: phones (under 760 px) and touch screens up to small-tablet width; desktop keeps the long scroll
   const snapMQ = matchMedia('(max-width: 759.98px), (pointer: coarse) and (max-width: 1099.98px)');
-  const canSwipe = !!(window.CSS && CSS.supports && CSS.supports('touch-action', 'pan-x pinch-zoom'));
+  // the walk takes the finger with touch-action (pan-x pinch-zoom) and, since QA round 3, by cancelling the finger's
+  // moves on the walk itself; so a browser without that touch-action value (some Safari versions) still walks
+  const canSwipe = !!((window.CSS && CSS.supports && CSS.supports('touch-action', 'pan-x pinch-zoom')) || ('ontouchstart' in window));
   let snap = false, swipe = false;
   function setMode() {
     snap = snapMQ.matches && stops.length > 1;
@@ -236,8 +243,11 @@
       root.classList.toggle('at-foot', y + vh > footTop + 24);   // the pill steps aside for the footer
       // in a room every swipe scrolls the text (the header, the pill and the gaps too), and the pill steps aside as
       // soon as you scroll into the text: it shows where you enter a room (to tap on) and at its end (not the last
-      // room's end, which is the footer)
+      // room's end, which is the footer). In a room it sits on a solid bottom bar (html.in-room), like a phone's own
+      // toolbar: the words and the form pass under it, never show through around it (QA round 3: the floating pill
+      // sat over the first lines of rooms 6-7 and over the form's name field at stop 8)
       root.classList.toggle('reading', !!rz && !glide);
+      root.classList.toggle('in-room', !!rz && !glide);
       root.classList.toggle('pill-off', !!rz && !glide && y > rz.z0 + 24 && (z === rest.length - 1 || y < rz.z1 - 24));
     }
     const now = performance.now();
@@ -269,7 +279,8 @@
   // ---------- snap mode: one swipe or one tap of Next = one stop ----------
   // A glide walks the page from where it is to a stop's landing point at a steady pace (about 0.8-1.6 s by the
   // number of frames in the leg). If the next frame has not arrived yet the glide slows down rather than jumping.
-  let glide = null, touch = null, settleArmed = false, scrolledAt = 0, announce = false;
+  let glide = null, touch = null, settleArmed = false, settleFrom = 0, scrolledAt = 0, announce = false;
+  const armSettle = (from) => { if (!settleArmed) settleFrom = from === undefined ? scrollY : from; settleArmed = true; scrolledAt = performance.now(); };
   const maxY = () => Math.max(0, root.scrollHeight - innerHeight);
   const setGlide = (g) => { glide = g; root.classList.toggle('gliding', !!g); };
   function glideTo(k, y, fromTouch) {
@@ -330,12 +341,21 @@
     // after plain scrolling (a room, a wheel, the keys) comes to rest between stops: walk on to the next stop
     if (swipe && settleArmed && !touch && now - scrolledAt > 160) {
       settleArmed = false;
-      const y = scrollY;
-      if (zoneAt(y) >= 0) { showStep(zoneAt(y)); return; }
-      // just past the edge of a stop: back onto it; otherwise on, in the direction you were going
+      const y = scrollY, z = zoneAt(y);
+      if (z >= 0) {
+        // resting in a stop: a room is read where it is; a hold goes onto its rest point (momentum could stop it
+        // 60-80 px short or long, with the words half faded)
+        if (!rest[z].room && Math.abs(y - rest[z].yF) > 3) glideTo(z, rest[z].yF, true); else showStep(z);
+        return;
+      }
+      // just past the edge of a stop: back onto it; otherwise the very next stop from where the scroll began, in the
+      // direction you were going, even if momentum carried the page past it (out of room 6's top in landscape the
+      // page could fly past stop 5, and the walk then went on to stop 4: QA round 3)
+      // (a hold's edge leads to its rest point, where its words are fully up; a room's edge is where its text is)
       let best = null;
-      rest.forEach((r, i) => { for (const e of [r.z0, r.z1]) { const dd = Math.abs(e - y); if (dd < 48 && (!best || dd < best[2])) best = [i, e, dd]; } });
-      const l = best ? [best[0], best[1]] : landing(scrollDir, y) || landing(-scrollDir, y);
+      rest.forEach((r, i) => { for (const e of [r.z0, r.z1]) { const dd = Math.abs(e - y); if (dd < 48 && (!best || dd < best[2])) best = [i, r.room ? e : r.yF, dd]; } });
+      const d = y === settleFrom ? scrollDir : Math.sign(y - settleFrom);
+      const l = best ? [best[0], best[1]] : landing(d, settleFrom) || landing(d, y) || landing(-d, y);
       if (l) glideTo(l[0], l[1], true);
     }
   }
@@ -395,8 +415,9 @@
   const touchEnd = () => {
     const t = touch; touch = null;
     if (!t) return;
-    if (t.native) { settleArmed = true; scrolledAt = performance.now(); return; }
+    if (t.native) { armSettle(t.s0); return; }
     const [t0, y0] = t.hist[0], [t1, y1] = t.hist[t.hist.length - 1];
+    if (t.moved || t.fired || Math.abs(t.y0 - y1) > 10) walkSwipeAt = performance.now();
     const dist = t.y0 - y1, v = (y0 - y1) / Math.max(16, t1 - t0);   // px/ms, + = forwards
     if (t.chain) { if (!t.fired) { const d = swipeDir(dist, v); if (d) chain(d, Math.abs(dist)); } return; }   // a tap: the glide goes on
     if (!t.moved) return;   // a tap: buttons and links do their own thing
@@ -406,10 +427,42 @@
     else { const z = zoneAt(t.s0, 8); glideTo(z >= 0 ? z : pastAt(t.s0), t.s0, true); }   // too short: back to where it was
   };
   addEventListener('touchend', touchEnd, {passive: true});
+  // A tap just after a quick swipe on the walk. There the page takes the finger (touch-action pan-x), yet Chromium still
+  // starts an invisible fling from a quick swipe, and for a second or two the next tap only "stops" that fling: no click
+  // follows (QA round 3: 5 of 5 taps on Next lost 0.4 s after a quick swipe). The walk's own parts (the holds, the gaps,
+  // the header and the pill) now cancel the finger's moves themselves, so no fling starts at all. Listeners on those
+  // parts only, so the rooms and the footer keep fully native, non-blocking scrolling; two fingers (pinch zoom) pass.
+  const holdMove = (e) => { if (touch && !touch.native && e.cancelable && e.touches.length === 1) e.preventDefault(); };
+  $$('.stop.hold,.gap,.top,.stepper').forEach((el) => el.addEventListener('touchmove', holdMove, {passive: false}));
+  // Backstop (a swipe that starts on a room while the walk glides into it): for 2.5 s after a swipe on the walk the
+  // page acts on a tap itself: the touch's default is cancelled (so it can never fire twice) and the tapped control is
+  // clicked, or a field focused. Taps at other times, and after native scrolling (rooms, the footer), are untouched.
+  let walkSwipeAt = -1e9, tapAt = null;
+  const TAPPABLE = 'a[href],button,summary,label,input,select,textarea,[role=button],.prod[id],.screen[data-vigie]';
+  addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    tapAt = e.touches.length === 1 && t ? {x: t.clientX, y: t.clientY, at: performance.now(), el: e.target} : null;
+  }, {passive: true, capture: true});
+  addEventListener('touchmove', (e) => {
+    const t = e.touches[0];
+    if (tapAt && (!t || Math.hypot(t.clientX - tapAt.x, t.clientY - tapAt.y) > 10)) tapAt = null;
+  }, {passive: true, capture: true});
+  addEventListener('touchend', (e) => {
+    const t = tapAt; tapAt = null;
+    if (!swipe || !t || e.touches.length || performance.now() - walkSwipeAt > 2500 || performance.now() - t.at > 600) return;
+    const el = t.el && t.el.closest && t.el.closest(TAPPABLE);
+    if (!el || el.disabled) return;
+    const act = () => { if (el.matches('input,select,textarea')) el.focus(); else el.click(); };
+    if (e.cancelable) { e.preventDefault(); act(); return; }
+    // the touch could not be cancelled: act only if the browser's own click does not come
+    let clicked = false; const seen = () => { clicked = true; };
+    el.addEventListener('click', seen, {once: true, capture: true});
+    setTimeout(() => { el.removeEventListener('click', seen, {capture: true}); if (!clicked) act(); }, 350);
+  }, {passive: false});
   addEventListener('touchcancel', touchEnd, {passive: true});
   addEventListener('scroll', () => { scrolledAt = performance.now(); }, {passive: true});
-  addEventListener('wheel', () => { if (swipe) { setGlide(null); settleArmed = true; } }, {passive: true});
-  addEventListener('keydown', (e) => { if (swipe && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) { setGlide(null); settleArmed = true; } });
+  addEventListener('wheel', () => { if (swipe) { setGlide(null); armSettle(); } }, {passive: true});
+  addEventListener('keydown', (e) => { if (swipe && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) { setGlide(null); armSettle(); } });
 
   // ---------- bay one: the live Vigie globe ----------
   // Big screens load it when you get close; phones show the poster until you tap (it is a 1.3 MB app), and it is

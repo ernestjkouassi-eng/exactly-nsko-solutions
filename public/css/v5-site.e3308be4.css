@@ -361,6 +361,31 @@ html.swipe:not(.reading) .stop.hold,html.swipe:not(.reading) .gap,html.swipe:not
   html.snap .cap .bay>.prod-row{grid-column:1;grid-row:2;margin-top:0}
   html.snap .cap .bay>.screen,html.snap .cap .bay>.prod{grid-column:2;grid-row:1/span 2;aspect-ratio:auto;height:calc(100svh - 132px - env(safe-area-inset-bottom));min-height:0;max-height:420px}
 }
+/* QA round 3: the rooms (6-8) on phones. Less empty glass above the words (you land on them, not 18% of a screen above
+   them), and a clear bottom margin for the pill at a room's end. In a room the pill sits on a solid white bar the
+   width of the screen (like the phone's own toolbar), so words and fields pass under it and never show around it. The four services and the ten Lab
+   bays sit in sideways rows (swipe across, the next card peeks in), so room 6 and room 7 are each a screen or two to
+   scroll instead of four or five. Every word and price stays; nothing is hidden. Wider screens keep their grids. */
+html.snap .stop.room{padding:12px 0 calc(96px + env(safe-area-inset-bottom))}
+@media (max-width:899.98px){
+  html.snap .room :is(.svc,.lab){position:relative;display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin-left:-20px;margin-right:-20px;padding:4px 20px 10px;scrollbar-width:none}
+  html.snap .room :is(.svc,.lab)::-webkit-scrollbar{display:none}
+  html.snap .room :is(.svc,.lab)>li{flex:0 0 min(84%,340px);scroll-snap-align:start}
+  html.snap .room .svc{margin-top:24px}
+  html.snap .room .lab{margin-top:20px}
+  html.snap .room .path{margin-top:24px}
+  html.snap .room .lab>li{align-content:start}   /* cards in a row share one height: the spare room goes below, not between the lines */
+}
+/* phones on their side: the rooms' headings sized to the height, and a slimmer pill and bar (44 px buttons), so the
+   bar takes under a fifth of a 342 px screen */
+@media (orientation:landscape) and (max-height:520px){
+  html.snap .room .panel{padding:18px 20px}
+  html.snap .room .k{margin-bottom:4px}
+  html.snap .room .t.s{font-size:clamp(24px,8.4svh,40px)}
+  html.snap .room .lede{font-size:17px;margin-top:10px}
+  html.snap .stepper button{min-height:44px}
+  html.snap .stepper::before{top:-7px}
+}
 /* one purple thing in view: in snap mode it is the pill's Next, so the Plan dash stays Steel */
 html.snap body.dash-on .planbtn .dash{background:var(--st)}
 .stepper{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(255,255,255,.97);border:1px solid var(--line-2);box-shadow:var(--shadow);transform:translateX(-50%);transition:opacity .25s,transform .25s,visibility 0s}
@@ -371,6 +396,9 @@ html.snap body.dash-on .planbtn .dash{background:var(--st)}
 .stepper button:not(:disabled):active{background:var(--sp)}
 .stepper button:disabled{color:var(--st);cursor:default}
 .stepper button:focus-visible{outline:2px solid var(--ob);outline-offset:-2px;border-radius:999px}
+.stepper::before{content:'';position:absolute;z-index:-1;left:50%;top:-9px;bottom:calc(-13px - env(safe-area-inset-bottom));width:100vw;transform:translateX(-50%);background:var(--wh);border-top:1px solid var(--line-2);opacity:0;pointer-events:none;transition:opacity .2s}
+html.in-room .stepper::before{opacity:1;pointer-events:auto}
+@media (orientation:landscape) and (max-height:520px){html.snap .stepper::before{bottom:calc(-7px - env(safe-area-inset-bottom))}}
 .st-num{min-width:64px;padding:0 4px;text-align:center;font:700 15px/1 var(--din);letter-spacing:.1em;color:var(--ob);font-variant-numeric:tabular-nums}
 html.typing .stepper,html.at-foot .stepper,html.pill-off .stepper{opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity .25s,transform .25s,visibility 0s .25s}
 
