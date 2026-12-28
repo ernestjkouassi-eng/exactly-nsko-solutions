@@ -13,6 +13,9 @@
 // lands on the very next stop (momentum can no longer carry you past one) and exactly on its rest point; in a room
 // the pill sits on a solid bar, so no words show around it; on phones the services and the ten Lab bays sit in
 // sideways rows, so rooms 6 and 7 are a screen or two each instead of four or five.
+// QA round 4 (28 Dec 2026): one gesture moves at most one stop, whatever its speed: a fast flick out of a room is
+// braked at the next stop's landing (its momentum could fly past stop 5 to 4, or past room 7 to 8); a tap on a radio
+// button right after a swipe chooses it (it was only focused).
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -283,9 +286,26 @@
   const armSettle = (from) => { if (!settleArmed) settleFrom = from === undefined ? scrollY : from; settleArmed = true; scrolledAt = performance.now(); };
   const maxY = () => Math.max(0, root.scrollHeight - innerHeight);
   const setGlide = (g) => { glide = g; root.classList.toggle('gliding', !!g); };
+  // One gesture moves at most one stop, whatever its speed (QA round 4: a 450 px / 200 ms flick out of room 6 made the
+  // page fly 2000 px on its own momentum, past stop 5, and it came to rest in stop 4). A finger that starts where the
+  // page scrolls natively (a room, the footer) gets two bounds: the landing of the stop behind and of the stop ahead.
+  // If the scroll, under the finger or on its momentum, reaches one, the page is braked there (overflow hidden for a
+  // moment ends the browser's fling at once) and the walk takes over on that stop. Inside the bounds nothing changes.
+  // (A frame or two of fling can still land after the brake: until it is released the page is held on the stop.)
+  let gest = null, braked = null, brakeAt = 0;
+  const brake = (l) => { braked = l; if (l) brakeAt = performance.now(); root.style.overflowY = l ? 'hidden' : ''; };
+  function guard() {
+    if (glide) return;
+    if (braked) { const y = Math.round(braked[1]); if (Math.abs(scrollY - y) > 1) scrollTo(0, y); return; }
+    if (!gest) return;
+    const y = scrollY, l = y > gest.hi[1] ? gest.hi : y < gest.lo[1] ? gest.lo : null;
+    if (!l) return;
+    gest = null; brake(l);
+    scrollTo(0, Math.round(l[1])); settleArmed = false; glideTo(l[0], l[1], true);
+  }
   function glideTo(k, y, fromTouch) {
     y = clamp(Math.round(y), 0, maxY());
-    settleArmed = false; showStep(k);
+    settleArmed = false; gest = null; showStep(k);
     if (Math.abs(y - scrollY) < 2) { setGlide(null); arrived(k); return; }
     if (reduced || !M) { setGlide(null); scrollTo(0, y); arrived(k); return; }
     // about 0.5-1.3 s a leg, by the number of frames in it (stop 1 to 2 is the longest walk: about 1.2 s)
@@ -326,6 +346,8 @@
     announce = false;
   }
   function snapTick(now, dt) {
+    guard();
+    if (braked && !touch && now - brakeAt > 200) brake(null);   // the fling is over: the finger scrolls again
     if (glide) {
       // slow to a quarter speed while no frame within 2 of the one under the glide has arrived (a stall, then a jump,
       // read as lag; 2 frames of 1200 cannot be seen at walking pace)
@@ -340,7 +362,7 @@
     }
     // after plain scrolling (a room, a wheel, the keys) comes to rest between stops: walk on to the next stop
     if (swipe && settleArmed && !touch && now - scrolledAt > 160) {
-      settleArmed = false;
+      settleArmed = false; gest = null;
       const y = scrollY, z = zoneAt(y);
       if (z >= 0) {
         // resting in a stop: a room is read where it is; a hold goes onto its rest point (momentum could stop it
@@ -400,6 +422,7 @@
     const z = zoneAt(y), inRoom = z >= 0 && rest[z].room;
     const hi = landing(1, y), lo = landing(-1, y);
     touch = {y0: t.clientY, s0: y, native: inRoom || nativeAt(e.target), moved: false, hi: hi ? hi[1] : maxY(), lo: lo ? lo[1] : 0, hist: [[stamp(e), t.clientY]]};
+    gest = touch.native ? {hi: hi || [rest.length - 1, maxY()], lo: lo || [0, 0]} : null;
   }, {passive: true});
   addEventListener('touchmove', (e) => {
     if (!touch || touch.native || e.touches.length !== 1) return;
@@ -452,7 +475,8 @@
     if (!swipe || !t || e.touches.length || performance.now() - walkSwipeAt > 2500 || performance.now() - t.at > 600) return;
     const el = t.el && t.el.closest && t.el.closest(TAPPABLE);
     if (!el || el.disabled) return;
-    const act = () => { if (el.matches('input,select,textarea')) el.focus(); else el.click(); };
+    // a radio or a tick box is chosen (clicked), not only focused (QA round 4); other fields get the cursor
+    const act = () => { if (el.matches('input,select,textarea') && !el.matches('[type=radio],[type=checkbox]')) el.focus(); else el.click(); };
     if (e.cancelable) { e.preventDefault(); act(); return; }
     // the touch could not be cancelled: act only if the browser's own click does not come
     let clicked = false; const seen = () => { clicked = true; };
@@ -460,9 +484,9 @@
     setTimeout(() => { el.removeEventListener('click', seen, {capture: true}); if (!clicked) act(); }, 350);
   }, {passive: false});
   addEventListener('touchcancel', touchEnd, {passive: true});
-  addEventListener('scroll', () => { scrolledAt = performance.now(); }, {passive: true});
-  addEventListener('wheel', () => { if (swipe) { setGlide(null); armSettle(); } }, {passive: true});
-  addEventListener('keydown', (e) => { if (swipe && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) { setGlide(null); armSettle(); } });
+  addEventListener('scroll', () => { scrolledAt = performance.now(); if (swipe) guard(); }, {passive: true});
+  addEventListener('wheel', () => { if (swipe) { gest = null; setGlide(null); armSettle(); } }, {passive: true});
+  addEventListener('keydown', (e) => { if (swipe && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) { gest = null; setGlide(null); armSettle(); } });
 
   // ---------- bay one: the live Vigie globe ----------
   // Big screens load it when you get close; phones show the poster until you tap (it is a 1.3 MB app), and it is
