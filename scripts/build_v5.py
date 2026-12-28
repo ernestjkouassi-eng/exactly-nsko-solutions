@@ -55,6 +55,9 @@ OG_ALT = ('The NSKO Solutions warehouse in pearl-white light, with the NSKO Solu
 _q = lambda k: ('?v=' + MANIFEST['sets'][k]['v']) if MANIFEST['sets'][k].get('v') else ''
 POSTER_H = MANIFEST['sets']['h']['dir'] + MANIFEST['sets']['h']['files'][0] + _q('h')
 POSTER_V = MANIFEST['sets']['v']['dir'] + MANIFEST['sets']['v']['files'][0] + _q('v')
+# phones: the first frame of the light phone set (540 px), the same file the walk then draws, so it is fetched once
+POSTER_P = (MANIFEST['sets']['p']['dir'] + MANIFEST['sets']['p']['files'][0] + _q('p')) if 'p' in MANIFEST['sets'] else POSTER_V
+MQ_P, MQ_V = '(max-aspect-ratio: 4/5) and (max-width: 759.98px)', '(max-aspect-ratio: 4/5) and (min-width: 760px)'
 WALK_JSON = '/media/v5/walk.json?v=' + hashlib.sha1((PUB / 'media/v5/walk.json').read_bytes()).hexdigest()[:10]
 
 # the four services, exactly as BRIEF s10 names them
@@ -179,6 +182,13 @@ def enquiry_form(source):
 </form>'''
 
 # ---------- home: the warehouse walk ----------
+# Prev / Next pill for phones (walk.js shows it in snap mode; hidden without JavaScript, where the page just scrolls)
+STEPPER = ('<nav class="stepper" aria-label="Stops of the walk" hidden>'
+           '<button class="st-prev" type="button" aria-label="Previous stop"><span class="ar" aria-hidden="true">‹</span>Prev</button>'
+           '<span class="st-num" aria-hidden="true">01 / 08</span>'
+           '<button class="st-next" type="button" aria-label="Next stop">Next<span class="ar" aria-hidden="true">›</span></button>'
+           '<span class="vh" aria-live="polite"></span></nav>')
+
 def home():
     s1 = f'''<section class="stop hold" id="door" data-stop="1" style="--h:200vh" aria-labelledby="t-door"><div class="cap"><div class="panel">
 <p class="k">01 · The door</p><h1 class="t" id="t-door">NSKO Solutions</h1><p class="hint">Scroll to walk in</p></div></div></section>'''
@@ -229,14 +239,15 @@ def home():
     gap = lambda g='75vh': f'<div class="gap" style="--g:{g}" aria-hidden="true"></div>'
     body = s1 + gap('70vh') + s2 + gap() + s3 + gap() + s4 + gap() + s5 + gap() + s6 + gap('80vh') + s7 + gap('90vh') + s8
     ld = json.dumps({'@context': 'https://schema.org', '@type': 'Organization', 'name': 'NSKO Solutions', 'url': SITE + '/', 'logo': SITE + '/media/v5/logo/icon-512.png', 'email': 'hello@nskosolutions.co.uk', 'slogan': 'Complex made real.', 'areaServed': 'GB'})
-    extra = (f'<link rel="preload" as="image" href="{POSTER_V}" media="(max-aspect-ratio: 4/5)" fetchpriority="high">'
+    extra = (f'<link rel="preload" as="image" href="{POSTER_P}" media="{MQ_P}" fetchpriority="high">'
+             f'<link rel="preload" as="image" href="{POSTER_V}" media="{MQ_V}" fetchpriority="high">'
              f'<link rel="preload" as="image" href="{POSTER_H}" media="(min-aspect-ratio: 4/5)" fetchpriority="high">'
              f'<link rel="preload" as="fetch" href="{WALK_JSON}" crossorigin="anonymous">\n')
     desc = 'NSKO Solutions builds machine intelligence, prototypes, cyber security and platforms in the UK. Walk through our warehouse. Consultations from £150, ex VAT.'
     return (head('NSKO Solutions · Complex made real.', desc, '/', extra) + f'''
 <body class="home"><a class="skip" href="#main">Skip to content</a><a class="skip" href="#build">Skip to what we build</a><a class="skip" href="#start">Skip to start a project</a>
-{top(True)}{plan()}
-<div class="film" data-manifest="{WALK_JSON}" aria-hidden="true"><picture><source media="(max-aspect-ratio: 4/5)" srcset="{POSTER_V}"><img src="{POSTER_H}" alt="" width="1280" height="720" fetchpriority="high"></picture><canvas></canvas></div>
+{top(True)}{plan()}{STEPPER}
+<div class="film" data-manifest="{WALK_JSON}" aria-hidden="true"><picture><source media="{MQ_P}" srcset="{POSTER_P}"><source media="(max-aspect-ratio: 4/5)" srcset="{POSTER_V}"><img src="{POSTER_H}" alt="" width="1280" height="720" fetchpriority="high"></picture><canvas></canvas></div>
 <main id="main">{body}</main>
 {FOOT}
 <script type="application/ld+json">{ld}</script>

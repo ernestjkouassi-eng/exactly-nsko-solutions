@@ -13,7 +13,8 @@ In:   /var/tmp/nskofilms/frames/warehouse/walk_h/f_0001.png ... (1280x720, deskt
       the stop timing from films/blender/warehouse/walk_plan.json (copied into the manifest; today 1200 frames,
       rendered on twos after frame 96, so the even frames are blends of their two neighbours)
 Out:  public/media/v5/walk_h/*.webp  (about 1280 wide, quality 78)
-      public/media/v5/walk_v/*.webp  (about 720 wide, quality 72: phones)
+      public/media/v5/walk_v/*.webp  (about 720 wide, quality 72: tall screens, tablets)
+      public/media/v5/walk_p/*.webp  (540 wide, quality 64, every 4th frame: phones; phone_set(), or --phone-only)
       public/media/v5/walk.json      (the manifest)
 
 Rules, so the site always works and never shows a black screen:
@@ -237,12 +238,73 @@ def encode(dst, im, width, quality, force, src_path):
     return True
 
 
+PHONE_W, PHONE_Q = 540, 64   # the light phone set (walk_p): a phone's canvas is about 585 px wide at most (dpr capped at 1.5)
+
+
+def phone_set(manifest, force=False, quality=PHONE_Q):
+    """The light phone set, 'p' (mobile fix, 28 Dec 2026: 'not mobile friendly ... takes long to load').
+    Derived from the phone set 'v' on the same timeline: 540 px wide, and fewer files. A phone plays a whole leg of
+    the walk in about a second (one swipe = one stop), so it skips three or four frames per screen refresh either way:
+    we keep every fourth frame, plus each stop's arrive, rep and leave frames. Every frame of the timeline points at
+    the nearest kept file; no blends. About 310 files and 5 MB, instead of 908 files and 20 MB. Sources: the rendered PNGs (walk_v), else the walk_v WebP."""
+    total, stops, v = manifest['total'], manifest['stops'], manifest['sets']['v']
+    keep = {1, total}
+    for s in stops:
+        keep |= {s['arrive'], s['leave'], s.get('rep', s['arrive'])}
+    keep |= {f for f in range(1, total + 1) if f % 4 == 1}
+    kept = sorted(keep)
+
+    def vfile(f):   # the v file that carries frame f (the stronger layer of a blend)
+        e = v['frames'][f - 1]
+        return v['files'][e if isinstance(e, int) else (e[0] if e[2] < 0.5 or e[1] < 0 else e[1])]
+
+    files, idx, made, by_kept = [], {}, 0, {}
+    out_dir = OUT / 'walk_p'
+    for f in kept:
+        nm = vfile(f)
+        if nm not in idx:
+            m = re.fullmatch(r'f(\d{4})\.webp', nm)
+            png = SRC / 'walk_v' / f'f_{int(m.group(1)):04d}.png' if m else None
+            src = png if png and png.is_file() else OUT / 'walk_v' / nm
+            dst = out_dir / nm
+            if force or not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+                made += encode(dst, Image.open(src).convert('RGB'), PHONE_W, quality, True, src)
+            idx[nm] = len(files); files.append(nm)
+        by_kept[f] = idx[nm]
+    # every frame -> the nearest kept frame's file (ties go back: the walk never shows a frame from ahead early)
+    frames, j = [], 0
+    for f in range(1, total + 1):
+        while j + 1 < len(kept) and kept[j + 1] <= f:
+            j += 1
+        a = kept[j]; b = kept[j + 1] if j + 1 < len(kept) and kept[j] < f else a
+        frames.append(by_kept[b] if (b - f) < (f - a) else by_kept[a])
+    removed = 0
+    for p in out_dir.glob('*.webp'):
+        if p.name not in idx:
+            p.unlink(); removed += 1
+    import hashlib
+    hsh = hashlib.sha1()
+    for nm in files:
+        hsh.update(nm.encode()); hsh.update((out_dir / nm).read_bytes())
+    manifest['sets']['p'] = {'dir': '/media/v5/walk_p/', 'aspect': 9 / 16, 'files': files, 'frames': frames,
+                             'note': f'light phone set: {PHONE_W} px, WebP q{quality}, every 4th frame plus stop frames',
+                             'v': hsh.hexdigest()[:10], 'size': list(Image.open(out_dir / files[0]).size)}
+    mb = sum((out_dir / nm).stat().st_size for nm in files) / 1e6
+    print(f'walk_p: {len(files)} files, {mb:.1f} MB (encoded {made}, removed {removed})')
+    return manifest
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--qh', type=int, default=78)
     ap.add_argument('--qv', type=int, default=72)   # phones: the pearl frames carry more detail than the old night walk (25 KB a frame at 78)
+    ap.add_argument('--phone-only', action='store_true', help='only (re)build the light phone set from the current manifest')
     a = ap.parse_args()
+    if a.phone_only:
+        m = phone_set(json.loads((OUT / 'walk.json').read_text()), a.force)
+        (OUT / 'walk.json').write_text(json.dumps(m, separators=(',', ':')))
+        return
 
     plan = json.loads(PLAN.read_text()) if PLAN.is_file() else DEFAULT_PLAN
     total, stops = plan['total_frames'], sorted(plan['stops'], key=lambda s: s['n'])
@@ -348,6 +410,8 @@ def main():
             hsh.update(nm.encode()); hsh.update((OUT / sub / nm).read_bytes())
         manifest['sets'][k]['v'] = hsh.hexdigest()[:10]
         manifest['sets'][k]['size'] = list(Image.open(OUT / sub / manifest['sets'][k]['files'][0]).size)   # the page never draws bigger
+    if real_v:
+        phone_set(manifest, a.force)
     (OUT / 'walk.json').write_text(json.dumps(manifest, separators=(',', ':')))
     size = lambda sub: sum(p.stat().st_size for p in (OUT / sub).glob('*.webp'))
     print('complete renders (dark frames kept):', {'h': whole_h, 'v': whole_v}, '| rep frames', [s['rep'] for s in manifest['stops']])

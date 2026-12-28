@@ -317,6 +317,27 @@ main{position:relative;z-index:1}
 .toc a{display:inline-flex;min-height:44px;align-items:center;padding:8px 16px;border:1px solid var(--line-2);border-radius:999px;text-decoration:none;font-size:16px;color:var(--ob);background:var(--wh)}
 .toc a:hover{border-color:var(--ob)}
 
+/* ---- phones and small touch screens (mobile fix, 28 Dec 2026): walk.js sets html.snap (and html.swipe when one
+   swipe walks one stop). The stops sit closer together (a hold of 35 screen-heights per cent, 30 between stops,
+   instead of 70-100 and 70-90), the words clear the Prev / Next pill, and on the walk itself the page takes the finger
+   (pinch zoom still works); the rooms (6-8) and the footer scroll as usual. Desktop is unchanged. ---- */
+html.snap .stop.hold{height:135vh;height:135svh}
+html.snap .gap{height:30vh;height:30svh}
+html.snap .cap{padding-top:84px;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+html.swipe .stop.hold,html.swipe .gap,html.swipe .top,html.swipe .stepper{touch-action:pan-x pinch-zoom}
+/* one purple thing in view: in snap mode it is the pill's Next, so the Plan dash stays Steel */
+html.snap body.dash-on .planbtn .dash{background:var(--st)}
+.stepper{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(255,255,255,.97);border:1px solid var(--line-2);box-shadow:var(--shadow);transform:translateX(-50%);transition:opacity .25s,transform .25s,visibility 0s}
+.stepper[hidden]{display:none}
+.stepper button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:88px;min-height:48px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--ob);font:600 16px/1 var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stepper .st-next{color:var(--pu)}
+.stepper button .ar{font-size:24px;line-height:1;margin-top:-3px}
+.stepper button:not(:disabled):active{background:var(--sp)}
+.stepper button:disabled{color:var(--st);cursor:default}
+.stepper button:focus-visible{outline:2px solid var(--ob);outline-offset:-2px;border-radius:999px}
+.st-num{min-width:64px;padding:0 4px;text-align:center;font:700 15px/1 var(--din);letter-spacing:.1em;color:var(--ob);font-variant-numeric:tabular-nums}
+html.typing .stepper,html.at-foot .stepper{opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:opacity .25s,transform .25s,visibility 0s .25s}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   .cap .panel{transform:none}
