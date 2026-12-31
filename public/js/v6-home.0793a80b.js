@@ -1,4 +1,5 @@
-/* NSKO Solutions v6 "street" homepage prototype.
+/* NSKO Solutions v6 "street": the homepage (built to /js/v6-home.<hash>.js by site-src/v6/build_v6.py).
+   The menu sheet and the ad players are the shared /js/v6-site.<hash>.js (site-src/v6/site.js).
    One clock drives everything: render(t, scrollY). Live: t = seconds since load (requestAnimationFrame).
    ?capture=1: t = window.__t, set by the recorder; window.__seek(t[, scrollY]) seeks every <video>, renders and
    resolves. No CSS animation runs on its own in capture mode, and every random number comes from a seeded PRNG. */
@@ -7,6 +8,12 @@
   const D = document, W = window, HTML = D.documentElement;
   const Q = new URLSearchParams(location.search);
   const CAP = Q.get('capture') === '1';
+  // old v5 homepage addresses (v6 QA fix round 1): the walk's stops live on /warehouse/ now. #floor and #build are
+  // ids on this page (the hero, "What we build"); #vigie, #lab and #start never moved.
+  const MOVED = { door: '/warehouse/#door', lagune: '/warehouse/#lagune', nightjar: '/warehouse/#nightjar' };
+  const moved = () => { const to = MOVED[location.hash.slice(1)]; if (to) { location.replace(to); return true; } return false; };
+  W.addEventListener('hashchange', moved);
+  if (!CAP && moved()) return;
   const RM = !CAP && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   HTML.classList.add(CAP ? 'is-capture' : 'is-live');
   if (RM) HTML.classList.add('is-rm');
@@ -56,19 +63,10 @@
   const pageTop = (el) => el.getBoundingClientRect().top + W.scrollY;
 
   /* ---------------------------------------------------------------- header + menu */
+  // QA fix 1: the bar is clear only at the very top (the hero type sits below it there) and solid after 48 px of
+  // scroll, so the big type never slides under the logo and the Menu pill
   const hdr = $('#hdr');
-  const menu = $('#menu'), menuBtn = $('#menu-btn'), menuClose = $('#menu-close');
-  const openMenu = (open) => {
-    menu.hidden = !open;
-    menuBtn.setAttribute('aria-expanded', String(open));
-    D.body.style.overflow = open ? 'hidden' : '';
-    if (open) { const a = $('a', menu); a && a.focus(); } else menuBtn.focus();
-  };
-  menuBtn.addEventListener('click', () => openMenu(true));
-  menuClose.addEventListener('click', () => openMenu(false));
-  $$('a', menu).forEach((a) => a.addEventListener('click', () => { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); D.body.style.overflow = ''; }));
-  D.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) openMenu(false); });
-  const rHeader = (t, sy) => css(hdr, '--hdr-a', String(f3(cl((sy - vh * 0.55) / (vh * 0.3)))));
+  const rHeader = (t, sy) => css(hdr, '--hdr-a', String(f3(cl(sy / 48))));
 
   /* ---------------------------------------------------------------- grain */
   const grain = $('.grain');
@@ -326,10 +324,14 @@
 
   /* ---------------------------------------------------------------- 06 the lab (horizontal strip) */
   const lab = $('#lab'), labTrack = $('#lab-track'), labCount = $('#lab-count'), labBar = $('#lab-bar');
-  const LB = { top: 0, h: 0, max: 0 };
+  const LB = { top: 0, h: 0, max: 0, step: 1, k: 1 };
+  const labCards = $$('.card', labTrack);
   const measureLab = () => {
     css(labTrack, 'transform', 'none');
     LB.max = Math.max(0, labTrack.scrollWidth - vw);
+    // one step = one card (its width plus the gap): the strip comes to rest on each card position in turn
+    LB.step = labCards.length > 1 ? Math.max(1, labCards[1].offsetLeft - labCards[0].offsetLeft) : Math.max(1, LB.max);
+    LB.k = Math.max(1, Math.ceil(LB.max / LB.step - 0.02));
     if (!RM) lab.style.height = `${Math.round(vh + LB.max * (phone ? 1.15 : 1.0) + vh * 0.35)}px`;
     LB.top = pageTop(lab); LB.h = lab.offsetHeight;
   };
@@ -338,15 +340,43 @@
     const top = LB.top - sy;
     if (top > vh || top + LB.h < 0) return;
     const p = cl((sy - LB.top - vh * 0.12) / (LB.h - vh * 1.24));
-    css(labTrack, 'transform', `translate3d(${f3(-p * LB.max)}px,0,0)`);
-    const n = String(1 + Math.round(p * 9)).padStart(2, '0');
+    // QA fix 2: a staircase, not a slide. Each step holds still for 40 % of its scroll (no motion, nothing to blur)
+    // and eases to the next card in between, so every card can be read while you scroll at any speed
+    const u = p * LB.k, i = Math.min(LB.k - 1, Math.floor(u)), f = u - i;
+    const HOLD = 0.4, g = u >= LB.k ? 1 : sm(cl((f - HOLD / 2) / (1 - HOLD)));
+    const x = Math.min(LB.max, (i + g) * LB.step), q = LB.max ? x / LB.max : 0;
+    css(labTrack, 'transform', `translate3d(${f3(-x)}px,0,0)`);
+    const n = String(1 + Math.round(q * 9)).padStart(2, '0');
     if (labCount.textContent !== n) labCount.textContent = n;
-    css(labBar, 'transform', `scaleX(${f3(0.1 + 0.9 * p)})`);
+    css(labBar, 'transform', `scaleX(${f3(0.1 + 0.9 * q)})`);
+  };
+
+  /* ---------------------------------------------------------------- 03 vigie + 08 warehouse (slow drift) */
+  const vgWord = $('.vg-bgword'), vg = $('#vigie'), whImg = $('.whs-pic img'), whs = $('#warehouse');
+  const VG = { top: 0, h: 0 }, WH = { top: 0, h: 0 };
+  const measureDrift = () => { if (vg) { VG.top = pageTop(vg); VG.h = vg.offsetHeight; } if (whs) { WH.top = pageTop(whs); WH.h = whs.offsetHeight; } };
+  const rDrift = (t, sy) => {
+    if (vgWord && VG.h) { const top = VG.top - sy; if (top < vh && top + VG.h > 0) css(vgWord, 'transform', `translate3d(${f3(RM ? 0 : (top / vh) * vw * 0.06)}px,0,0)`); }
+    if (whImg && WH.h) {
+      const top = WH.top - sy; if (top > vh || top + WH.h < 0) return;
+      const c = cl((top + WH.h / 2 - vh / 2) / (vh / 2 + WH.h / 2), -1, 1);
+      css(whImg, 'transform', RM ? 'none' : `translate3d(0,${f3(c * 4)}%,0) scale(1.1)`);
+    }
   };
 
   /* ---------------------------------------------------------------- videos */
   const vids = $$('video[data-src]');
   const vsrc = (v) => (phone && v.dataset.srcS ? v.dataset.srcS : v.dataset.src);
+  // posters (v6 QA fix round 1): a poster attribute is fetched at once, wherever the clip is, so the clips carry
+  // data-poster (data-poster-s for phones) and get their poster as you scroll near them. Without JavaScript the same
+  // pictures show as the videos' background (build_v6.py noscript_posters).
+  const vposter = (v) => (HTML.clientWidth <= 760 && v.dataset.posterS ? v.dataset.posterS : v.dataset.poster);
+  const givePoster = (v) => { if (v.dataset.poster && !v.getAttribute('poster')) v.poster = vposter(v); };
+  if (CAP) vids.forEach(givePoster);
+  else if ('IntersectionObserver' in W) {
+    const pio = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting) { givePoster(e.target); pio.unobserve(e.target); } }), { rootMargin: '900px 0px' });
+    vids.forEach((v) => pio.observe(v));
+  } else vids.forEach(givePoster);
   let vidLoads = [];
   if (CAP) {
     // capture: each clip is fetched whole and played from a blob URL, so every frame is seekable on any server
@@ -385,11 +415,11 @@
   /* ---------------------------------------------------------------- render + measure */
   const render = (t) => {
     const sy = W.scrollY;
-    rHeader(t, sy); rGrain(t); rHero(t, sy); rMq(t, sy); rRv(t, sy); rDrop(t, sy); rStorm(t, sy); rLab(t, sy);
+    rHeader(t, sy); rGrain(t); rHero(t, sy); rMq(t, sy); rRv(t, sy); rDrop(t, sy); rStorm(t, sy); rLab(t, sy); rDrift(t, sy);
   };
   const measure = () => {
     vw = HTML.clientWidth; vh = W.innerHeight; phone = vw <= 760;
-    measureHero(); measureMq(); measureLab(); measureDrop(); measureStorm(); measureRv();
+    measureHero(); measureMq(); measureLab(); measureDrop(); measureStorm(); measureDrift(); measureRv();
     for (const r of rvs) r.el.__c && (r.el.__c.transform = null);
     if (droneIn.__c) droneIn.__c.transform = null;
     if (typeOl.__c) typeOl.__c.transform = null;
@@ -427,11 +457,11 @@
   const info = () => {
     const s = (sel) => { const el = $(sel); return el ? Math.round(pageTop(el)) : null; };
     return {
-      version: 'nsko-v6-street', capture: CAP, viewport: [vw, vh], docHeight: D.documentElement.scrollHeight,
-      sections: { hero: s('#hero'), drop: s('#drop'), room: s('#room'), work: s('#work'), field: s('#field'), storm: s('#storm'), look: s('.look'), lab: s('#lab'), start: s('#start'), footer: s('.foot') },
+      version: 'nsko-v6-street-home', capture: CAP, viewport: [vw, vh], docHeight: D.documentElement.scrollHeight,
+      sections: { hero: s('#hero'), drop: s('#drop'), vigie: s('#vigie'), room: s('#room'), work: s('#work'), field: s('#field'), storm: s('#storm'), look: s('.look'), lab: s('#lab'), warehouse: s('#warehouse'), start: s('#start'), form: s('#start-form'), footer: s('.foot') },
       pinned: {
         drop: { start: Math.round(DR.top), end: Math.round(DR.top + DR.h - vh), note: 'break-apart 7-40 %, callouts 40-73 %' },
-        lab: { start: Math.round(LB.top), end: Math.round(LB.top + LB.h - vh), note: 'strip moves 12-88 % of the pin' },
+        lab: { start: Math.round(LB.top), end: Math.round(LB.top + LB.h - vh), steps: LB.k, note: 'strip moves 12-88 % of the pin, in steps: each card position holds for 40 % of its step' },
       },
       intro: 'hero intro runs t = 0 to 3 s at scrollY 0; marquee, badge, piping flare and drone float loop on t',
     };

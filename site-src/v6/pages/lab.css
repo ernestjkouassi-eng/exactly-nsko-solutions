@@ -1,0 +1,101 @@
+/* NSKO Solutions v6 "street": the NSKO Lab pages, /lab/ and /lab/<name>/ (built to /css/v6-lab.<hash>.css by
+   scripts/v5_labpages.py). Shared chrome (header, menu, footer, type, chips, pills, .pg blocks): site.css. The demos in
+   public/lab/<name>/app/ keep their own look and are not styled here.
+   Colours: black and charcoal, cream for the light band (as the homepage Lab), powder for accents on dark, purple
+   for buttons only. Never purple text on dark. Tap targets at least 44 px. */
+
+/* ------------------------------------------------------------------ /lab/: top */
+.lab-top{padding-bottom:64px}
+.lab-top .pg-top{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.lab-top .lab-top-note{margin-top:20px;max-width:46em}
+
+/* ------------------------------------------------------------------ /lab/: the ten cards on a cream band */
+.lab-band{background:var(--cream);color:var(--black);padding:72px var(--pad) 88px}
+.lab-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:var(--wide);margin:0 auto}
+@media (min-width:640px){.lab-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1280px){.lab-cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}}
+.lc{position:relative;display:flex;flex-direction:column;background:var(--white);border:1px solid #DCD9E5;transition:border-color .2s}
+.lc:hover,.lc:focus-within{border-color:var(--black)}
+.lc-pic{position:relative;aspect-ratio:16/10;overflow:hidden;background:#F0EEF5;border-bottom:1px solid #DCD9E5}
+.lc-pic img,.lc-pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lc-pic video{opacity:0;transition:opacity .5s}
+.lc-pic video.on{opacity:1}
+.lc-pic video.on~.lc-concept{display:none}   /* "Concept" labels the still; the clip is the real demo */
+.lc-concept{position:absolute;left:10px;bottom:10px;z-index:1}
+.lc-b{display:flex;flex-direction:column;gap:8px;padding:18px 20px 20px;flex:1}
+.lc-n{font-size:11px;color:#55575D}
+.lc-h{font:400 clamp(30px,2.4vw,36px)/.96 var(--disp);text-transform:uppercase}
+.lc-line{font:800 18px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.02em;color:var(--purple-d)}
+.lc-one{font-size:15px;line-height:1.45;color:#25272B}
+.lc-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.lc-open{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--black);color:var(--cream);font:700 14px/1 var(--cond);letter-spacing:.09em;text-transform:uppercase;text-decoration:none;transition:background .2s}
+.lc-open::after{content:"";position:absolute;inset:0;z-index:2}   /* the whole card opens the demo */
+.lc:hover .lc-open{background:var(--purple);color:var(--white)}
+.lab-band :focus-visible{outline:2px solid var(--purple-d);outline-offset:3px}
+@media (max-width:639px){.lab-band{padding:48px var(--pad) 64px}.lc-h{font-size:34px}}
+
+/* ------------------------------------------------------------------ the closing band (every Lab page) */
+.lab-end{max-width:calc(var(--wide) + 2 * var(--pad));margin:0 auto;padding:110px var(--pad) 120px}
+.lab-end-h{margin-top:22px;font:400 clamp(60px,10vw,160px)/.9 var(--disp);text-transform:uppercase;text-wrap:balance}
+.lab-end-h .goth{font-size:.94em;color:var(--powder)}
+.lab-end-p{margin-top:22px;font:800 clamp(22px,2vw,30px)/1.1 var(--cond);text-transform:uppercase;letter-spacing:.02em;color:var(--powder)}
+.lab-end .btn-row{margin-top:34px;gap:14px 30px}
+@media (max-width:640px){.lab-end{padding:80px var(--pad) 90px}.lab-end .pill-xl{min-height:64px;padding:0 32px;font-size:20px}}
+
+/* ------------------------------------------------------------------ /lab/<name>/: top */
+.lab-pg{padding-bottom:44px}
+.lab-pg .pg-top{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.lab-pg a.crumb:not(.pill):not(.txt-link){color:var(--c3);text-decoration:none;margin-bottom:14px}
+.lab-pg a.crumb:not(.pill):not(.txt-link):hover{color:var(--powder)}
+.lab-pg .lab-line{margin-top:22px;font:800 clamp(24px,2.6vw,40px)/1.04 var(--cond);text-transform:uppercase;letter-spacing:.02em;color:var(--powder)}
+.lab-pg .pg-lede{margin-top:12px}
+.lab-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.lab-tags .chip-ol{color:var(--cream)}
+@media (max-width:640px){.lab-tags .chip-lg{height:30px;padding:0 12px;font-size:12px}}
+
+/* ------------------------------------------------------------------ /lab/<name>/: the demo (loads on Start) */
+.lab-demo{max-width:calc(1440px + 2 * var(--pad));margin:0 auto;padding:0 var(--pad);scroll-margin-top:calc(var(--hdr) + 8px)}
+.demo-bar{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;background:var(--char);border:1px solid var(--c1);border-bottom:0;color:var(--c3);font-size:10.5px}
+.demo-bar span:first-child{color:var(--powder)}
+@media (max-width:520px){.demo-bar span+span{display:none}}   /* the note under the picture says it too */
+.demo{background:var(--char);border:1px solid var(--c1)}
+.demo-start{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;min-height:min(calc(100svh - var(--hdr) - 120px),860px);padding:32px 20px}
+.demo-start .demo-pic{display:block;width:min(100%,680px);height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--c1);border:1px solid var(--c1)}
+.demo-start .note{max-width:34em}
+.demo-stage{padding:clamp(4px,.8vw,10px)}
+.demo iframe{display:block;width:100%;height:calc(100svh - var(--hdr) - 70px);min-height:520px;max-height:900px;border:0;background:var(--white)}
+.demo-row{margin-top:16px}
+@media (max-width:759px){
+  .lab-demo{padding:0 6px}
+  .demo-start{min-height:0;padding:20px 14px 24px}
+  .demo iframe{height:calc(100svh - var(--hdr) - 56px);min-height:460px}
+  .demo-row{padding:0 14px}
+  .demo-row .pill{white-space:normal;text-align:center;line-height:1.2;padding:10px 20px}
+}
+
+/* ------------------------------------------------------------------ /lab/<name>/: try, good to know, credits, pager */
+.lab-info{padding-top:72px;padding-bottom:20px}
+.lab-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lab-try{background:var(--cream);color:var(--black);padding:28px 26px 30px}
+.lab-try .pg-h3{color:var(--black)}
+.lab-try p{margin-top:12px;font-size:18px;line-height:1.55;color:#25272B}
+.lab-know{background:var(--char);border:1px solid var(--c1);padding:28px 26px 30px}
+.lab-notes{margin-top:12px;display:grid;gap:12px}
+.lab-notes li{position:relative;padding-left:22px;color:var(--body-c);font-size:16px;line-height:1.55}
+.lab-notes li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;background:var(--powder)}
+@media (max-width:860px){.lab-two{grid-template-columns:minmax(0,1fr)}}
+.lab-credits{margin-top:84px}
+.lab-credits-p{color:var(--body-c);max-width:44em}
+.credits{margin:26px 0 0;border-top:2px solid var(--cream)}
+.credits>div{display:grid;grid-template-columns:220px minmax(0,1fr);gap:6px 28px;padding:18px 0;border-bottom:1px solid var(--c1)}
+.credits dt{font:500 12px/1.7 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--powder)}
+.credits dd{margin:0;color:var(--body-c);font-size:16px;line-height:1.55;overflow-wrap:anywhere}
+@media (max-width:700px){.credits>div{grid-template-columns:minmax(0,1fr)}}
+.pager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:84px}
+.lab-info .pager a:not(.pill):not(.txt-link){display:flex;flex-direction:column;gap:10px;min-height:44px;padding:22px 24px 24px;background:var(--char);border:1px solid var(--c1);text-decoration:none;color:var(--cream);transition:border-color .2s}
+.lab-info .pager a:last-child{text-align:right;align-items:flex-end}
+.pager .mono{color:var(--c3)}
+.pager b{font:400 clamp(26px,3.4vw,52px)/.95 var(--disp);text-transform:uppercase}
+.lab-info .pager a:not(.pill):not(.txt-link):hover{border-color:var(--powder)}
+.lab-info .pager a:hover b{color:var(--powder)}
+@media (max-width:520px){.lab-info .pager a:not(.pill):not(.txt-link){padding:16px 14px 18px}.pager b{font-size:22px}}

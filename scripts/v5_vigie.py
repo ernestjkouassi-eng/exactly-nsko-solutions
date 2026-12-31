@@ -158,7 +158,7 @@ FIT_JS = """// NSKO site: keeps the Vigie buttons (and the Land panel above them
     var b = document.getElementById('credits-open');
     if (!b) return;
     if (/[?&]embed=1/.test(location.search)) {
-      b.addEventListener('click', function () { window.open('/vigie/#credits', '_blank', 'noopener'); });
+      b.addEventListener('click', function () { window.open('/vigie/globe/#credits', '_blank', 'noopener'); });
     } else if (location.hash === '#credits') {
       var tries = 0;
       (function wait() {
@@ -174,6 +174,12 @@ FIT_JS = """// NSKO site: keeps the Vigie buttons (and the Land panel above them
 
 
 def main():
+    # v6 (Dec 2026): /vigie/ is a page in the site's chrome (site-src/v6/build_v6.py) and the globe app lives at
+    # /vigie/globe/. Keep the chrome page across a rebuild; the app's shell goes to globe/index.html (its paths are
+    # absolute, so its assets stay in /vigie/assets, /vigie/textures ...).
+    keep = None
+    if (OUT / 'index.html').exists() and 'id="credits-open"' not in (OUT / 'index.html').read_text():
+        keep = (OUT / 'index.html').read_text()
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(SRC, OUT, ignore=shutil.ignore_patterns('land'))
@@ -233,6 +239,12 @@ def main():
         p.write_text(t2); n += 1
     assert n == 1, f'vigie: look=day switch not found ({n}); rebuild nsko-solutions/vigie (npm run build)'
     left = [l for l in (OUT / 'assets').glob('*.js') if re.search(r'[`\'"]/(textures|brand|fonts|assets)/', l.read_text())]
+    (OUT / 'globe').mkdir(exist_ok=True)
+    shutil.move(str(OUT / 'index.html'), str(OUT / 'globe/index.html'))
+    if keep:
+        (OUT / 'index.html').write_text(keep)
+    else:
+        print('vigie: no chrome page yet at /vigie/ (run python3 site-src/v6/build_v6.py)')
     size = sum(p.stat().st_size for p in OUT.rglob('*') if p.is_file())
     print(f'vigie -> {OUT} ({size / 1e6:.1f} MB); unrewritten root paths: {left or "none"}')
 

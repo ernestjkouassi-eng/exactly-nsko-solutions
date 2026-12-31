@@ -1,0 +1,21 @@
+{
+  "_source": "Card text from the NSKO Vigie feature films (/var/tmp/nskofilms/src/vigie_feat/features.json, 'what' lines), names as the site brief gives them. Every feature is built in the NSKO Vigie software and shown on simulated data.",
+  "features": [
+    {"id": "ask", "title": "Ask it anything", "line": "Type a question in plain English and the map answers it: it flies there and shows only what you asked for.", "status": "Simulated data"},
+    {"id": "rewind", "title": "Rewind 24 hours", "line": "Drag the timeline back 24 hours and every ship and flight retraces its path; the clock runs backwards with it.", "status": "Simulated data"},
+    {"id": "darkship", "title": "Dark ship alert", "line": "Flags a vessel whose position reports stop, and shows where it could be now.", "status": "Simulated data"},
+    {"id": "stacks", "title": "Holding stacks", "line": "Aircraft circling Heathrow's four holding stacks, level by level, and the landing stream onto runway 27R.", "status": "Simulated data"},
+    {"id": "satpass", "title": "Satellite overhead", "line": "When the next Earth-observation satellite passes over a site, with its ground track, imaging swath, footprint and a countdown to overhead.", "status": "Simulated data"},
+    {"id": "zone", "title": "Watch zone + phone alert", "line": "Draw a watch zone on the map; when a vessel enters it, an alert reaches your phone.", "status": "Simulated data"},
+    {"id": "storm", "title": "Storm meets supply chain", "line": "Shows which shipping lanes a storm will cross, which vessels are in its path and how their arrival windows move.", "status": "Simulated data"},
+    {"id": "route", "title": "Route + roads ahead", "line": "Plans a route across central London, shows live congestion, spots a road closure, re-routes round it and lists the public traffic cameras on the way.", "status": "Simulated data"},
+    {"id": "wall", "title": "Video wall", "line": "Nine NSKO Vigie views on one video wall (ships, Heathrow stacks, satellites, storm, globe, route, rewind, watch zone and layers), all in step.", "status": "Simulated data"},
+    {"id": "layers", "title": "Layer by layer", "line": "Pulls the globe apart into its data layers (ships, flights, weather and orbits) so you can see each one and how they stack.", "status": "Simulated data"},
+    {"id": "faces", "title": "Face match", "line": "Checks in your own team as they arrive, on your own cameras, against an opt-in list. Unknown faces are blurred.", "status": "Simulated scene"}
+  ],
+  "who": [
+    {"kicker": "For funds, traders and research", "title": "See trade move.", "line": "Ships, flights and storms on one map, live or rewound: dark ships, holding stacks and the lanes a storm will cross."},
+    {"kicker": "For defence and security", "title": "Same picture. Every room.", "line": "Satellite passes, watch zones with phone alerts, and one picture on every screen of a video wall, layer by layer."},
+    {"kicker": "For close protection", "title": "Know the road before you arrive.", "line": "The route and the roads ahead, closures and cameras on the way, and your own team checked in at the door."}
+  ]
+}

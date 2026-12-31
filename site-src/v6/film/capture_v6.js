@@ -1,6 +1,9 @@
 // NSKO v6 film: frame capture. Reads the plan written by film_v6.py and shoots every sample of every frame
 // through the page's capture API (?capture=1): scroll + window.__seek(t, y, videoT), two animation frames, JPEG q95.
 // usage: node capture_v6.js PLAN.json RAW_DIR [--from F] [--to F] [--workers N] [--port P]
+//        node capture_v6.js --probe [--port P]   (writes layout_v6.json: the homepage's section tops at 1920x1080,
+//                                                 which film_v6.py follows; run it after any change to the page)
+// Ports: 8801-8809 only on this machine (another job uses 8821-8829).
 // Each frame's samples are written as RAW_DIR/{d|p}FFFF_KK.jpg, then a marker RAW_DIR/FFFF.ok.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -9,22 +12,23 @@ const { serve } = require(path.join(__dirname, 'serve.js'));
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const PROBE = args.includes('--probe');
 const planPath = args[0], raw = args[1];
-const FROM = +opt('--from', 0), TO = +opt('--to', 1e9), WORKERS = +opt('--workers', 3), PORT = +opt('--port', 8771);
-const plan = JSON.parse(fs.readFileSync(planPath, 'utf8'));
+const FROM = +opt('--from', 0), TO = +opt('--to', 1e9), WORKERS = +opt('--workers', 3), PORT = +opt('--port', 8801);
+const plan = PROBE ? null : JSON.parse(fs.readFileSync(planPath, 'utf8'));
 const ROOT = path.resolve(__dirname, '../../../public');
 const VIEWS = {
   desk: { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
 };
-fs.mkdirSync(raw, { recursive: true });
+if (!PROBE) fs.mkdirSync(raw, { recursive: true });
 
 async function openView(br, name) {
   const ctx = await br.newContext(VIEWS[name]);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.error(`[${name}] pageerror ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') console.error(`[${name}] console ${m.text()}`); });
-  await page.goto(`http://127.0.0.1:${PORT}/preview/v6/index.html?capture=1`, { waitUntil: 'load' });
+  await page.goto(`http://127.0.0.1:${PORT}/index.html?capture=1`, { waitUntil: 'load' });
   await page.evaluate(() => window.__ready);
   return page;
 }
@@ -50,9 +54,19 @@ async function worker(br, wi, frames) {
   }
 }
 
+async function probe(br) {
+  const page = await openView(br, 'desk');
+  const c = await page.evaluate(() => window.__capture);
+  const s = Object.assign({}, c.sections, { end: c.docHeight - c.viewport[1] - 154 });
+  const out = { measured: new Date().toISOString(), viewport: c.viewport, docHeight: c.docHeight, sections: s, lab: c.pinned.lab, drop: c.pinned.drop };
+  fs.writeFileSync(path.join(__dirname, 'layout_v6.json'), JSON.stringify(out, null, 1));
+  console.log('layout_v6.json', JSON.stringify(out));
+}
+
 (async () => {
   const srv = await serve(ROOT, PORT);
   const br = await chromium.launch();
+  if (PROBE) { await probe(br); await br.close(); srv.close(); return; }
   const todo = plan.frames.filter((fr) => fr.f >= FROM && fr.f <= TO);
   // contiguous blocks per worker keep each page's scroll local (cheaper seeks), interleaved by block
   const BLOCK = 6, lists = Array.from({ length: WORKERS }, () => []);

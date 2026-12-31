@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""NSKO Solutions v6 "street": the 20.000 s walkthrough film of /preview/v6/ (600 frames, 30 fps).
+"""NSKO Solutions v6 "street": the 20.000 s walkthrough film of the homepage (/index.html?capture=1; 600 frames, 30 fps).
+
+  node capture_v6.js --probe     # first: measures the live page's section tops -> layout_v6.json (the cut below was
+                                 # timed on the prototype; every desktop key after the drop follows its own section)
 
 Stages (run in this order; `all` runs them all):
   plan      camera path -> WORK/plan.json (every frame: view, and its motion-blur samples (page clock, scrollY))
@@ -28,6 +31,28 @@ BEAT = 60.0 / 140.0                 # 140 bpm, half-time feel
 DROP = 3.0                          # the beat drops here (hero -> drop)
 PT_OFF = 0.15                       # page clock = film clock + 0.15 s, so frame 0 already has the type rising
 SHUTTER = 0.5                       # 180 degree shutter for motion blur on fast moves
+# QA fix 2 (Dec 2026): the blur now grows with speed from the first visible pixel of travel (no on/off threshold)
+BLUR_MIN, BLUR_PX = 1.5, 4.0        # under 1.5 device px of travel per shutter: one sample; then one per 4 px (2-16)
+
+# the prototype's section tops (desktop 1920x1080), which the keys below were cut against; layout_v6.json (written by
+# `node capture_v6.js --probe`) holds the real page's tops, and Y() moves each key with the section it sits in
+OLD_TOPS = [('drop', 1080), ('room', 5184), ('work', 6446), ('storm', 8842), ('look', 9922), ('lab', 12352), ('start', 16198),
+            ('end', 17000)]   # 'end': the last screen (bottom 17154), whatever sits above it
+try:
+    LAYOUT = json.load(open(os.path.join(HERE, 'layout_v6.json')))
+except (OSError, ValueError):
+    LAYOUT = None
+
+
+def Y(y):
+    if not LAYOUT:
+        return y
+    tops = LAYOUT['sections']
+    name, old = OLD_TOPS[0]
+    for n, t in OLD_TOPS:
+        if y >= t:
+            name, old = n, t
+    return y + (tops.get(name, old) - old)
 
 
 def bt(k):
@@ -65,11 +90,10 @@ SHOTS = [
         (bt(19), 10236, 90), (bt(22), 10330, 60)]),    # both figure titles and captions in frame
     dict(name='field: flown through the headset', view='desk', a=bt(22), b=bt(24), keys=[
         (bt(22), 11160, 300), (bt(24), 11330, 80)]),
-    dict(name='lab strip flick', view='desk', a=bt(24), b=bt(26), keys=[
-        (bt(24), 12700, 250), (bt(26), 13560, 250)]),
-    dict(name='phone', view='phone', a=bt(26), b=START, keys=[
-        (bt(26), 0, 40), (bt(26) + 0.52, 50, 120), (bt(26) + 1.02, 844, 150), (bt(26) + 2.45, 2320, 220),
-        (START, 2340, 60)]),
+    dict(name='lab strip: three cards, each held', view='desk', a=bt(24), b=bt(28), keys='LAB'),
+    dict(name='phone', view='phone', a=bt(28), b=START, keys=[
+        (bt(28), 0, 60), (bt(28) + 0.35, 50, 180), (bt(28) + 0.68, 844, 225), (bt(28) + 1.63, 2320, 330),
+        (START, 2340, 90)]),
     dict(name='start > footer', view='desk', a=START, b=20.0, keys=[
         (START, 16124, 70), (18.45, 16230, 70),      # START: ticker under the nav, headline, button, steps
         (END_HIT, 17080, 260),                       # glide down; the footer lockup rises into place on the hit
@@ -81,9 +105,36 @@ SECTIONS = [  # for the report and the cut strips: (time, label)
     (0.0, 'Hero: COMPLEX MADE REAL. intro'), (2.45, 'whip to THE DROP'), (bt(0), 'THE DROP: break-apart scrub (beat drop)'),
     (5.60, 'whip to NO SUITS'), (bt(7), 'NO SUITS manifesto'), (7.72, 'whip to WHAT WE BUILD'), (bt(12), 'FOUR WAYS IN tiles + loops'),
     (9.45, 'whip to THE FIELD'), (bt(16), 'A Storm of them.'), (bt(19), 'cut: Medicine, where roads end. / One case.'),
-    (bt(22), 'cut: Flown through the headset.'), (bt(24), 'cut: THE NSKO LAB strip flick'), (bt(26), 'cut: phone 390 px'),
+    (bt(22), 'cut: Flown through the headset.'), (bt(24), 'cut: THE NSKO LAB strip, three held cards'), (bt(28), 'cut: phone 390 px'),
     (START, 'cut: START, BRING US THE HARD Problem.'), (18.45, 'glide to the footer lockup'), (END_HIT, 'logo hit, settle'), (20.0, 'end')]
-CUTS = [bt(0), bt(7), bt(12), bt(16), bt(19), bt(22), bt(24), bt(26), START]
+CUTS = [bt(0), bt(7), bt(12), bt(16), bt(19), bt(22), bt(24), bt(28), START]
+
+
+def lab_keys(a, b):
+    """The Lab strip moves in steps (home.js: each card position holds for 40 % of its step). Three holds of about
+    0.36 s on cards 2, 3 and 4, with quick eased moves between them; inside a hold the page drifts a little but the
+    strip stays still."""
+    vh = 1080
+    if LAYOUT and LAYOUT.get('lab'):
+        L = LAYOUT['lab']; st, en, k = L['start'], L['end'], max(1, L['steps'])
+    else:                                                    # prototype estimate (10 cards of 420 px + gaps)
+        st, en, k = 12352, 12352 + 2830, 6
+    span = (en - st - 0.24 * vh) / k                         # scroll per step
+    hold = 0.4 * span
+    yc = lambda j: st + 0.12 * vh + j * span                 # the middle of the hold on step j
+    d = hold * 0.5                                           # drift inside a hold (stays inside it)
+    T = (b - a); th = T * 0.21; tm = (T - 3 * th) / 2
+    t1, t2, t3 = a, a + th + tm, a + 2 * (th + tm)
+    vd = d / th
+    return [(t1, yc(1) - d / 2, vd), (t1 + th, yc(1) + d / 2, vd), (t2, yc(2) - d / 2, vd), (t2 + th, yc(2) + d / 2, vd),
+            (t3, yc(3) - d / 2, vd), (b, yc(3) + d / 2, vd)]
+
+
+for _s in SHOTS:   # desktop keys follow their own section on the real page; the Lab strip gets its held steps
+    if _s['keys'] == 'LAB':
+        _s['keys'] = lab_keys(_s['a'], _s['b'])
+    elif _s['view'] == 'desk':
+        _s['keys'] = [(t, Y(y), v) for (t, y, v) in _s['keys']]
 
 
 def herm(keys, t):
@@ -109,7 +160,7 @@ def cam(t):
     return herm(shot_at(t)['keys'], t)
 
 
-STORM_Y = 8842                      # page y of the storm section (desktop)
+STORM_Y = Y(8842)                   # page y of the storm section (desktop)
 PINS = {'desk': [(1080 - 0.5, 4104 - 40)], 'phone': [(844 - 0.5, 2785 - 40)]}   # break-apart pins (page holds still)
 
 
@@ -131,7 +182,7 @@ def make_plan():
         # landing a whip on the storm clip: a short shutter there, or the swarm's small dark drones smear into boxes
         sh = SHUTTER * (0.2 if s['view'] == 'desk' and STORM_Y - 760 < herm(s['keys'], t) < STORM_Y + 200 else 1.0)
         disp = abs(v) * dpr * sh / FPS                  # device px moved while the shutter is open
-        n = 1 if disp < 24 else int(min(16, max(2, round(disp / 6))))
+        n = 1 if disp < BLUR_MIN else int(min(16, max(2, math.ceil(disp / BLUR_PX))))
         samples = []
         for k in range(n):
             ts = t if n == 1 else t + ((k + 0.5) / n - 0.5) * sh / FPS
@@ -230,9 +281,9 @@ def draw_mono(d, xy, text, font, fill):
 
 
 PHONE_TAGS = [  # (start offset into the phone shot, text, x, y, right-aligned, bullet)
-    (0.12, 'NSKO SOLUTIONS / PHONE', 170, 150, False, True),
-    (0.40, 'VIEWPORT 390 PX', 170, 1972, False, False),
-    (0.62, 'NSKOSOLUTIONS.CO.UK', 3670, 1972, True, False),
+    (0.08, 'NSKO SOLUTIONS / PHONE', 170, 150, False, True),
+    (0.27, 'VIEWPORT 390 PX', 170, 1972, False, False),
+    (0.41, 'NSKOSOLUTIONS.CO.UK', 3670, 1972, True, False),
 ]
 
 

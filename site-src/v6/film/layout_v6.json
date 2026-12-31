@@ -1,0 +1,35 @@
+{
+ "measured": "2026-12-31T11:42:06.294Z",
+ "viewport": [
+  1920,
+  1080
+ ],
+ "docHeight": 23650,
+ "sections": {
+  "hero": 0,
+  "drop": 1080,
+  "vigie": 5184,
+  "room": 8144,
+  "work": 9368,
+  "field": 11707,
+  "storm": 11707,
+  "look": 12787,
+  "lab": 14706,
+  "warehouse": 18552,
+  "start": 20097,
+  "form": 21308,
+  "footer": 22770,
+  "end": 22416
+ },
+ "lab": {
+  "start": 14706,
+  "end": 17472,
+  "steps": 6,
+  "note": "strip moves 12-88 % of the pin, in steps: each card position holds for 40 % of its step"
+ },
+ "drop": {
+  "start": 1080,
+  "end": 4104,
+  "note": "break-apart 7-40 %, callouts 40-73 %"
+ }
+}
