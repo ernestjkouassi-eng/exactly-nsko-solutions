@@ -1,1 +1,0 @@
-function e(e,t){return function(e,t){let n=e.parentId?t(e.parentId):void 0,r=n?.parentId?t(n.parentId):void 0;if(r?.type!==`building`)return[];let i=[];for(let e of r.children){let n=t(e);n?.type===`unit`&&i.push(n)}return i}(e,t).find(t=>t.members.includes(e.id))??null}export{e as t};

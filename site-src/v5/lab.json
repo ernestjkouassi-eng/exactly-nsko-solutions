@@ -61,7 +61,8 @@
     "3D models",
     "Machines and floor modelled in code by NSKO."
    ]
-  ]
+  ],
+  "retired": true
  },
  {
   "key": "land",
@@ -104,7 +105,9 @@
     "Globe",
     "NSKO Vigie. Its own credits sit inside the globe."
    ]
-  ]
+  ],
+  "retired": true,
+  "keep_app": true
  },
  {
   "key": "parts",
@@ -114,7 +117,8 @@
   "try": "Pick a part, press Make it, turn it in 3D, then press Download STL for the printer.",
   "tags": [
    "Saved example run",
-   "Sample designs", "Made by NSKO"
+   "Sample designs",
+   "Made by NSKO"
   ],
   "notes": [
    "A person must check any design before it is made.",
@@ -137,7 +141,8 @@
     "Data",
     "The four descriptions and designs are samples made by NSKO. No third-party models, files or drawings are used."
    ]
-  ]
+  ],
+  "retired": true
  },
  {
   "key": "breach",
@@ -146,7 +151,8 @@
   "one": "An example run on our own practice app: a clear report of the holes, and the fix for each.",
   "try": "Press “Run the check”, read the report, then pick a finding to see the fix and the re-check.",
   "tags": [
-   "Example run", "Our practice app",
+   "Example run",
+   "Our practice app",
    "Simulated data"
   ],
   "notes": [
@@ -191,7 +197,8 @@
     "Models",
     "Walls, doors, windows, floors and kitchen are generated in code by NSKO. None of the original’s bundled items, materials or sounds are used."
    ]
-  ]
+  ],
+  "retired": true
  },
  {
   "key": "scan",
@@ -218,7 +225,8 @@
     "3D library",
     "three.js r185, MIT licence."
    ]
-  ]
+  ],
+  "retired": true
  },
  {
   "key": "pulse",
@@ -247,7 +255,8 @@
     "3D library",
     "three.js, MIT licence. Pump set and sensor modelled in code by NSKO."
    ]
-  ]
+  ],
+  "retired": true
  },
  {
   "key": "circuit",
@@ -275,7 +284,8 @@
     "3D library",
     "three.js, MIT licence. Board and parts modelled in code by NSKO."
    ]
-  ]
+  ],
+  "retired": true
  },
  {
   "key": "orbit",
@@ -302,6 +312,7 @@
     "3D",
     "Terrain and rovers modelled in code by NSKO. three.js r185, MIT licence."
    ]
-  ]
+  ],
+  "part_of": "NSKO Carrier"
  }
 ]

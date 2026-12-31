@@ -53,3 +53,12 @@
 - Known trade-off: before any touch the phone loads 857 kB (was 626 kB) so the next stop plays instantly; walking the whole site now needs far less data than the old ~15 MB.
 - Still worth a real-iPhone flick test out of rooms 6 and 7.
 - Rollback: reset main to 4e43acf or use Cloudflare Deployments.
+
+## 31 Dec 2026 · site changes agreed with Ernest (branch site-v6-street, not committed or deployed)
+- Agent 3 (Brand) with Agent 4 (UI) and Agent 9 (Content), from films/docs/SITE-CHANGES-31DEC.md.
+- Five services plus Start here: NSKO Prototype (was Prototype Lab; adds walk-through film £3,250, CGI still £450, NSKO Lagune quoted after a call), Drones and robots (was Machine Intelligence; adds NSKO Orbit £20,000), NSKO Vigie £15,000, NSKO Secure, Platforms. Old enquiry names still accepted for cached pages.
+- Lab: Factory, Land, Parts, Build, Scan, Pulse and Circuit retired (source kept; pages 301 to /services/). Robotics and Breach stay; Orbit is now part of NSKO Carrier. Land's app stays at /lab/land/app/ for the Vigie globe.
+- New pages /lagune/ (floating bin, add-on packs, honest labels) and /prototype/; new home sections; warehouse now 7 stops (Lagune = OBJECT 003, Nightjar gone).
+- QA fixes: /vigie/ indexable (robots + headers; /vigie/globe/ stays noindex), /vigie/ in the sitemap, phones load the Vigie teaser only after a touch or scroll.
+- Films not final yet: Lagune and Prototype show a poster still (no player, no broken requests) until the encodes land in public/media/v6/.
+- Known limit: the warehouse film still has the old Lagune tank robot and old service names on the bench wall (walked past; the Lagune stop now rests on the wide hall shot). Re-render those legs later.

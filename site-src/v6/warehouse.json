@@ -1,5 +1,5 @@
 {
-  "_doc": "The stops of /warehouse/, in walking order. site-src/v6/build_v6.py reads this; site-src/v6/WAREHOUSE.md explains every field and how to add a stop or render new walk frames.",
+  "_doc": "The stops of /warehouse/, in walking order. site-src/v6/build_v6.py reads this; site-src/v6/WAREHOUSE.md explains every field and how to add a stop or render new walk frames. 31 Dec 2026: NSKO Carrier carries NSKO Orbit (its mission-control screen), NSKO Lagune is the floating bin, NSKO Nightjar and the retired Lab demos are gone.",
   "manifest": "/media/v5/walk.json",
   "stops": [
     {
@@ -22,9 +22,17 @@
       "walk": {"arrive": 252, "rep": 309, "leave": 330},
       "gap": "70vh",
       "h": "190vh",
-      "media": {"type": "ad", "name": "drone", "bar": "NSKO drone · 30 s concept film", "label": "NSKO drone concept film, 30 seconds, with sound",
-                "note": "Concept film. The drone is a concept we are designing: planned capabilities, not a finished product. Scenes are computer-made, not filmed."},
-      "link": {"href": "/#drop", "label": "Take it apart"}
+      "media": {
+        "type": "ad",
+        "name": "drone",
+        "bar": "NSKO drone · 30 s concept film",
+        "label": "NSKO drone concept film, 30 seconds, with sound",
+        "note": "Concept film. The drone is a concept we are designing: planned capabilities, not a finished product. Scenes are computer-made, not filmed."
+      },
+      "code_name": "NSKO Carrier + NSKO Orbit",
+      "title2": "+ NSKO Orbit mission control",
+      "note2": "NSKO Orbit is its mission-control screen: alerts, maps and a timeline for one drone or a fleet. The Orbit demo is real software on simulated data.",
+      "links": [{"href": "/#drop", "label": "Take it apart"}, {"href": "/lab/orbit/", "label": "Open NSKO Orbit"}]
     },
     {
       "id": "vigie",
@@ -36,47 +44,48 @@
       "walk": {"arrive": 377, "rep": 421, "leave": 437},
       "gap": "75vh",
       "h": "190vh",
-      "media": {"type": "ad", "name": "vigie", "bar": "NSKO Vigie · 30 s ad", "label": "NSKO Vigie ad, 30 seconds, with sound",
-                "note": "Real software, simulated data. People and rooms in the film are computer-made: Concept. Face match runs only on a client's own cameras, against an opt-in list; unknown faces are blurred."},
+      "media": {
+        "type": "ad",
+        "name": "vigie",
+        "bar": "NSKO Vigie · 30 s ad",
+        "label": "NSKO Vigie ad, 30 seconds, with sound",
+        "note": "Real software, simulated data. People and rooms in the film are computer-made: Concept. Face match runs only on a client's own cameras, against an opt-in list; unknown faces are blurred."
+      },
       "link": {"href": "/vigie/", "label": "Open Vigie"}
     },
     {
       "id": "lagune",
       "code": "OBJECT 003",
       "title": "NSKO Lagune",
-      "line": "It cleans. It learns. A water-cleaning robot we are designing: a concept design, not a built or proven robot.",
-      "status": ["Concept"],
-      "walk": {"arrive": 485, "rep": 529, "leave": 545},
+      "line": "A floating bin for charities, villages and canals. It runs on sunlight, rides the water level and texts you when it is full. A concept design: not built, tested or proven.",
+      "status": ["Concept", "3D visualisation"],
+      "walk": {"arrive": 559, "rep": 564, "leave": 568},
       "gap": "75vh",
-      "media": {"type": "image", "src": "/media/v5/prod/lagune-1280.webp", "srcset": "/media/v5/prod/lagune-640.webp 640w, /media/v5/prod/lagune-1280.webp 1280w",
-                "w": 1280, "h": 719, "alt": "NSKO Lagune, a white water-cleaning robot with a slim mast, floating in a glass water tank in the warehouse. A concept render."},
-      "link": {"href": "/services/#prototype-lab", "label": "Concept sprint prices"}
+      "media": {
+        "type": "ad",
+        "name": "lagune",
+        "bar": "NSKO Lagune · 30 s ad",
+        "label": "NSKO Lagune ad, 30 seconds, with sound",
+        "note": "Concept: not built, tested or proven. Every picture is computer-made (3D visualisation); any reading on screen is simulated data.",
+        "still_tag": "Concept · 3D visualisation",
+        "poster_alt": "NSKO Lagune, a floating bin with a purple collar and a dark body, on calm water with floating litter. A 3D visualisation of a concept."
+      },
+      "link": {"href": "/lagune/", "label": "See NSKO Lagune"},
+      "kicker": "Object 003",
+      "packs": ["+ Brand pack", "+ Water pack", "+ Weather pack"],
+      "h": "190vh"
     },
     {
-      "id": "nightjar",
-      "code": "OBJECT 004",
-      "title": "NSKO Nightjar",
-      "line": "Built for the dark. A four-rotor drone we are designing: a concept design, not flight-certified or proven.",
-      "status": ["Concept"],
-      "walk": {"arrive": 589, "rep": 633, "leave": 649},
-      "gap": "75vh",
-      "h": "190vh",
-      "media": {"type": "image", "src": "/media/v5/prod/nightjar-960.webp", "srcset": "/media/v5/prod/nightjar-640.webp 640w, /media/v5/prod/nightjar-960.webp 960w",
-                "w": 960, "h": 541, "alt": "NSKO Nightjar, a white four-rotor drone with ringed rotors, hovering. A concept render.",
-                "apart": {"src": "/media/v5/prod/nightjar-apart-960.webp", "srcset": "/media/v5/prod/nightjar-apart-640.webp 640w, /media/v5/prod/nightjar-apart-960.webp 960w",
-                          "alt": "NSKO Nightjar broken apart into its parts. A concept render.", "button": "Tap to break it apart"}},
-      "link": {"href": "/services/#prototype-lab", "label": "Concept sprint prices"}
+      "id": "lab-robotics",
+      "lab": "robotics",
+      "walk": {"arrive": 943, "rep": 946, "leave": 950},
+      "gap": "120vh"
     },
-    {"id": "lab-robotics", "lab": "robotics", "walk": {"arrive": 943, "rep": 946, "leave": 950}, "gap": "120vh"},
-    {"id": "lab-factory", "lab": "factory", "walk": {"arrive": 969, "rep": 972, "leave": 975}},
-    {"id": "lab-land", "lab": "land", "walk": {"arrive": 979, "rep": 982, "leave": 985}},
-    {"id": "lab-parts", "lab": "parts", "walk": {"arrive": 987, "rep": 990, "leave": 993}},
-    {"id": "lab-breach", "lab": "breach", "walk": {"arrive": 995, "rep": 998, "leave": 1001}},
-    {"id": "lab-build", "lab": "build", "walk": {"arrive": 1002, "rep": 1004, "leave": 1007}},
-    {"id": "lab-scan", "lab": "scan", "walk": {"arrive": 1009, "rep": 1012, "leave": 1015}},
-    {"id": "lab-pulse", "lab": "pulse", "walk": {"arrive": 1016, "rep": 1018, "leave": 1021}},
-    {"id": "lab-circuit", "lab": "circuit", "walk": {"arrive": 1022, "rep": 1024, "leave": 1027}},
-    {"id": "lab-orbit", "lab": "orbit", "walk": {"arrive": 1029, "rep": 1032, "leave": 1035}},
+    {
+      "id": "lab-breach",
+      "lab": "breach",
+      "walk": {"arrive": 995, "rep": 998, "leave": 1001}
+    },
     {
       "id": "start",
       "kind": "end",

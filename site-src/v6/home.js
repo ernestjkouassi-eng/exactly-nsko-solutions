@@ -10,7 +10,9 @@
   const CAP = Q.get('capture') === '1';
   // old v5 homepage addresses (v6 QA fix round 1): the walk's stops live on /warehouse/ now. #floor and #build are
   // ids on this page (the hero, "What we build"); #vigie, #lab and #start never moved.
-  const MOVED = { door: '/warehouse/#door', lagune: '/warehouse/#lagune', nightjar: '/warehouse/#nightjar' };
+  // old homepage anchors that now live elsewhere. #lagune is back on the homepage (NSKO Lagune, 31 Dec 2026); NSKO
+  // Nightjar is retired, so its old link opens the warehouse
+  const MOVED = { door: '/warehouse/#door', nightjar: '/warehouse/' };
   const moved = () => { const to = MOVED[location.hash.slice(1)]; if (to) { location.replace(to); return true; } return false; };
   W.addEventListener('hashchange', moved);
   if (!CAP && moved()) return;
@@ -323,7 +325,7 @@
   };
 
   /* ---------------------------------------------------------------- 06 the lab (horizontal strip) */
-  const lab = $('#lab'), labTrack = $('#lab-track'), labCount = $('#lab-count'), labBar = $('#lab-bar');
+  const lab = $('#lab'), labTrack = $('#lab-track'), labCount = $('#lab-count'), labBar = $('#lab-bar'), labMeter = $('.lab-meter');
   const LB = { top: 0, h: 0, max: 0, step: 1, k: 1 };
   const labCards = $$('.card', labTrack);
   const measureLab = () => {
@@ -332,7 +334,13 @@
     // one step = one card (its width plus the gap): the strip comes to rest on each card position in turn
     LB.step = labCards.length > 1 ? Math.max(1, labCards[1].offsetLeft - labCards[0].offsetLeft) : Math.max(1, LB.max);
     LB.k = Math.max(1, Math.ceil(LB.max / LB.step - 0.02));
-    if (!RM) lab.style.height = `${Math.round(vh + LB.max * (phone ? 1.15 : 1.0) + vh * 0.35)}px`;
+    // the strip only moves when the cards are wider than the screen. Two demos (31 Dec 2026) fit a desktop screen:
+    // then nothing is pinned (lab-flat) and the section scrolls like the others, with no dead scroll and nothing cut
+    // off under the header on a short laptop screen
+    const flat = LB.max < 8;
+    lab.classList.toggle('lab-flat', flat);
+    if (!RM) lab.style.height = flat ? '' : `${Math.round(vh + LB.max * (phone ? 1.15 : 1.0) + vh * 0.35)}px`;
+    if (labMeter) labMeter.hidden = flat;
     LB.top = pageTop(lab); LB.h = lab.offsetHeight;
   };
   const rLab = (t, sy) => {
@@ -346,7 +354,7 @@
     const HOLD = 0.4, g = u >= LB.k ? 1 : sm(cl((f - HOLD / 2) / (1 - HOLD)));
     const x = Math.min(LB.max, (i + g) * LB.step), q = LB.max ? x / LB.max : 0;
     css(labTrack, 'transform', `translate3d(${f3(-x)}px,0,0)`);
-    const n = String(1 + Math.round(q * 9)).padStart(2, '0');
+    const n = String(1 + Math.round(q * Math.max(0, labCards.length - 1))).padStart(2, '0');
     if (labCount.textContent !== n) labCount.textContent = n;
     css(labBar, 'transform', `scaleX(${f3(0.1 + 0.9 * q)})`);
   };

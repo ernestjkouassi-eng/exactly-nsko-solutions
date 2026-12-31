@@ -158,6 +158,44 @@ html.is-capture *,html.is-capture *::before,html.is-capture *::after{transition:
 .vg-who p{color:var(--body-c);font-size:15px;line-height:1.45}
 @media (max-width:900px){.vg-feats{grid-template-columns:1fr}.vg-who{grid-template-columns:1fr}}
 
+/* ------------------------------------------------------------------ NSKO Lagune and NSKO Prototype (homepage, /lagune/, /prototype/; 31 Dec 2026) */
+/* a film slot whose film is not final yet: its poster as a plain still (chrome.adp, ad_ready() False) */
+.adp-still .adp-box{background:var(--char)}
+/* add-on packs: the base bin pulled apart, and three packs that bolt on to it (a powder tab = the plug) */
+.lg-pk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:stretch}
+.lg-apart{position:relative;margin:0;background:#000;border:1px solid var(--c1);display:flex;flex-direction:column}
+.lg-apart img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.lg-apart-tag{position:absolute;left:12px;top:12px}
+.lg-apart figcaption{margin-top:auto;padding:12px 14px;border-top:1px solid var(--c1);color:var(--c3);font-size:11px;letter-spacing:.1em}
+.packs{display:grid;gap:12px;align-content:start}
+.pack{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px 30px;border:1px solid rgba(182,223,245,.38)}
+.pack-plug{position:absolute;left:-1px;top:20px;width:9px;height:36px;background:var(--powder)}
+.pack-n{color:var(--powder);font-size:11px;letter-spacing:.14em}
+.pack-t{font:800 22px/1.05 var(--cond);text-transform:uppercase;letter-spacing:.02em;color:var(--cream)}
+.pack-l{color:var(--white);font-size:16px;line-height:1.45}
+.pack-p{color:var(--body-c);font-size:14.5px;line-height:1.45}
+.pack-lab{align-self:flex-start;margin-top:6px;color:var(--powder);white-space:normal;height:auto;min-height:26px;padding-top:5px;padding-bottom:5px;line-height:1.3}
+@media (max-width:900px){.lg-pk{grid-template-columns:1fr}}
+/* NSKO Prototype: what you can ask for, the four steps, and the model in three stages */
+.pt-asks,.pr-asks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px;border-top:1px solid rgba(247,245,255,.3)}
+.pt-asks li,.pr-asks li{padding:18px 0 22px;border-bottom:1px solid rgba(247,245,255,.3)}
+.pt-asks b,.pr-asks b{display:block;font:800 22px/1.05 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+.pt-asks p,.pr-asks p{margin-top:8px;font-size:15px;line-height:1.45;color:var(--body-c)}
+.pt-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pt-steps li{display:flex;flex-direction:column;gap:8px;padding:18px 18px 20px;border:1px solid rgba(247,245,255,.3)}
+.pt-steps .mono{color:var(--powder);font-size:12px}
+.pt-steps b{font:800 20px/1.05 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+.pt-steps p{font-size:15px;line-height:1.45;color:var(--body-c)}
+.pt-stages{margin:22px 0 0}
+.pt-stages ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pt-stages li{position:relative;background:#000;border:1px solid rgba(247,245,255,.3)}
+.pt-stages img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.pt-stages li .mono{display:block;padding:8px 10px;font-size:11px;letter-spacing:.12em;color:var(--cream);border-top:1px solid rgba(247,245,255,.3)}
+.pt-stages figcaption{margin-top:10px;font-size:11px;letter-spacing:.1em;color:var(--c3)}
+@media (max-width:1100px){.pt-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.pt-asks,.pr-asks{grid-template-columns:1fr}}
+@media (max-width:560px){.pt-steps{grid-template-columns:1fr}.pt-stages ol{gap:6px}.pt-stages li .mono{padding:6px 6px;font-size:10px;letter-spacing:.08em}}
+
 /* ------------------------------------------------------------------ inner pages: building blocks (CHROME.md) */
 .pg{position:relative;padding:calc(var(--hdr) + 64px) var(--pad) 110px;max-width:calc(var(--wide) + 2 * var(--pad));margin:0 auto}
 .pg-top{position:relative;padding-bottom:40px;margin-bottom:56px;border-bottom:1px solid var(--c1)}

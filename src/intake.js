@@ -18,7 +18,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 const MIME = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'text/plain', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
 
 // Keep these lists in step with site-src/v5/enquiry.js and scripts/build_v5.py.
-export const SERVICES = ['Machine Intelligence', 'Prototype Lab', 'NSKO Secure', 'Platforms', 'Not sure yet'];
+// The five services (31 Dec 2026). 'Machine Intelligence' and 'Prototype Lab' (the old names) stay valid, so a form on a
+// page cached before the change still sends.
+export const SERVICES = ['NSKO Prototype', 'Drones and robots', 'NSKO Vigie', 'NSKO Secure', 'Platforms', 'Not sure yet', 'Machine Intelligence', 'Prototype Lab'];
 export const BUDGETS = ['Under £2k', '£2k to £5k', '£5k to £15k', '£15k to £50k', '£50k+', 'Not sure'];
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 

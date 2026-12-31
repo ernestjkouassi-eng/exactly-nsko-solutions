@@ -1,0 +1,46 @@
+{
+ "_source": "films/docs/lagune/LAGUNE-SPEC.md (Agent 2, 31 Dec 2026; add-on packs: Ernest, 31 Dec, \"Add on\"). Concept: not built, tested or proven. Product shots are 3D visualisation, readings are Simulated data. No numbers here (a number would need Design spec next to it). Never: AI, real brand names, the reference bin, all clear, no flood risk, predicts, safe to drink, clean water, purifies, capture rates.",
+ "name": "NSKO Lagune",
+ "line": "A floating bin for charities, villages and canals.",
+ "intro": "It sits at the water's surface and pulls the top layer of water through a catch bag. It runs on sunlight, rides the water level and sends a text when it is full.",
+ "concept": "A concept we are designing: not built, not tested and not proven.",
+ "film_note": "Concept: not built, tested or proven. Every picture is computer-made (3D visualisation); any reading on screen is simulated data.",
+ "features": [
+  {"title": "Runs on sunlight", "line": "No mains, no cable, no dock: the sun runs it."},
+  {"title": "Rides the water", "line": "One anchor line, and it rises and falls with the water."},
+  {"title": "Texts you when full", "line": "Bag nearly full? Your phone gets a text, even a basic one."},
+  {"title": "Wildlife comes first", "line": "It drinks slowly, and stops when an animal comes near."},
+  {"title": "Counts every piece", "line": "Bottle, bag, cup, can: it counts what it catches, by type."},
+  {"title": "No signal needed", "line": "Out of range? It still reports in, and shows on the NSKO Vigie map."}
+ ],
+ "more": [
+  {"title": "Works with the current", "line": "In a river, the flow does half the work."},
+  {"title": "Three catch layers", "line": "Rubbish, fine bits and oil, each caught on its own."},
+  {"title": "Checks the water", "line": "pH, temperature, clarity and salts, read on the spot through the day."},
+  {"title": "Its own impact page", "line": "Scan the lid and see what this bin has done."},
+  {"title": "Flat-pack, fix locally", "line": "Ships flat, bolts together with hand tools, and spares can be made nearby."},
+  {"title": "Seen at night", "line": "A soft white light so boats see it after dark."},
+  {"title": "Quick bag swap", "line": "Lift the bag frame out, drop a fresh one in: a one-person job."},
+  {"title": "Tells you if moved", "line": "If someone takes it, you know where it went."}
+ ],
+ "packs_intro": "One body, three bolt-on packs. The base bin stays simple for villages and charities; the packs add what a brand, a water team or a council needs.",
+ "packs": [
+  {"key": "brand", "name": "Brand pack", "title": "Brand tracker", "line": "See where each brand's packaging ends up.", "parts": "Label camera, count mat and monthly reports.", "label": "Brand A and Brand B are invented"},
+  {"key": "water", "name": "Water pack", "title": "Water warnings", "line": "It can't prove water is safe, but it warns fast when it may not be.", "parts": "Water warnings, a blue-green algae outlook and a fish oxygen alert.", "label": "Warnings only. Not a safety test."},
+  {"key": "weather", "name": "Weather pack", "title": "Weather on the water", "line": "Wind, rain and rising water, read on the spot.", "parts": "A weather head on the mast and a rising-water alert.", "label": "Local readings, not official warnings"}
+ ],
+ "status": [
+  {"word": "Normal", "line": "Readings in this spot's usual range. Not a safety test.", "chip": "st-n"},
+  {"word": "Check", "line": "One reading is unusual. Lab sample asked for.", "chip": "st-c"},
+  {"word": "Warning", "line": "Avoid contact, test before use.", "chip": "st-w"}
+ ],
+ "status_foot": "Lagune warns. It cannot say water is safe: only a lab test can.",
+ "who": [
+  {"title": "Charities and NGOs", "line": "Catches rubbish every day between clean-up days, with a public page of real readings for donors."},
+  {"title": "Rural and riverside villages", "line": "Solar, low voltage and flat-pack. It sends alerts without phone signal."},
+  {"title": "Lagoon and fishing communities", "line": "Rides the water level on one anchor; a night light keeps it visible to boats."},
+  {"title": "UK canals and rivers", "line": "Moors anywhere, needs no dock or mains, and shows on a live map."},
+  {"title": "Schools", "line": "A safe low-voltage kit; classes follow their bin's counts on its page."},
+  {"title": "Councils", "line": "Counts by type and place show which hotspots need bins or campaigns."}
+ ]
+}

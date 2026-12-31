@@ -10,13 +10,17 @@ Words, labels and credits: site-src/v5/lab.json (read by the homepage and /wareh
 The demos themselves are static copies made by scripts/v5_lab.py in public/lab/<name>/app/; the looping card clips
 come from `python3 scripts/v5_lab.py --previews` (listed in public/media/v5/lab/previews.json).
 """
-import html, json, pathlib, re, sys
+import html, json, pathlib, re, shutil, sys
 
 R = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(R / 'site-src/v6'))
 import chrome as C  # noqa: E402  (the shared v6 page chrome)
 
 LABJ = json.loads((R / 'site-src/v5/lab.json').read_text())
+# What the site shows (chrome.py, from lab.json; Ernest, 31 Dec 2026): SHOW are the Lab demos (cards, pager), PAGES
+# also has NSKO Orbit, which keeps its page as the NSKO Carrier drone's mission-control demo. Retired demos get no page.
+SHOW = C.LAB_SHOW
+PAGES = C.LAB_PAGES
 _pv = R / 'public/media/v5/lab/previews.json'
 PREVIEWS = json.loads(_pv.read_text()) if _pv.exists() else {}
 _mj = R / 'public/media/v5/media.json'
@@ -79,7 +83,7 @@ def card(i, d, media, imgf):
 <li class="lc" data-lab="{key}">
   <div class="lc-pic">{pic}{clip}{chip}</div>
   <div class="lc-b">
-    <p class="mono lc-n">Lab {i + 1:02d} / {len(LABJ)}</p>
+    <p class="mono lc-n">Lab {i + 1:02d} / {len(SHOW):02d}</p>
     <h2 class="lc-h">{e(name)}</h2>
     <p class="lc-line">{e(d["line"])}</p>
     <p class="lc-one">{e(d["one"])}</p>
@@ -100,23 +104,44 @@ def end_band(second):
 </section>'''
 
 
+NUM = {1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten'}
+
+
+def carrier_band(imgf):
+    """NSKO Orbit on /lab/: no longer a Lab demo of its own but the NSKO Carrier drone's mission-control screen."""
+    o = next(d for d in PAGES if d.get('part_of'))
+    pic = imgf('lab/' + o['key'], o['name'] + ' mission-control screen with its rover team', '(min-width: 900px) 560px, 92vw', 'lcb-img')
+    pic = pic.replace('width="16" height="9"', 'width="800" height="450"')
+    return f'''
+<section class="lab-carrier" aria-labelledby="lcb-h">
+  <div class="lcb-pic">{pic}<span class="chip chip-pw lcb-tag">Simulated data</span></div>
+  <div class="lcb-b">
+    <p class="kicker mono"><span>{e(o["part_of"])}</span> Mission control</p>
+    <h2 class="lcb-h" id="lcb-h">{e(o["name"])}</h2>
+    <p class="lcb-p">{e(o["name"])} is the mission-control screen of the {e(o["part_of"])} drone concept. Its working demo runs a team of rovers on an icy moon, on simulated data.</p>
+    <div class="btn-row"><a class="pill pill-lg" href="/lab/{o["key"]}/">Open {e(o["name"])}</a><a class="txt-link" href="/warehouse/#carrier">{e(o["part_of"])} in the warehouse</a></div>
+  </div>
+</section>'''
+
+
 def index_page(css, js, media, imgf):
-    cards = ''.join(card(i, d, media, imgf) for i, d in enumerate(LABJ))
+    cards = ''.join(card(i, d, media, imgf) for i, d in enumerate(SHOW))
+    n = len(SHOW)
     inner = f'''
 <section class="pg lab-top" aria-labelledby="lab-h">
   <div class="pg-top">
-    <p class="kicker mono"><span>The NSKO Lab</span> {len(LABJ)} working demos</p>
+    <p class="kicker mono"><span>The NSKO Lab</span> {NUM[n].lower()} working demos</p>
     <h1 class="pg-h1" id="lab-h">The NSKO <span class="goth">Lab</span></h1>
-    <p class="pg-lede">Ten working demos, one for each Lab product. Each one opens in a few seconds, works on a phone and has one clear thing to try.</p>
+    <p class="pg-lede">{NUM[n]} working demos. Each one opens in a few seconds, works on a phone and has one clear thing to try.</p>
     <p class="note lab-top-note">Built by NSKO on open source. Every demo plays saved example runs or simulated data on your device: no keys, no accounts, nothing sent anywhere. The original projects and their licences are credited on each demo’s page.</p>
   </div>
 </section>
-<section class="lab-band" aria-label="The ten Lab demos">
-  <ul class="lab-cards">{cards}
+<section class="lab-band" aria-label="The Lab demos">
+  <ul class="lab-cards" style="--n:{n}">{cards}
   </ul>
-</section>{end_band('<a class="txt-link" href="/warehouse/">Walk the warehouse</a>')}'''
+</section>{carrier_band(imgf)}{end_band('<a class="txt-link" href="/warehouse/">Walk the warehouse</a>')}'''
     return C.page('/lab/', 'The NSKO Lab · NSKO Solutions',
-                  'Ten working NSKO Lab demos: robotics, factories, flood checks, 3D parts, security reports, buildings, scans, pump faults, circuit boards and rovers. Built by NSKO on open source.',
+                  'Working NSKO Lab demos: a robot dog that walks where you tell it, and a security report with the fix for each hole. Plus NSKO Orbit, the mission-control screen of the NSKO Carrier drone. Built by NSKO on open source.',
                   inner, css=[css], scripts=[js], body_cls='lab-hub', current='/lab/')
 
 
@@ -131,7 +156,20 @@ def demo_page(i, d, css, js, media, imgf):
     creds += '<div><dt>Type</dt><dd>D-DIN and Inter, SIL Open Font Licence 1.1.</dd></div>'
     alt = d.get('alt_link')
     full = (f'<a class="pill pill-ol" href="{alt[0]}">{e(alt[1])}</a>' if alt else '') + f'<a class="pill pill-ol" href="{frame}">Open full screen</a>'
-    prv, nxt = LABJ[i - 1], LABJ[(i + 1) % len(LABJ)]
+    part = d.get('part_of')           # NSKO Orbit: the NSKO Carrier drone's mission-control demo, not a Lab demo
+    others = [x for x in SHOW if x['key'] != key]
+    if part:
+        pager = ''.join(f'<a href="/lab/{x["key"]}/"><span class="mono">Lab demo</span><b>{e(x["name"])}</b></a>' for x in SHOW[:2])
+    elif len(SHOW) > 2:
+        prv, nxt = SHOW[i - 1], SHOW[(i + 1) % len(SHOW)]
+        pager = (f'<a href="/lab/{prv["key"]}/"><span class="mono">Previous</span><b>{e(prv["name"])}</b></a>'
+                 f'<a href="/lab/{nxt["key"]}/"><span class="mono">Next</span><b>{e(nxt["name"])}</b></a>')
+    else:
+        pager = ''.join(f'<a href="/lab/{x["key"]}/"><span class="mono">The other demo</span><b>{e(x["name"])}</b></a>' for x in others)
+    crumb = (f'<a class="crumb" href="/warehouse/#carrier">{e(part)} in the warehouse</a>' if part
+             else '<a class="crumb" href="/lab/">Back to the Lab hall</a>')
+    kick = (f'<span>{e(part)}</span> Mission control' if part else f'<span>The NSKO Lab</span> {i + 1:02d} of {len(SHOW):02d}')
+    lede = (f'The mission-control screen of the {e(part)} drone concept. {e(d["one"])}' if part else e(d['one']))
     # the demo loads only when asked (a still and a Start button first): its 3D engine and data are 1 to 5 MB, which
     # every visitor paid on arrival, phones too. Without JavaScript, Start opens the demo full screen.
     concept = _is_concept(key, media)
@@ -140,11 +178,11 @@ def demo_page(i, d, css, js, media, imgf):
     inner = f'''
 <section class="pg lab-pg" aria-labelledby="h-name">
   <div class="pg-top">
-    <a class="crumb" href="/lab/">Back to the Lab hall</a>
-    <p class="kicker mono"><span>The NSKO Lab</span> {i + 1:02d} of {len(LABJ)}</p>
+    {crumb}
+    <p class="kicker mono">{kick}</p>
     <h1 class="pg-h1 lab-h1" id="h-name">{h1}</h1>
     <p class="lab-line">{e(d["line"])}</p>
-    <p class="pg-lede">{e(d["one"])}</p>
+    <p class="pg-lede">{lede}</p>
     <ul class="lab-tags" aria-label="Labels">{tags}</ul>
   </div>
 </section>
@@ -165,13 +203,16 @@ def demo_page(i, d, css, js, media, imgf):
     <p class="lab-credits-p">Built by NSKO on open source. We did not write the original projects; their makers and licences are below.</p>
     <dl class="credits">{creds}</dl>
   </section>
-  <nav class="pager" aria-label="Other Lab demos"><a href="/lab/{prv["key"]}/"><span class="mono">Previous</span><b>{e(prv["name"])}</b></a><a href="/lab/{nxt["key"]}/"><span class="mono">Next</span><b>{e(nxt["name"])}</b></a></nav>
-</section>{end_band('<a class="txt-link" href="/lab/">All ten demos</a>')}'''
+  <nav class="pager" aria-label="Other Lab demos">{pager}</nav>
+</section>{end_band('<a class="txt-link" href="/lab/">All Lab demos</a>')}'''
     ld = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'NSKO Solutions', 'item': C.SITE + '/'},
-        {'@type': 'ListItem', 'position': 2, 'name': 'The NSKO Lab', 'item': C.SITE + '/lab/'},
+        {'@type': 'ListItem', 'position': 2, 'name': 'The NSKO Lab', 'item': C.SITE + '/lab/'},  # (Orbit too: its page lives under /lab/)
         {'@type': 'ListItem', 'position': 3, 'name': name, 'item': f'{C.SITE}/lab/{key}/'}]}
-    return C.page(f'/lab/{key}/', f'{name} · The NSKO Lab', f'{name}: {d["one"]} A working NSKO Lab demo, built by NSKO on open source.',
+    title = f'{name} · {part} mission control · NSKO Solutions' if part else f'{name} · The NSKO Lab'
+    desc = (f'{name}: the mission-control screen of the {part} drone concept. {d["one"]} A working demo on simulated data, built by NSKO on open source.'
+            if part else f'{name}: {d["one"]} A working NSKO Lab demo, built by NSKO on open source.')
+    return C.page(f'/lab/{key}/', title, desc,
                   inner, css=[css], scripts=[js], body_cls='lab-demo-page', current='/lab/', ld=ld,
                   allow=(' AI ',) if key in KEEP_AI else ())
 
@@ -183,11 +224,22 @@ def write(g=None):
     css = C.css_asset(R / 'site-src/v6/pages/lab.css', 'lab')
     js = C.js_asset(R / 'site-src/v6/pages/lab.js', 'lab')
     pages = {'lab/index.html': index_page(css, js, media, imgf)}
-    for i, d in enumerate(LABJ):
+    for d in PAGES:
+        i = next((k for k, x in enumerate(SHOW) if x['key'] == d['key']), 0)
         pages[f'lab/{d["key"]}/index.html'] = demo_page(i, d, css, js, media, imgf)
     for r, h in pages.items():
         C.write(r, h)
-    missing = [d['key'] for d in LABJ if not (C.PUB / 'lab' / d['key'] / 'app/index.html').exists()]
+    # retired demos (31 Dec 2026): their pages go (public/_redirects sends /lab/<key>/ to /services/); their source and
+    # lab.json entries stay. A "keep_app" demo keeps its app folder: NSKO Land's app is the NSKO Vigie globe's Land panel.
+    for d in LABJ:
+        if not d.get('retired'):
+            continue
+        folder = C.PUB / 'lab' / d['key']
+        if d.get('keep_app'):
+            (folder / 'index.html').unlink(missing_ok=True)
+        elif folder.is_dir():
+            shutil.rmtree(folder)
+    missing = [d['key'] for d in PAGES if not (C.PUB / 'lab' / d['key'] / 'app/index.html').exists()]
     if missing:
         print('WARNING: Lab demos not copied yet, run scripts/v5_lab.py:', ', '.join(missing))
     C.write_sitemap()

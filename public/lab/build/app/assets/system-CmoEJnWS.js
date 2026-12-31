@@ -1,1 +1,0 @@
-import{v as e}from"./events-e51d7528.esm-ComeAfD0.js";import{n,r}from"./dist-t2CL6iX6.js";var t=e(),i=()=>t.jsxs(t.Fragment,{children:[t.jsx(n,{}),t.jsx(r,{})]});export{i as default};

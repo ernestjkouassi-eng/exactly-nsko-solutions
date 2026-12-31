@@ -32,7 +32,8 @@ Each stop in `warehouse.json`:
 - `walk: null`: a panel-only stop. The camera stands still on the frame the previous stop left on, so you can add a
   stop (a video, a still) without rendering new frames.
 - `h`: how long the stop holds (scroll length); `gap`: the walk before it. Phones use fixed snap lengths.
-- `media.type`: `ad` (a 30 s ad from `scripts/encode_ads.sh`: `drone`, `vigie`) or `image`. An image takes `media`
+- `media.type`: `ad` (a 30 s ad: `drone`, `vigie`, `lagune`, `prototype`; until its three encodes are in
+  `public/media/v6/` the slot shows the poster only, with `still_tag` and `poster_alt`; see CHROME.md) or `image`. An image takes `media`
   (the largest file's name in `public/media/v6/`, without `.webp`), `srcset` (`[[name, width], ...]`), `w`, `h` and
   `alt`. Add `apart` (`media`, `srcset`, `alt`, `button`) for a second picture of the same object taken apart: the
   panel then shows a toggle button (hidden until warehouse.js is running) that swaps the two.
@@ -41,20 +42,30 @@ Each stop in `warehouse.json`:
 - `{"lab": "<key>"}`: a Lab stop. Name, one-line description, chips and picture come from `site-src/v5/lab.json`; the
   button opens `/lab/<key>/`. `lab_defaults` sets their `h` and `gap`.
 - `kind`: `intro` (first stop, `<h1>`) or `end` (last stop, adds the email line).
+- `code_name` (the name in the OBJECT line, if not the title), `title2` (a smaller second title line), `note2` (small
+  print under the chips), `links` (several buttons; the first is purple), `packs` (add-on pack chips under the
+  media). A stop with `title2` or `note2` steps them aside on short phones and on a phone held sideways (the OBJECT
+  line and the buttons stay); `packs` also wait for the full page there.
 
-### The tank and the landing pad
+### The stops today (31 Dec 2026)
 
-Since v6 QA fix round 1 the tank and the landing pad in the film are stops, not walked past: NSKO Lagune (OBJECT 003,
-walk 485 / 529 / 545, the robot in the glass water tank) and NSKO Nightjar (OBJECT 004, walk 589 / 633 / 649, the
-four-rotor drone over the pad, with the break-apart toggle). Both are concept designs, chip `Concept`, and link to the
-concept sprint prices on /services/. Old homepage links `/#door`, `/#lagune` and `/#nightjar` are sent here by
-home.js. The bench (frames ~650-930) is still walked past without a caption on purpose.
+Seven stops: the door; OBJECT 001 NSKO Carrier + NSKO Orbit mission control (the drone ad, with buttons to take the
+drone apart and to open `/lab/orbit/`); OBJECT 002 NSKO Vigie; OBJECT 003 NSKO Lagune (the floating bin: a still
+slot until its 30 s ad is final, chips Concept and 3D visualisation, the Brand, Water and Weather add-on packs, link
+`/lagune/`); the two Lab stops (NSKO Robotics, NSKO Breach); Start. NSKO Nightjar and the retired Lab demos are gone;
+old homepage links `/#door` and `/#nightjar` are sent here by home.js, and `/#lagune` is a homepage section again.
 
-### The ten Lab stops
+Known limit: the film still has the old NSKO Lagune (the robot in the glass water tank, frames ~465-556), so the
+Lagune stop rests on the wide hall shot just after it (walk 559 / 564 / 568, the NSKO wall) and the tank is only
+walked past. The bench wall (frames ~690-790) still shows the old service names. Re-render those legs when the
+floating bin goes into the warehouse scene. On short laptop screens (860 px tall or less) a panel with a film puts the words on the left and the
+film on the right.
 
-The Lab hall is frames ~930-1042. The stops sit at reps 946, 972, 982, 990, 998, 1004, 1012, 1018, 1024 and 1032
-(arrive = rep - 3, leave = rep + 3), spread along the plinths. The plinths in the film are not one-to-one with the Lab
-demos, so each panel shows the demo's own picture; the backdrop is the hall, not that product.
+### The Lab stops
+
+The Lab hall is frames ~930-1042. The two Lab stops sit at reps 946 and 998 (arrive = rep - 3, leave = rep + 3); the
+other plinths are walked past (their demos are retired, see CHROME.md). The plinths in the film are not one-to-one
+with the Lab demos, so each panel shows the demo's own picture; the backdrop is the hall, not that product.
 
 ### Add a stop
 

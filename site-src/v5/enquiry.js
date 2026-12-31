@@ -13,7 +13,8 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tsKey = (document.querySelector('meta[name="nsko-ts"]') || {}).content || '';
   const MAIL = 'hello@nskosolutions.co.uk';
-  const SERVICES = ['Machine Intelligence', 'Prototype Lab', 'NSKO Secure', 'Platforms', 'Not sure yet'];
+  // the five services (31 Dec 2026); the two old names stay valid for pages cached before the change
+  const SERVICES = ['NSKO Prototype', 'Drones and robots', 'NSKO Vigie', 'NSKO Secure', 'Platforms', 'Not sure yet', 'Machine Intelligence', 'Prototype Lab'];
   const BUDGETS = ['Under £2k', '£2k to £5k', '£5k to £15k', '£15k to £50k', '£50k+', 'Not sure'];
   const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
   const LABELS = {name: 'Your name', email: 'Email', company: 'Company', service: 'Service', idea: 'Your idea', budget: 'Rough budget'};

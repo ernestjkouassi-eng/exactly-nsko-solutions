@@ -1,1 +1,0 @@
-import"./dist-DIIU3ETq.js";import{$t as e,rr as t}from"./dist-t2CL6iX6.js";import{Li as n}from"./three.core-DwTwh55D.js";var r=0;e(()=>{r++});var i=new Map,a=new Set;function o(e){return i.has(e)}function s(e){return a.add(e),()=>{a.delete(e)}}var c=new n;t(c.layers);export{s as n,o as t};

@@ -42,7 +42,9 @@ LAB = pathlib.Path('/home/user/nsko/nsko-solutions/lab')
 PUB = R / 'public'
 OUT = PUB / 'lab'
 MEDIA = PUB / 'media/v5/lab'
-KEYS = [d['key'] for d in json.loads((R / 'site-src/v5/lab.json').read_text())]
+# demos copied into public/lab/: every live one, plus a retired one marked "keep_app" (NSKO Land's app is the NSKO
+# Vigie globe's Land panel). Retired demos (31 Dec 2026) are not published; their source stays in LAB.
+KEYS = [d['key'] for d in json.loads((R / 'site-src/v5/lab.json').read_text()) if not d.get('retired') or d.get('keep_app')]
 LIMIT = 15 * 1024 * 1024
 
 FONTS = {'D-DIN-Bold': 'D-DIN-Bold', 'D-DIN': 'D-DIN', 'Inter-300': 'Inter-400', 'Inter-400': 'Inter-400',

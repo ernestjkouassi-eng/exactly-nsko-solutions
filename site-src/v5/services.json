@@ -42,128 +42,8 @@
     ]
   },
   {
-    "service": "Machine Intelligence",
-    "tagline": "Software brains for robots, drones and machines",
-    "items": [
-      {
-        "name": "Consultation",
-        "price_from_gbp": 195,
-        "unit": "60-minute call",
-        "includes": "Video call plus a written summary."
-      },
-      {
-        "name": "Half-day workshop",
-        "price_from_gbp": 950,
-        "unit": "per workshop",
-        "includes": "Goals, data, approach and a rough plan. Credited if you go ahead."
-      },
-      {
-        "name": "Discovery sprint",
-        "price_from_gbp": 2950,
-        "unit": "per 2-week sprint",
-        "includes": "Written scope, data needs, approach and a fixed quote for the build."
-      },
-      {
-        "name": "AI readiness check",
-        "price_from_gbp": 1950,
-        "unit": "per check",
-        "includes": "Small-business review of where AI can help, with a written report."
-      },
-      {
-        "name": "Feasibility study",
-        "price_from_gbp": 2950,
-        "unit": "per study",
-        "includes": "Written report: options, risks and a cost range."
-      },
-      {
-        "name": "AI proof of concept",
-        "price_from_gbp": 7500,
-        "unit": "per project",
-        "includes": "4 to 6 weeks, one use case, your data, a demo and an accuracy report."
-      },
-      {
-        "name": "Perception sprint",
-        "price_from_gbp": 5950,
-        "unit": "per 2-week sprint",
-        "includes": "One computer-vision model or ROS node, tested on your data."
-      },
-      {
-        "name": "Single-workflow AI agent",
-        "price_from_gbp": 9500,
-        "unit": "per build",
-        "includes": "One workflow, up to 2 integrations, tested with exception handling."
-      },
-      {
-        "name": "Knowledge assistant",
-        "price_from_gbp": 12500,
-        "unit": "per build",
-        "includes": "Answers questions from your company documents."
-      },
-      {
-        "name": "Agent care plan",
-        "price_from_gbp": 450,
-        "unit": "per month",
-        "includes": "Monitoring, fixes and model updates."
-      },
-      {
-        "name": "NSKO Robotics: robot cell simulation",
-        "price_from_gbp": 4950,
-        "unit": "per study",
-        "includes": "One robot, one cell: cycle time, reach and collisions. Simulation model, video and report."
-      },
-      {
-        "name": "NSKO Robotics: fleet or drone navigation simulation",
-        "price_from_gbp": 9500,
-        "unit": "per study",
-        "includes": "Quoted after discovery."
-      },
-      {
-        "name": "NSKO Factory: bottleneck study",
-        "price_from_gbp": 5500,
-        "unit": "per study",
-        "includes": "Simulation of one line plus 3 what-if scenarios, over 2 to 3 weeks."
-      },
-      {
-        "name": "NSKO Land: change report",
-        "price_from_gbp": 1500,
-        "unit": "per report",
-        "includes": "One site, two dates, using free Sentinel satellite imagery. A mapped report."
-      },
-      {
-        "name": "NSKO Land: quarterly monitoring",
-        "price_from_gbp": 3950,
-        "unit": "per year",
-        "includes": "Four reports a year for one site."
-      },
-      {
-        "name": "NSKO Land: high-resolution imagery",
-        "price_from_gbp": null,
-        "unit": "at cost",
-        "includes": "Passed on at cost (market about £6 to £36 per km²)."
-      },
-      {
-        "name": "NSKO Pulse: predictive maintenance pilot",
-        "price_from_gbp": 6500,
-        "unit": "per pilot",
-        "includes": "Software-only pilot on existing machine data: 1 asset line, 6 to 8 weeks, an early-warning model and a payback case."
-      },
-      {
-        "name": "NSKO Pulse: sensors",
-        "price_from_gbp": null,
-        "unit": "at cost plus fitting",
-        "includes": "Only if needed (market about £150 to £450 each)."
-      },
-      {
-        "name": "Engineering day rate",
-        "price_from_gbp": 650,
-        "unit": "per day",
-        "includes": "Custom engineering work."
-      }
-    ]
-  },
-  {
-    "service": "Prototype Lab",
-    "tagline": "Your product in 3D before it exists",
+    "service": "NSKO Prototype",
+    "tagline": "Your idea in 3D before it exists",
     "items": [
       {
         "name": "Consultation",
@@ -214,6 +94,18 @@
         "includes": "3D product film."
       },
       {
+        "name": "Walk-through film",
+        "price_from_gbp": 3250,
+        "unit": "per 30-second film",
+        "includes": "Fly-through or walk-through. Building the 3D model costs extra if needed."
+      },
+      {
+        "name": "Architectural CGI still",
+        "price_from_gbp": 450,
+        "unit": "per image",
+        "includes": "Exterior or interior architectural image."
+      },
+      {
         "name": "3D-printed prototype part",
         "price_from_gbp": 45,
         "unit": "per order",
@@ -226,82 +118,112 @@
         "includes": "Design-for-print check."
       },
       {
-        "name": "NSKO Lagune: robot concept consultation",
-        "price_from_gbp": 195,
-        "unit": "90-minute call",
-        "includes": "Requirements and a go or no-go note. Concept only."
-      },
-      {
-        "name": "NSKO Lagune: robot concept design sprint",
-        "price_from_gbp": 3500,
-        "unit": "per 5-day sprint",
-        "includes": "Requirements, concept CAD, part list and 3 renders. A concept design, not a built or proven robot."
-      },
-      {
-        "name": "NSKO Nightjar: drone concept consultation",
-        "price_from_gbp": 195,
-        "unit": "90-minute call",
-        "includes": "Requirements and a go or no-go note. Concept only."
-      },
-      {
-        "name": "NSKO Nightjar: drone concept design sprint",
-        "price_from_gbp": 3500,
-        "unit": "per 5-day sprint",
-        "includes": "Requirements, concept CAD, part list and 3 renders. A concept design, not flight-certified or proven."
-      },
-      {
-        "name": "NSKO Parts: simple parametric part",
-        "price_from_gbp": 120,
-        "unit": "per part",
-        "includes": "STEP, STL and one drawing, with editable dimensions."
-      },
-      {
-        "name": "NSKO Parts: assembly or enclosure",
-        "price_from_gbp": 350,
-        "unit": "per assembly",
-        "includes": "Quoted on size and tolerances."
-      },
-      {
-        "name": "NSKO Build: CGI still",
-        "price_from_gbp": 450,
-        "unit": "per image",
-        "includes": "Exterior or interior architectural image."
-      },
-      {
-        "name": "NSKO Build: walk-through film",
-        "price_from_gbp": 3250,
-        "unit": "per 30-second film",
-        "includes": "Fly-through or walk-through. Building the 3D model costs extra if needed."
-      },
-      {
-        "name": "NSKO Scan: scan analysis",
-        "price_from_gbp": 1250,
-        "unit": "per report",
-        "includes": "Your point cloud: measurements plus a change or clash report."
-      },
-      {
-        "name": "NSKO Scan: scan to twin",
-        "price_from_gbp": 3500,
-        "unit": "per project",
-        "includes": "Partner scan, analysis and a simple digital twin of one machine or a small area."
-      },
-      {
-        "name": "NSKO Circuit: PCB design review",
-        "price_from_gbp": 395,
-        "unit": "per review",
-        "includes": "Schematic, layout and manufacturability check, with a written report."
-      },
-      {
-        "name": "NSKO Circuit: 2-layer PCB design",
-        "price_from_gbp": 1650,
-        "unit": "per board",
-        "includes": "Ready for a board maker. Quoted after a review."
-      },
-      {
-        "name": "Design, CAD and electronics day rate",
+        "name": "Design and CAD day rate",
         "price_from_gbp": 550,
         "unit": "per day",
         "includes": "Custom design work."
+      },
+      {
+        "name": "NSKO Lagune: floating bin and add-on packs",
+        "price_from_gbp": null,
+        "unit": "after a call",
+        "includes": "The floating bin for charities, villages and canals, with the Brand, Water and Weather add-on packs. A concept design: not built, tested or proven."
+      }
+    ]
+  },
+  {
+    "service": "Drones and robots",
+    "tagline": "Software brains for robots, drones and machines",
+    "items": [
+      {
+        "name": "Consultation",
+        "price_from_gbp": 195,
+        "unit": "60-minute call",
+        "includes": "Video call plus a written summary."
+      },
+      {
+        "name": "Half-day workshop",
+        "price_from_gbp": 950,
+        "unit": "per workshop",
+        "includes": "Goals, data, approach and a rough plan. Credited if you go ahead."
+      },
+      {
+        "name": "Discovery sprint",
+        "price_from_gbp": 2950,
+        "unit": "per 2-week sprint",
+        "includes": "Written scope, data needs, approach and a fixed quote for the build."
+      },
+      {
+        "name": "Feasibility study",
+        "price_from_gbp": 2950,
+        "unit": "per study",
+        "includes": "Written report: options, risks and a cost range."
+      },
+      {
+        "name": "Proof of concept",
+        "price_from_gbp": 7500,
+        "unit": "per project",
+        "includes": "4 to 6 weeks, one use case, your data, a demo and an accuracy report."
+      },
+      {
+        "name": "Perception sprint",
+        "price_from_gbp": 5950,
+        "unit": "per 2-week sprint",
+        "includes": "One computer-vision model or ROS node, tested on your data."
+      },
+      {
+        "name": "Single-workflow agent",
+        "price_from_gbp": 9500,
+        "unit": "per build",
+        "includes": "One workflow, up to 2 integrations, tested with exception handling."
+      },
+      {
+        "name": "Knowledge assistant",
+        "price_from_gbp": 12500,
+        "unit": "per build",
+        "includes": "Answers questions from your company documents."
+      },
+      {
+        "name": "Agent care plan",
+        "price_from_gbp": 450,
+        "unit": "per month",
+        "includes": "Monitoring, fixes and model updates."
+      },
+      {
+        "name": "NSKO Robotics: robot cell simulation",
+        "price_from_gbp": 4950,
+        "unit": "per study",
+        "includes": "One robot, one cell: cycle time, reach and collisions. Simulation model, video and report."
+      },
+      {
+        "name": "NSKO Robotics: fleet or drone navigation simulation",
+        "price_from_gbp": 9500,
+        "unit": "per study",
+        "includes": "Quoted after discovery."
+      },
+      {
+        "name": "NSKO Orbit: mission-control dashboard",
+        "price_from_gbp": 20000,
+        "unit": "per build",
+        "includes": "The mission-control screen for the NSKO Carrier drone and for fleets: alerts, maps and an incident timeline. Price is NSKO’s own judgement."
+      },
+      {
+        "name": "Engineering day rate",
+        "price_from_gbp": 650,
+        "unit": "per day",
+        "includes": "Custom engineering work."
+      }
+    ]
+  },
+  {
+    "service": "NSKO Vigie",
+    "tagline": "One live view of the world",
+    "items": [
+      {
+        "name": "NSKO Vigie: live map or 3D globe dashboard",
+        "price_from_gbp": 15000,
+        "unit": "per build",
+        "includes": "Ships, flights, weather and security on one live map or 3D globe, for traders, defence and close protection teams. Price is NSKO’s own judgement."
       }
     ]
   },
@@ -460,16 +382,10 @@
         "includes": "Lighter in scope than full due diligence."
       },
       {
-        "name": "NSKO Vigie: live map or globe dashboard",
-        "price_from_gbp": 15000,
-        "unit": "per build",
-        "includes": "Custom live map or 3D globe of assets, people or events. Price is NSKO's own judgement."
-      },
-      {
-        "name": "NSKO Orbit: mission-control dashboard",
-        "price_from_gbp": 20000,
-        "unit": "per build",
-        "includes": "Live operations screen with alerts, maps and an incident timeline. Price is NSKO's own judgement."
+        "name": "AI readiness check",
+        "price_from_gbp": 1950,
+        "unit": "per check",
+        "includes": "Small-business review of where AI can help, with a written report."
       },
       {
         "name": "Engineering day rate",

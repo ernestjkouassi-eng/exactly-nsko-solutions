@@ -1,0 +1,59 @@
+{
+ "_source": "films/docs/prototype/SERVICE.md (Agent 2, 31 Dec 2026, from Ernest's brief). No prices beyond the /services/ list, no turnaround times, no client logos or testimonials, never 'AI' on screen. Example builds are NSKO's own, labelled Example build (+ Concept / 3D visualisation).",
+ "name": "NSKO Prototype",
+ "promise": "Bring us the idea. We build it in 3D so you can see it, walk round it and take it apart before anything is made.",
+ "short": "Your idea, built in 3D.",
+ "hard": "If it is hard to picture, that is the job. Bring us the hard problem.",
+ "film_note": "Example builds made by NSKO in 3D software (3D visualisation). Concept designs are not built products, and none of them is a client project.",
+ "asks": [
+  {"title": "Robots", "line": "A robot arm, a walking robot, a delivery or inspection robot, shown moving."},
+  {"title": "Vehicles", "line": "A car, a bike, a drone, a boat, a rover: outside, inside and taken apart."},
+  {"title": "Products", "line": "A gadget, a device, a piece of kit: every part, how it fits, what is inside."},
+  {"title": "Buildings and walk-throughs", "line": "A house, an office, a shop, a warehouse: walk in before it is built."},
+  {"title": "Interiors", "line": "A room, a flat, a showroom, a fit-out: furniture, light and finishes."},
+  {"title": "Sites", "line": "A yard, a factory floor, a campus, a site plan: where everything goes."}
+ ],
+ "gets_intro": "Every build is made for your idea, so the mix changes. We agree the list on the intro call.",
+ "gets": [
+  {"title": "Interactive 3D link", "line": "A web page you open on a phone or laptop: spin it, zoom in, open it up, walk inside. Send it to anyone."},
+  {"title": "Walk-through film", "line": "A film that walks round it or through it, ready for a pitch, a website or social."},
+  {"title": "Turntable and exploded renders", "line": "High-resolution stills: the whole thing turning, and every part pulled apart in order."},
+  {"title": "Daylight and shadow studies", "line": "For buildings: how the sun and shade fall across a day."},
+  {"title": "Files", "line": "GLB for the web and AR, FBX or OBJ for other 3D tools, STL for 3D printing. STEP files when the job is engineering CAD for a manufacturer (we agree this at the start)."}
+ ],
+ "steps": [
+  {"title": "Tell us the idea", "line": "A sketch, a photo, a few sentences or a voice note is enough. Free 20-minute intro call."},
+  {"title": "We model it", "line": "We build it in 3D, at real size, part by part."},
+  {"title": "You walk round it and change it", "line": "Open the link, look from every side, ask for changes. We update the model."},
+  {"title": "Take it further", "line": "Show it to investors, clients or a planning team, or hand the files to the people who will build it."}
+ ],
+ "stages": [
+  {"src": "/media/v6/proto-wire-640.webp", "label": "Wire", "alt": "The NSKO Robotics four-legged robot as a wireframe model"},
+  {"src": "/media/v6/proto-clay-640.webp", "label": "Clay", "alt": "The same robot as a plain white clay model"},
+  {"src": "/media/v6/proto-material-640.webp", "label": "Finished", "alt": "The same robot finished, white panels and dark joints"}
+ ],
+ "who": [
+  {"title": "Founders and inventors", "line": "who need investors to see the product before it exists."},
+  {"title": "Developers, architects and landlords", "line": "who want clients to walk a space before it is built or fitted out."},
+  {"title": "Engineering and robotics teams", "line": "who need to show how a machine moves and fits together."},
+  {"title": "Brands and agencies", "line": "launching a product that is not made yet: renders and films from the 3D model."},
+  {"title": "Councils, schools and charities", "line": "explaining a new building, site or project to the public."}
+ ],
+ "examples": [
+  {"title": "NSKO Carrier", "line": "A flying-wing drone built up from a sketch, then taken apart.", "img": "/media/v6/proto-carrier-800.webp", "w": 800, "h": 500, "alt": "The NSKO Carrier flying-wing drone concept, matte black, on a pale background", "tags": ["Example build", "Concept", "3D visualisation"], "href": "/warehouse/#carrier"},
+  {"title": "NSKO Lagune", "line": "A floating bin with every part pulled apart in order.", "img": "/media/v6/proto-lagune-800.webp", "w": 800, "h": 500, "alt": "The NSKO Lagune floating bin concept pulled apart into its parts", "tags": ["Example build", "Concept", "3D visualisation"], "href": "/lagune/"},
+  {"title": "NSKO Robotics", "line": "Our own four-legged robot design, rigged to walk.", "img": "/media/v6/proto-robot-800.webp", "w": 800, "h": 500, "alt": "The NSKO Robotics four-legged robot, white panels and dark legs", "tags": ["Example build", "3D visualisation"], "href": "/lab/robotics/"},
+  {"title": "NSKO warehouse", "line": "A full building: daylight outside, then a walk inside.", "img": "/media/v6/warehouse-door-960.webp", "w": 960, "h": 540, "alt": "The NSKO warehouse from the street, its big door open", "tags": ["Example build", "3D visualisation"], "href": "/warehouse/"},
+  {"title": "Architectural model", "line": "A cut-away model of a two-floor home, both floors open to view.", "img": "/media/v6/proto-build-640.webp", "w": 640, "h": 360, "alt": "A cut-away architectural model of a two-floor home on a dark base", "tags": ["Example build", "3D visualisation"]},
+  {"title": "Factory, gearbox, rover", "line": "A production line, a mechanical assembly and a vehicle.", "img": "/media/v5/lab/factory-800.webp", "w": 800, "h": 450, "alt": "A production line with robot arms, modelled in 3D", "tags": ["Example build", "3D visualisation"]}
+ ],
+ "notes": [
+  "A 3D prototype is a picture and a model, not a tested product. It shows how something looks, fits and moves. Strength, safety, cost and certification are separate work for engineers and test labs.",
+  "Example builds are ours, made to show what we can do. They are not client projects, and the people, places and figures in them are not real customers.",
+  "Concept means designed but not built. 3D visualisation means made in 3D software, not filmed.",
+  "Sizes and numbers on an example are design figures, not measurements of a real object.",
+  "Buildings: a visualisation is not a planning drawing. An architect or engineer must check any design before it is built.",
+  "Files: visual models come as GLB, FBX, OBJ or STL. Manufacturing CAD (STEP) is agreed at the start of a job.",
+  "Your idea stays yours. We can sign an NDA before the intro call."
+ ]
+}

@@ -42,7 +42,9 @@ def svc(name):
     return next(s for s in SERVICES if s['service'] == name)
 
 def consult_from(name):
-    return min(i['price_from_gbp'] for i in svc(name)['items'] if i['name'].startswith('Consultation') and i['price_from_gbp'])
+    """The group's lowest consultation price, or None for a group with no consultation of its own (NSKO Vigie)."""
+    p = [i['price_from_gbp'] for i in svc(name)['items'] if i['name'].startswith('Consultation') and i['price_from_gbp']]
+    return min(p) if p else None
 
 def gbp(v):
     return 'Free' if v == 0 else (f'£{v:,}' if v is not None else 'Quoted')
@@ -51,10 +53,9 @@ def sid(name):
     return re.sub(r'[^a-z]+', '-', name.lower()).strip('-')
 
 # the lowest consultation price on the site (the "from £150" in "how a project starts"), straight from services.json
-CONSULT_MIN = min(consult_from(n) for n, _ in C.FOUR)
-# the homepage links straight to these price lists: they must keep existing
-for _n, _ in C.FOUR:
-    assert any(s['service'] == _n for s in SERVICES), _n
+CONSULT_MIN = min(c for c in (consult_from(n) for n, _ in C.FIVE) if c)
+# the homepage, the form and /services/ list the same five services, in the same order (Ernest, 31 Dec 2026)
+assert [s['service'] for s in SERVICES if s['service'] != 'Start here'] == [n for n, _ in C.FIVE], 'services.json and chrome.FIVE differ'
 
 
 # ---------- the shell: chrome.page() with this group's stylesheet ----------
@@ -110,16 +111,24 @@ def price_table(caption, head, rows):
     return (f'<table class="tbl"><caption class="vh">{caption}</caption><thead class="vh"><tr><th scope="col">{head[0]}</th>'
             f'<th scope="col">{head[1]}</th></tr></thead><tbody>{body}</tbody></table>')
 
-# day rates: exactly the live table (the "AI strategy" line is existing copy, kept word for word)
+# day rates: the live table with the services renamed on 31 Dec 2026 (the "AI strategy" line is existing copy, kept
+# word for word; "electronics" went with NSKO Circuit)
 DAY_RATES = [('Senior advisory', 'AI strategy, audits, fractional CTO', '£850', 'half day £425'),
-             ('Engineering and build', 'Machine Intelligence, Platforms', '£650', 'half day £325'),
-             ('Design, CAD and electronics', 'Prototype Lab', '£550', 'half day £275'),
+             ('Engineering and build', 'Drones and robots, NSKO Vigie, Platforms', '£650', 'half day £325'),
+             ('Design and CAD', 'NSKO Prototype', '£550', 'half day £275'),
              ('Security testing', 'NSKO Secure', '£850', 'half day £425')]
+
+# links under a price list (to the page or demo it is about), and old anchors that must still land on the right list
+SEC_LINKS = {'NSKO Prototype': [('/prototype/', 'What NSKO Prototype is'), ('/lagune/', 'NSKO Lagune and its add-on packs')],
+             'Drones and robots': [('/lab/orbit/', 'NSKO Orbit mission-control demo'), ('/lab/robotics/', 'NSKO Robotics demo')],
+             'NSKO Vigie': [('/vigie/', 'Open NSKO Vigie')],
+             'NSKO Secure': [('/lab/breach/', 'NSKO Breach example run')]}
+OLD_IDS = {'NSKO Prototype': ('prototype-lab', 'h-prototype-lab'), 'Drones and robots': ('machine-intelligence', 'h-machine-intelligence')}
 
 def services_page():
     toc = ''.join(f'<li><a class="pill pill-ol pill-sm" href="#{sid(s["service"])}">{e(s["service"])}</a></li>' for s in SERVICES)
     toc += '<li><a class="pill pill-ol pill-sm" href="#day-rates">Day rates</a></li>'
-    lede = ('Four services. Every project starts the same way: a free 20-minute intro call, then a paid consultation, then a '
+    lede = ('Five services. Every project starts the same way: a free 20-minute intro call, then a paid consultation, then a '
             'fixed-price discovery that ends in a written plan and a fixed quote.')
     vat = ('<p class="note pp-vat">All prices are “from” prices in pounds, <b>ex VAT</b>: the starting point for the smallest normal job. '
            'Bigger jobs get a written quote. <b>Credit rule:</b> the consultation fee and the discovery fee come off the project price '
@@ -130,17 +139,20 @@ def services_page():
     for n, s in enumerate(SERVICES, 1):
         k = sid(s['service'])
         rows = [(i['name'], i['includes'], gbp(i['price_from_gbp']), i['unit']) for i in s['items']]
+        old = ''.join(f'<span class="pp-alias" id="{a}"></span>' for a in OLD_IDS.get(s['service'], ()))
+        links = ''.join(f'<a class="txt-link" href="{h}">{e(l)}</a>' for h, l in SEC_LINKS.get(s['service'], []))
+        links = f'<div class="btn-row pp-links">{links}</div>' if links else ''
         out += f'''
-<section class="pp-sec" id="{k}" aria-labelledby="h-{k}">
+<section class="pp-sec" id="{k}" aria-labelledby="h-{k}">{old}
   <div class="pp-sec-head"><span class="pp-n mono" aria-hidden="true">{n:02d} / {len(SERVICES) + 1:02d}</span><h2 class="pg-h2" id="h-{k}">{e(s["service"])}</h2><p class="pp-tag">{e(s["tagline"])}</p></div>
-  {price_table(f'{e(s["service"])}: services and “from” prices, ex VAT', ('What you get', 'From'), rows)}
+  <div class="pp-list">{price_table(f'{e(s["service"])}: services and “from” prices, ex VAT', ('What you get', 'From'), rows)}{links}</div>
 </section>'''
     out += f'''
 <section class="pp-sec" id="day-rates" aria-labelledby="h-day-rates">
   <div class="pp-sec-head"><span class="pp-n mono" aria-hidden="true">{len(SERVICES) + 1:02d} / {len(SERVICES) + 1:02d}</span><h2 class="pg-h2" id="h-day-rates">Day rates</h2></div>
   {price_table('Day rates, ex VAT', ('Kind of work', 'Day rate'), DAY_RATES)}
 </section>
-<p class="note pp-end">Concept products (NSKO Lagune, NSKO Nightjar) are concept designs, not built or proven machines. Security testing is only ever done on systems you own or control, with signed written permission and an agreed scope.</p>
+<p class="note pp-end">NSKO Lagune and the NSKO Carrier drone are concept designs, not built or proven machines. A 3D prototype is a picture and a model, not a tested product. Security testing is only ever done on systems you own or control, with signed written permission and an agreed scope.</p>
 <div class="pp-cta">
   <h2 class="pp-cta-h">Bring us the hard <span class="goth">problem.</span></h2>
   <div class="pp-cta-side">
@@ -151,7 +163,7 @@ def services_page():
 </section>'''
     # existing price-list copy in services.json and the day-rate line contain the word (reported to the lead, not new copy)
     return v6page('/services/', 'Services and prices · NSKO Solutions',
-                  'Machine Intelligence, Prototype Lab, NSKO Secure and Platforms: consultation, discovery and project prices from NSKO Solutions. "From" prices, ex VAT.',
+                  'NSKO Prototype, drones and robots, NSKO Vigie, NSKO Secure and Platforms: consultation, discovery and project prices from NSKO Solutions. "From" prices, ex VAT.',
                   out, crumb='Services and prices', current='/services/', allow=(' AI ',))
 
 
@@ -210,7 +222,7 @@ def not_found_page():
 <p class="pp-404-big" aria-hidden="true">404</p>
 {top('<span>404</span> Page not found', 'This page is not <span class="goth">here.</span>',
      'The address may be mistyped, or the page has moved. Everything we do is still one click away.')}
-<div class="btn-row"><a class="pill pill-lg" href="/">Go to the home page</a><a class="pill pill-ol pill-lg" href="/services/">Services and prices</a><a class="pill pill-ol pill-lg" href="/lab/">The NSKO Lab</a><a class="pill pill-ol pill-lg" href="/start/">Start a project</a></div>
+<div class="btn-row"><a class="pill pill-lg" href="/">Go to the home page</a><a class="pill pill-ol pill-lg" href="/services/">Services and prices</a><a class="pill pill-ol pill-lg" href="/prototype/">NSKO Prototype</a><a class="pill pill-ol pill-lg" href="/start/">Start a project</a></div>
 <p class="note">Looking for something else? Write to <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 </section>'''
     out = v6page('/404.html', 'Page not found · NSKO Solutions', 'This page is not on the NSKO Solutions site.', inner, robots='noindex')
@@ -229,8 +241,10 @@ for r, h in PAGES.items():
 C.write('404.html', not_found_page())
 # the homepage links to these price lists by anchor
 _svc = PAGES['services']
-for _a in ('h-machine-intelligence', 'h-prototype-lab', 'h-nsko-secure', 'h-platforms'):
+for _a in ('h-nsko-prototype', 'h-drones-and-robots', 'h-nsko-vigie', 'h-nsko-secure', 'h-platforms', 'prototype-lab', 'machine-intelligence'):
     assert f'id="{_a}"' in _svc, _a
+for _w in ('Factory', 'NSKO Land', 'Pulse', 'Circuit', 'NSKO Scan', 'NSKO Parts', 'Nightjar', 'robot concept'):
+    assert _w not in _svc, 'retired item on /services/: ' + _w
 
 # ---------- private client demos: a small "Demo by NSKO Solutions" credit (rule 9) ----------
 # The client's product keeps its own name and colours; only the credit is ours, with the traced N

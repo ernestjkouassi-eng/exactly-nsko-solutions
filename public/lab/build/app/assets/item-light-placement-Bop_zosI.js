@@ -1,1 +1,0 @@
-function e(e){return e?.isNew!==!0}export{e as t};

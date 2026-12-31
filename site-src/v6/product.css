@@ -1,0 +1,73 @@
+/* NSKO Solutions v6: the /lagune/ and /prototype/ pages (built to /css/v6-product.<hash>.css), on top of vigie.css
+   (the same page frame as /vigie/: .vp-top, .vp-sec, .vp-end). Shared pieces (packs, asks, steps, model stages, the
+   still film slot): site.css. Site changes of 31 Dec 2026.
+   Colours: black page, ink for NSKO Lagune's top (its body colour), purple for the NSKO Prototype top (a big area,
+   white text). Never purple text on dark; powder for accents. Tap targets at least 44 px. */
+
+/* ------------------------------------------------------------------ /lagune/ */
+.lgp-top{background:var(--ink)}
+.lgp-top .vp-bgword{-webkit-text-stroke-color:rgba(182,223,245,.09)}
+.lgp-h3{margin:44px 0 14px;font:800 24px/1.05 var(--cond);text-transform:uppercase;letter-spacing:.03em;color:var(--cream)}
+.lgp-more b{font-size:18px}
+/* water status levels (spec 3b.2, chips on dark): Normal = powder outline and text, Check = white outline and text,
+   Warning = white fill and ink text, the most urgent the most solid. Each has its own icon and word. */
+.sts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.st{display:flex;flex-direction:column;gap:12px;padding:20px 20px 22px;background:var(--char);border:1px solid var(--c1)}
+.st-chip{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;font:500 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.st-n .st-chip{color:var(--powder);box-shadow:inset 0 0 0 1.5px var(--powder)}
+.st-c .st-chip{color:var(--white);box-shadow:inset 0 0 0 2px var(--white)}
+.st-w .st-chip{background:var(--white);color:var(--ink)}
+.st p{color:var(--body-c);font-size:15.5px;line-height:1.45}
+.lgp-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:18px;color:var(--cream);font-size:16px}
+.lgp-who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lgp-who li{background:var(--char);border:1px solid var(--c1);padding:22px 22px 24px;display:flex;flex-direction:column;gap:10px}
+.lgp-who b{font:400 clamp(28px,2.3vw,38px)/.94 var(--disp);text-transform:uppercase;font-weight:400}
+.lgp-who p{color:var(--body-c);font-size:15px;line-height:1.45}
+.pr-notes{display:grid;gap:0;border-top:1px solid var(--c1);max-width:64em}
+.pr-notes li{position:relative;padding:14px 0 14px 26px;border-bottom:1px solid var(--c1);color:var(--body-c);font-size:15.5px;line-height:1.55}
+.pr-notes li::before{content:"";position:absolute;left:2px;top:23px;width:8px;height:8px;background:var(--powder)}
+.pr-notes b{color:var(--cream)}
+.pr-notes a{color:var(--powder);text-underline-offset:3px}
+
+/* ------------------------------------------------------------------ /prototype/ */
+.pr-top{background:var(--purple);color:var(--white);padding:calc(var(--hdr) + 56px) var(--pad) 90px}
+.pr-top .kicker{color:rgba(255,255,255,.82)}
+.pr-top .kicker span{color:var(--white)}
+.pr-h{margin-top:18px;font:400 clamp(72px,12.6vw,212px)/.84 var(--disp);text-transform:uppercase;letter-spacing:-.005em}
+.pr-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:end;margin-top:22px}
+.pr-sub{font:800 clamp(28px,2.8vw,44px)/1.04 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+.pr-side{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.pr-p{font-size:19px;line-height:1.55;max-width:32em}
+.pr-top .txt-link{color:var(--white)}
+.pr-top :focus-visible{outline-color:var(--white)}
+.pr-ad{margin-top:56px}
+.pr-asks b{color:var(--cream)}
+.pr-gets{display:grid;border-top:1px solid var(--c1)}
+.pr-gets li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 40px;padding:18px 0 20px;border-bottom:1px solid var(--c1)}
+.pr-gets b{font:800 21px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.02em;color:var(--cream)}
+.pr-gets p{color:var(--body-c);font-size:15.5px;line-height:1.5}
+.pr-who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;border-top:1px solid var(--c1)}
+.pr-who li{padding:16px 0 18px;border-bottom:1px solid var(--c1);color:var(--body-c);font-size:16px;line-height:1.5}
+.pr-who b{color:var(--cream)}
+.exs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ex{display:flex;flex-direction:column;background:var(--char);border:1px solid var(--c1)}
+.ex-pic{aspect-ratio:16/10;overflow:hidden;background:#000;border-bottom:1px solid var(--c1)}
+.ex-pic img{width:100%;height:100%;object-fit:cover}
+.ex-b{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px;flex:1}
+.ex-tags{display:flex;flex-wrap:wrap;gap:6px}
+.ex-tags .chip:first-child{background:var(--powder);color:var(--black);border-color:var(--powder)}
+.ex-t{font:400 clamp(30px,2.4vw,38px)/.94 var(--disp);text-transform:uppercase;font-weight:400;margin-top:4px}
+.ex-l{color:var(--body-c);font-size:15px;line-height:1.45}
+.ex .txt-link{margin-top:auto;align-self:flex-start;color:var(--cream)}
+.prototype .pt-stages{margin-top:28px}
+
+@media (max-width:1100px){.exs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){
+  .sts,.lgp-who{grid-template-columns:1fr}
+  .pr-top{padding-top:calc(var(--hdr) + 36px);padding-bottom:60px}
+  .pr-h{font-size:18vw}
+  .pr-row{grid-template-columns:1fr}
+  .pr-ad{margin-top:36px}
+  .pr-gets li,.pr-who{grid-template-columns:1fr}
+}
+@media (max-width:640px){.exs{grid-template-columns:1fr}}

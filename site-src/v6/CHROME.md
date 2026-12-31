@@ -71,9 +71,18 @@ filter on: keep the live values, `/start` on /start/ and `/#start` on the homepa
 
 ## The 30 s ad player
 
-`C.adp(name, label, bar, note_html, tag='Concept film', lazy=True)` for `name` in `vigie`, `drone`. Shows the poster
-and a muted 8 s teaser (only while on screen, after the page has loaded and gone idle, never with reduced motion or
-Save-Data); "Play the 30 s ad" loads the 1080p file (720p on phones or Save-Data) with sound. The poster is a
+`C.adp(name, label, bar, note_html, tag='Concept film', lazy=True, still_tag=None, still_bar='Still')` for `name` in
+`vigie`, `drone`, `lagune`, `prototype`. Shows the poster and a muted 8 s teaser (only while on screen, after the page
+has loaded and gone idle, never with reduced motion or Save-Data; on phones it also waits for the first touch, key,
+wheel or a short scroll, so a phone downloads no teaser on first load); "Play the 30 s ad" loads the 1080p file (720p
+on phones or Save-Data) with sound.
+
+Still slot (31 Dec 2026): `C.ad_ready(name)` is true once `public/media/v6/<name>-ad-1080.mp4`, `-ad-720.mp4` and
+`-teaser-720.mp4` all exist. Until then `C.adp` returns `<figure class="adp adp-still">` with the poster picture only
+(tag `still_tag`, bar `still_bar`): no `<video>`, no `data-adp`, so no media request can fail. Copy the three encodes
+and the two posters (`<name>-ad-poster.jpg`, `-ad-poster-720.jpg`) into `public/media/v6/`, rebuild, and the slot
+becomes the click-to-play player by itself. Today NSKO Lagune and NSKO Prototype are still slots (posters from current
+renders, `site-src/v6/tools/media_changes.py`). The poster is a
 `<picture>` under the videos: 720 px on phones, 1600 px wider, lazy unless `lazy=False` (a player in the first
 screen). Files come from `scripts/encode_ads.sh`. The note under it is where the honest line goes. On /warehouse/ a
 swipe on the player walks the stop like the rest of its panel. Without JavaScript a `<noscript>` player with the
@@ -83,13 +92,24 @@ posterless one grey, so the picture under it would not show).
 ## Sitemap and manifest
 
 `C.write_sitemap()` lists every public route that exists in `public/`, minus anything `public/robots.txt`
-disallows (today that leaves `/vigie/` out; it comes in by itself if robots.txt is narrowed to `/vigie/globe/`). `C.write_manifest()` writes `manifest.webmanifest`. `scripts/build_v5.py` and
-`site-src/v6/build_v6.py` both call them, so run order does not matter.
+disallows. robots.txt disallows `/vigie/globe/` only (31 Dec 2026), so `/vigie/` is in, with `/lagune/`,
+`/prototype/` and the Lab pages in `C.LAB_PAGES`. `C.write_manifest()` writes `manifest.webmanifest`.
+`scripts/build_v5.py` and `site-src/v6/build_v6.py` both call them, so run order does not matter.
+
+## The NSKO Lab lists
+
+`site-src/v5/lab.json` keeps every demo. `"retired": true` takes one off the site (31 Dec 2026: Factory, Land, Parts,
+Build, Scan, Pulse, Circuit); `"part_of"` shows one inside another product (NSKO Orbit inside NSKO Carrier). From that:
+`C.LAB_SHOW` (Lab cards on the homepage, `/lab/` and the warehouse: Robotics, Breach), `C.LAB_PAGES` (pages that are
+built: those two plus Orbit, reached from the Carrier stop and the Drones and robots prices), `C.LAB_RETIRED`. Retired
+pages are not built; `build_v6.py` writes their 301s to `/services/` between the `# retired NSKO Lab demos` markers in
+`public/_redirects`. Their source stays, so one can come back by removing `"retired"`. NSKO Land's app stays at
+`/lab/land/app/` (`"keep_app": true`) because the Vigie globe's Land panel uses it.
 
 ## Build order
 
 ```
 python3 scripts/v5_vigie.py        # only when the globe app changes (keeps the /vigie/ chrome page, app at /vigie/globe/)
 python3 scripts/build_v5.py        # inner pages + Lab pages (until the page groups move them to the chrome)
-python3 site-src/v6/build_v6.py    # homepage, /vigie/, /warehouse/, sitemap, manifest
+python3 site-src/v6/build_v6.py    # homepage, /vigie/, /warehouse/, /lagune/, /prototype/, sitemap, manifest, Lab 301s
 ```

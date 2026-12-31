@@ -4,7 +4,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Content-Type-Options: nosniff
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-# NSKO Build (Lab demo): its 3D engine compiles a small WebAssembly decoder on load, so this one folder
+# NSKO Build (Lab demo, retired 31 Dec 2026: not published, rule kept with its source): its 3D engine compiles a small WebAssembly decoder on load, so this one folder
 # may compile WebAssembly (wasm-unsafe-eval allows WebAssembly only, never JavaScript eval) and start blob workers.
 /lab/build/app/*
   ! Content-Security-Policy
@@ -63,7 +63,18 @@
 /media/v6/drone-*
   ! Cache-Control
   Cache-Control: public, max-age=2592000
+# NSKO Lagune ad and NSKO Prototype reel (31 Dec 2026): stills until the films are final; linked with ?v=<hash> too
+/media/v6/lagune-*
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000
+/media/v6/prototype-*
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000
 /vigie/assets/*
   Cache-Control: public, max-age=31536000, immutable
-/vigie/*
+# /vigie/ is a real product page (indexed since 31 Dec 2026); the full-screen globe app under it stays out of search
+/vigie/globe/*
+  X-Robots-Tag: noindex
+# NSKO Land is retired as a Lab demo (its page answers 301), but its app stays: it is the NSKO Vigie globe's Land panel
+/lab/land/app/*
   X-Robots-Tag: noindex

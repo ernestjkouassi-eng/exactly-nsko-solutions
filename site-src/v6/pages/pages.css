@@ -37,6 +37,12 @@
 .pp-sec .tbl{margin-top:0}
 .pp-sec .tbl th{padding-right:24px}
 .pp-end{margin-top:56px;max-width:60em}
+/* old anchors (#prototype-lab, #machine-intelligence) land on the renamed lists; links under a list (31 Dec 2026) */
+.pp-sec{position:relative}
+.pp-alias{position:absolute;left:0;top:0;width:1px;height:1px;scroll-margin-top:calc(var(--hdr) + 16px)}
+.pp-list{min-width:0}
+.pp-links{margin-top:18px;gap:6px 28px}
+.pp-links .txt-link{color:var(--cream)}
 .pp-cta{margin-top:96px;padding-top:56px;border-top:1px solid var(--c1);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:28px 64px;align-items:end}
 .pp-cta-h{font:400 clamp(64px,9vw,148px)/.9 var(--disp);text-transform:uppercase;text-wrap:balance}
 .pp-cta-h .goth{font-size:.94em;color:var(--powder)}

@@ -140,6 +140,11 @@
 .wtile-lt .chip-sm{border-color:rgba(10,10,11,.25);color:#25272B}
 .wtile .txt-link{margin-top:22px;align-self:flex-start}
 .work-note{margin-top:22px;color:var(--c3);font-size:11px;letter-spacing:.12em}
+/* five services (31 Dec 2026): the fifth tile runs across both columns, its window beside the words */
+.wtile-wide{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:56px}
+.wtile-wide .wtile-top,.wtile-wide .wtile-h,.wtile-wide .wtile-p,.wtile-wide .txt-link{grid-column:1}
+.wtile-wide .wtile-win{grid-column:2;grid-row:1/-1;margin-top:0;padding-top:0;align-self:center}
+img.wtile-v{display:block;height:auto}
 
 /* ------------------------------------------------------------------ 05 field */
 .field{background:var(--black)}
@@ -162,6 +167,9 @@
 .lk-pilot{grid-column:2/13;margin-top:8px}
 .lk-pilot .lk-img{aspect-ratio:21/9}
 .lk-pilot .lk-img img{object-position:50% 35%}
+.lk-orbit{grid-column:1/8;margin-top:40px}
+.lk-orbit .lk-img{aspect-ratio:16/9}
+.lk-orbit figcaption .txt-link{justify-self:start;margin-top:6px;color:var(--cream)}
 .lk figcaption{display:grid;grid-template-columns:1fr;gap:8px;margin-top:18px;max-width:560px;color:#CFCDD8;font-size:16px}
 .lk figcaption .mono{color:var(--powder);font-size:13px}
 .lk-tag{position:absolute;z-index:2;left:16px;bottom:16px}
@@ -189,6 +197,14 @@
 .card-open{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;margin-top:10px;border-radius:999px;background:var(--black);color:var(--cream);font:700 14px/1 var(--cond);letter-spacing:.09em;text-transform:uppercase}
 .card-a:hover .card-open{background:var(--purple)}
 .lab-meter{display:flex;align-items:center;gap:10px;padding:0 var(--pad);color:#45474D;font-size:11px}
+.lab-meter[hidden]{display:none}
+/* two Lab demos (31 Dec 2026): two wide cards side by side instead of a strip of narrow ones. They fit the screen,
+   so nothing is pinned: home.js adds lab-flat when the cards fit (the :has() rule does the same before it runs) */
+@media (min-width:761px){.lab-track:has(> .card:nth-child(2):last-child) .card{width:min(600px,42vw)}
+  .lab:has(.lab-track > .card:nth-child(2):last-child){height:auto}
+  .lab:has(.lab-track > .card:nth-child(2):last-child) .lab-pin{position:relative;height:auto;overflow:visible;justify-content:flex-start;padding:110px 0 120px}}
+.lab.lab-flat{height:auto}
+.lab-flat .lab-pin{position:relative;height:auto;overflow:visible;justify-content:flex-start;padding:110px 0 120px}
 .lab-meter i{display:block;flex:0 0 200px;height:1px;background:#CFCBD9;position:relative;margin-left:8px}
 .lab-meter b{position:absolute;left:0;top:-1px;height:3px;width:100%;background:var(--black);transform-origin:0 50%;transform:scaleX(.1)}
 
@@ -279,12 +295,15 @@
   .wtile-price b{font-size:28px}
   .wtile-h{font-size:52px;margin-top:24px}
   .wtile-p{font-size:17px}
+  .wtile-wide{display:flex}
+  .wtile-wide .wtile-win{margin-top:auto;padding-top:30px}
 
   .storm{min-height:600px}
   .storm-h{font-size:25vw}
   .storm-p{font-size:16px}
   .look{grid-template-columns:1fr;gap:56px;padding:70px var(--pad) 90px}
-  .lk-aid,.lk-case,.lk-pilot{grid-column:1;margin-top:0}
+  .lk-aid,.lk-case,.lk-pilot,.lk-orbit{grid-column:1;margin-top:0}
+  .lk-tag{max-width:calc(100% - 32px);white-space:normal;height:auto;min-height:34px;padding-top:7px;padding-bottom:7px;line-height:1.25}
   .lk-case .lk-img{aspect-ratio:4/3}
   .lk-pilot .lk-img{aspect-ratio:4/3}
   .lk figcaption b{font-size:40px}
@@ -350,6 +369,50 @@ html.is-rm .card{scroll-snap-align:start}
   .vg-h{font-size:20vw}
   .vg-media{margin-top:36px}
   .vg-row{margin-top:56px}
+}
+
+/* ------------------------------------------------------------------ 04 NSKO Lagune (OBJECT 003, on ink; 31 Dec 2026) */
+.lg{position:relative;background:var(--ink);padding:120px var(--pad) 110px;overflow:hidden;isolation:isolate}
+.lg-bgword{position:absolute;z-index:-1;right:-.03em;top:40px;font:400 24vw/.8 var(--disp);text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(182,223,245,.09);pointer-events:none}
+.lg .vg-feats,.lg .vg-feats li{border-color:rgba(182,223,245,.22)}
+.lg-pk-wrap{margin-top:72px}
+.lg-pk-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 64px;align-items:end;margin-bottom:26px}
+.lg-pk-head .vg-rp{margin-top:0;max-width:34em}
+.lg-apart{border-color:rgba(182,223,245,.22)}
+.lg-note{margin-top:22px;color:var(--powder);font-size:11px;letter-spacing:.12em}
+@media (max-width:900px){
+  .lg{padding:84px var(--pad) 80px}
+  .lg-pk-wrap{margin-top:56px}
+  .lg-pk-head{grid-template-columns:1fr}
+}
+
+/* ------------------------------------------------------------------ 07 NSKO Prototype (a big purple section: white text, never purple text on dark) */
+.pt{position:relative;background:var(--purple);color:var(--white);padding:120px var(--pad) 110px}
+.pt .kicker{color:rgba(255,255,255,.82)}
+.pt .kicker span{color:var(--white)}
+.pt-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px 64px;align-items:end}
+.pt-head .kicker{grid-column:1/-1}
+.pt-h{font:400 clamp(76px,11.4vw,188px)/.86 var(--disp);text-transform:uppercase;letter-spacing:-.005em}
+.pt-sub{margin-top:18px;font:800 clamp(26px,2.6vw,40px)/1.05 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+.pt-side{display:flex;flex-direction:column;align-items:flex-start;gap:20px;padding-bottom:8px}
+.pt-p{font-size:19px;line-height:1.55;max-width:30em}
+.pt .txt-link{color:var(--white)}
+.pt-media{margin-top:56px}
+.pt-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px 64px;margin-top:72px;align-items:start}
+.pt-rh{font:400 clamp(40px,4.4vw,68px)/.92 var(--disp);text-transform:uppercase}
+.pt-rp{margin-top:14px;font-size:16px;line-height:1.5;max-width:24em}
+.pt .pt-asks,.pt .pt-asks li,.pt .pt-steps li,.pt .pt-stages li,.pt .pt-stages li .mono{border-color:rgba(255,255,255,.45)}
+.pt .pt-asks p,.pt .pt-steps p{color:var(--white)}
+.pt .pt-steps .mono{color:var(--white)}
+.pt .pt-stages figcaption{color:rgba(255,255,255,.85)}
+.pt-note{margin-top:40px;max-width:52em;font-size:15px;line-height:1.55}
+.pt :focus-visible{outline-color:var(--white)}
+@media (max-width:900px){
+  .pt{padding:84px var(--pad) 80px}
+  .pt-head,.pt-row{grid-template-columns:1fr}
+  .pt-h{font-size:19vw}
+  .pt-media{margin-top:36px}
+  .pt-row{margin-top:56px}
 }
 
 /* ------------------------------------------------------------------ 08 the warehouse (door picture, one button) */

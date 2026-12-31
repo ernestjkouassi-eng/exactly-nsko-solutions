@@ -1,3 +1,20 @@
 /demo/rm-efc904a8ea/* /demo/rk-7805df1ab6/:splat 302
 /preview/v6/* / 301
 /preview/v6 / 301
+# retired NSKO Lab demos (31 Dec 2026): built by site-src/v6/build_v6.py
+/lab/factory /services/ 301
+/lab/land /services/ 301
+/lab/land/ /services/ 301
+/lab/land/index.html /services/ 301
+/lab/parts /services/ 301
+/lab/build /services/ 301
+/lab/scan /services/ 301
+/lab/pulse /services/ 301
+/lab/circuit /services/ 301
+/lab/factory/* /services/ 301
+/lab/parts/* /services/ 301
+/lab/build/* /services/ 301
+/lab/scan/* /services/ 301
+/lab/pulse/* /services/ 301
+/lab/circuit/* /services/ 301
+# end retired NSKO Lab demos
